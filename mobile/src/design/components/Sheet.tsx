@@ -36,7 +36,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
-import { fontScaleCap, palette, radius } from '../tokens';
+import { fontScaleCap, palette, radius, space } from '../tokens';
+import { useBandBottom } from '../../components/brand/BrandBand';
 import { duration, spring } from '../motion';
 import { haptics } from '../haptics';
 import { CloseIcon, ICON_STROKE } from '../icons';
@@ -50,13 +51,7 @@ import { useBackToClose } from '../../hooks/useBackToClose';
  */
 export type SheetVariant = 'form' | 'filters' | 'auto' | 'full';
 
-const DETENTS: Record<'form' | 'filters', string[]> = {
-  form: ['92%'],
-  filters: ['50%', '92%'],
-};
-
 const GRABBER = 'rgba(1,52,79,0.25)';
-const GUTTER = 18;
 
 export interface SheetProps extends Omit<BottomSheetModalProps, 'children'> {
   title?: string;
@@ -149,7 +144,7 @@ export const Sheet = forwardRef<BottomSheetModal, SheetProps>(
       [closeLabel],
     );
 
-    const footerPadding = Math.max(insets.bottom, 10) + 10;
+    const footerPadding = Math.max(insets.bottom, 10) + space.gutter;
     const stickyFooter = !!footer && variant !== 'auto';
     const renderFooter = useCallback(
       (footerProps: BottomSheetFooterProps) => (
@@ -165,18 +160,21 @@ export const Sheet = forwardRef<BottomSheetModal, SheetProps>(
       [footer, footerPadding],
     );
 
+    // The sheet covers the whole window, band included: at its tallest it stops 20 under the band.
+    // Fixed heights, as '100%' ignores topInset and pushes the bottom off screen.
+    const bandBottom = useBandBottom();
+    const tallest = height - bandBottom - space.top;
     const sizing = useMemo(() => {
       switch (variant) {
         case 'form':
-        case 'filters':
-          return { enableDynamicSizing: false, snapPoints: DETENTS[variant] };
         case 'full':
-          // a fixed height: '100%' ignores topInset and pushes the bottom off screen
-          return { enableDynamicSizing: false, snapPoints: [height - insets.top - 8] };
+          return { enableDynamicSizing: false, snapPoints: [tallest] };
+        case 'filters':
+          return { enableDynamicSizing: false, snapPoints: ['50%', tallest] };
         default:
-          return { enableDynamicSizing: true, maxDynamicContentSize: height - insets.top - 28 };
+          return { enableDynamicSizing: true, maxDynamicContentSize: tallest };
       }
-    }, [variant, height, insets.top]);
+    }, [variant, tallest]);
 
     const header =
       title || subtitle || showClose ? (
@@ -271,7 +269,7 @@ export const Sheet = forwardRef<BottomSheetModal, SheetProps>(
         // default, which hides every field and button inside from VoiceOver / TalkBack.
         accessible={false}
         accessibilityRole={null}
-        topInset={insets.top + 8}
+        topInset={bandBottom + space.top}
         {...sizing}
         enablePanDownToClose
         backdropComponent={renderBackdrop}
@@ -374,7 +372,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: 12,
     paddingTop: 4,
     paddingBottom: 10,
-    paddingHorizontal: GUTTER,
+    paddingHorizontal: space.gutter,
   },
   headerText: { flex: 1, gap: 4 },
   title: {
@@ -395,13 +393,13 @@ const styles = StyleSheet.create((theme) => ({
   },
   closePressed: { transform: [{ scale: 0.94 }] },
   auto: { paddingTop: 0 },
-  autoBody: { paddingHorizontal: GUTTER, paddingTop: 4, gap: 14 },
-  inlineFooter: { paddingHorizontal: GUTTER, paddingTop: 10 },
-  body: { paddingHorizontal: GUTTER, paddingTop: 4, gap: 14 },
+  autoBody: { paddingHorizontal: space.gutter, paddingTop: 4, gap: 14 },
+  inlineFooter: { paddingHorizontal: space.gutter, paddingTop: 10 },
+  body: { paddingHorizontal: space.gutter, paddingTop: 4, gap: 14 },
   fill: { flex: 1 },
   footer: {
     paddingTop: 10,
-    paddingHorizontal: GUTTER,
+    paddingHorizontal: space.gutter,
     backgroundColor: theme.colors.paper,
   },
   backdropScale: { flex: 1, overflow: 'hidden' },

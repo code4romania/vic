@@ -57,6 +57,16 @@ export const BrandBandFrame = ({ children }: { children: ReactNode }) => {
   );
 };
 
+/**
+ * Where the band ends, from the window's top: what is laid out over the whole window (a bottom
+ * sheet) starts below it. Outside the frame (tests), the plain safe-area top.
+ */
+export const useBandBottom = () => {
+  const windowInsets = useContext(WindowInsetsContext);
+  const insets = useSafeAreaInsets();
+  return windowInsets ? windowInsets.top + BAND_HEIGHT : insets.top;
+};
+
 /** For what covers the whole window, band included (an RN Modal, a full-screen modal on iOS). */
 export const WithWindowInsets = ({ children }: { children: ReactNode }) => {
   const insets = useContext(WindowInsetsContext);

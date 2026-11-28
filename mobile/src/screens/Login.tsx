@@ -19,7 +19,7 @@ import { TextField } from '../design/components/TextField';
 import { FloatingHexagon } from '../design/components/EmptyState';
 import { enter } from '../design/motion';
 import { MailIcon } from '../design/icons';
-import { palette } from '../design/tokens';
+import { palette, space } from '../design/tokens';
 import { isMigrationNoticeActive } from '../common/utils/migration-notice';
 import { displayTitle } from '../layouts/displayTitle';
 import { getAuthErrorCode } from '../common/utils/auth-error';
@@ -194,7 +194,7 @@ const Login = ({ navigation, route }: any) => {
   };
 
   const contentPadding = {
-    paddingTop: insets.top + 12,
+    paddingTop: insets.top + space.top,
     paddingBottom: insets.bottom + 24,
   };
 
@@ -377,7 +377,7 @@ export default Login;
 
 const styles = StyleSheet.create((theme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { flexGrow: 1, paddingHorizontal: theme.space.gutter + 2, gap: 20 },
+  content: { flexGrow: 1, paddingHorizontal: theme.space.gutter, gap: 20 },
   // the back button on the left (when there is somewhere to go back to), the language on the right
   topRow: {
     flexDirection: 'row',
@@ -411,7 +411,7 @@ const styles = StyleSheet.create((theme) => ({
   underline: { textDecorationLine: 'underline' },
   footer: {
     paddingTop: theme.space.m,
-    paddingHorizontal: theme.space.gutter + 2,
+    paddingHorizontal: theme.space.gutter,
     backgroundColor: theme.colors.background,
   },
   verifying: {
