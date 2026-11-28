@@ -126,7 +126,7 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: 'center',
   },
   roundDark: { backgroundColor: 'rgba(255,255,255,0.14)' },
-  title: { flex: 1, minWidth: 0, ...displayTitle(22, 1.1, -0.025) },
+  title: { flex: 1, minWidth: 0, ...displayTitle(24, 1.1, -0.025) },
   titleAlone: displayTitle(24, 1.1, -0.025),
   edit: {
     flexShrink: 0,

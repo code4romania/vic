@@ -307,7 +307,7 @@ const AccountData = ({ navigation }: any) => {
 export default AccountData;
 
 const styles = StyleSheet.create({
-  content: { marginHorizontal: spacing.gutter - spacing.l, gap: spacing.l },
+  content: { gap: spacing.l },
   picture: {
     flexDirection: 'row',
     alignItems: 'center',

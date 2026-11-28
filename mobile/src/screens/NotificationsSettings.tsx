@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   // PageLayout pads its content by 16: the 20pt page margins
   canvas: {
     flex: 1,
-    marginHorizontal: -spacing.l,
+    marginHorizontal: -spacing.gutter,
     marginVertical: -spacing.s,
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.s,
