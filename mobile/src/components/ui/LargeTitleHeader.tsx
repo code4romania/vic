@@ -23,6 +23,7 @@ import Animated, { SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
 import { AppText } from '../../design/components/Text';
+import { space } from '../../design/tokens';
 import { CompactTitleBar, useLargeTitleCollapse } from './ScreenChrome';
 
 export { CompactTitleBar, useLargeTitleCollapse, COMPACT_BAR_AFTER } from './ScreenChrome';
@@ -69,7 +70,10 @@ export const LargeTitleHeader = ({
     <>
       {scrollY && mode !== 'none' && <CompactTitleBar title={title} scrollY={scrollY} />}
       {mode !== 'only' && (
-        <View style={[styles.large, safeTop && { paddingTop: insets.top + 12 }]} testID={testID}>
+        <View
+          style={[styles.large, safeTop && { paddingTop: insets.top + space.top }]}
+          testID={testID}
+        >
           {left}
           <Animated.View style={[styles.titleWrap, collapse]}>
             <AppText variant="largeTitle" accessibilityRole="header" numberOfLines={2}>
@@ -91,7 +95,7 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     paddingHorizontal: theme.space.gutter,
     paddingTop: 8,
-    paddingBottom: 16,
+    paddingBottom: theme.space.titleAfter,
     gap: theme.space.m,
   },
   titleWrap: { flex: 1, minWidth: 0, transformOrigin: 'left bottom' },
