@@ -1,10 +1,10 @@
-// Navy header of a detail screen (organization, event), „Îndrăzneț”: the back button, a leading tile
-// (logo, date) and the title to its right, with a subtitle under the title. It is pinned and
-// collapses as the content scrolls, like an iOS large title: the large title (up to 28, two lines)
-// cross-fades into a 17pt one-line title with an ellipsis, the tile shrinks, the extra content under
-// the row (chips) fades out, and the header's height follows so the content stays right under it.
-// The name stays to the right of the back button in every state. Reduce Motion: no movement, the
-// two states swap with a short fade.
+// Navy header of a detail screen (organization, event), „Îndrăzneț”: the back button alone on its
+// row, 20 under the band, then the title with its subtitle on the left and a tile (logo, date card)
+// on the right, 18 apart. It is pinned and collapses as the content scrolls, like an iOS large
+// title: the title row and the extra content (chips) fade out, a 17pt one-line title with an
+// ellipsis fades in next to the back button (with a small tile on the right), and the header's
+// height follows so the content stays right under it. The back button never moves. Reduce Motion:
+// no movement, the two states swap with a short fade.
 import React, { ReactNode, useState } from 'react';
 import {
   LayoutChangeEvent,
@@ -29,15 +29,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
 import { fitTitleSize } from '../../common/utils/title-fit';
 import { duration } from '../../design/motion';
-import { fontScaleCap, palette } from '../../design/tokens';
+import { fontScaleCap, hit, palette, space } from '../../design/tokens';
 import { BackButton } from './ScreenChrome';
 
-/** Height of the collapsed row under the status bar. */
-export const COLLAPSED_HEADER_HEIGHT = 60;
+/** Height of the collapsed bar under the band: the back button at 20, 10 under it. */
+export const COLLAPSED_HEADER_HEIGHT = space.top + hit.min + space.s;
 /** The large title is at most this size, then shrinks until its longest word fits (fitTitleSize). */
 const LARGE_TITLE_MAX = 28;
-/** Navy under the last line of the expanded header. */
-const CONTENT_BOTTOM = 18;
+/** Navy under the last line of the expanded header (the 24 radius eats into it). */
+const CONTENT_BOTTOM = space.section;
 
 /** Scroll position and handler shared by a screen's scroll view and its CollapsingHeader. */
 export const useCollapsingHeader = () => {
@@ -54,12 +54,10 @@ export interface CollapsingHeaderProps {
   scrollY: SharedValue<number>;
   title: string;
   subtitle?: string;
-  /** the tile left of the large title (logo 48, date block) */
-  leading?: ReactNode;
-  /** the tile left of the compact title (logo 32); none if omitted */
-  compactLeading?: ReactNode;
-  /** right of the large title, aligned to its top (the event's date card); fades out on scroll */
+  /** the tile right of the large title, centred on it (logo 60, date card); fades out on scroll */
   trailing?: ReactNode;
+  /** the tile right of the compact title (logo 32); none if omitted */
+  compactTrailing?: ReactNode;
   /** lines the large title may take (2 by default) */
   titleLines?: number;
   /** under the row while expanded (chips, a note); fades out on scroll */
@@ -77,9 +75,8 @@ export const CollapsingHeader = ({
   scrollY,
   title,
   subtitle,
-  leading,
-  compactLeading,
   trailing,
+  compactTrailing,
   titleLines = 2,
   extra,
   onBack,
@@ -148,73 +145,70 @@ export const CollapsingHeader = ({
       style={[styles.header, containerStyle, style]}
     >
       <View style={[styles.content, { top: insets.top }]} onLayout={onContentLayout}>
-        <View style={styles.row}>
+        <View style={styles.backRow}>
           <BackButton
             tone="glass"
             onPress={onBack}
             testID={backTestID}
             accessibilityLabel={backLabel}
           />
-          <View style={styles.titles}>
-            {/* expanded: the tile, the large title (two lines at most) and the subtitle */}
-            <Animated.View style={[styles.layer, trailing ? styles.layerTop : null, largeStyle]}>
-              {leading}
-              <View
-                style={styles.titleColumn}
-                onLayout={(event) => setTitleWidth(event.nativeEvent.layout.width)}
+          {/* collapsed: one line with an ellipsis next to the back button; hidden from screen readers */}
+          <Animated.View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[styles.compactLayer, compactStyle]}
+          >
+            <View style={styles.titleColumn}>
+              <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={fontScaleCap.display}
+                style={styles.compactTitle}
               >
-                <Text
-                  accessibilityRole="header"
-                  numberOfLines={titleLines}
-                  maxFontSizeMultiplier={fontScaleCap.display}
-                  style={[
-                    styles.largeTitle,
-                    {
-                      fontSize: titleSize,
-                      lineHeight: Math.round(titleSize * 1.02),
-                      letterSpacing: -titleSize * 0.03,
-                    },
-                  ]}
-                >
-                  {title}
-                </Text>
-                {!!subtitle && (
-                  <Text maxFontSizeMultiplier={fontScaleCap.text} style={styles.subtitle}>
-                    {subtitle}
-                  </Text>
-                )}
-              </View>
-              {trailing}
-            </Animated.View>
-            {/* collapsed: one line with an ellipsis, over the large one; hidden from screen readers */}
-            <Animated.View
-              pointerEvents="none"
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={[styles.layer, styles.compactLayer, compactStyle]}
-            >
-              {compactLeading}
-              <View style={styles.titleColumn}>
+                {title}
+              </Text>
+              {!!subtitle && (
                 <Text
                   numberOfLines={1}
                   maxFontSizeMultiplier={fontScaleCap.display}
-                  style={styles.compactTitle}
+                  style={styles.compactSubtitle}
                 >
-                  {title}
+                  {subtitle}
                 </Text>
-                {!!subtitle && (
-                  <Text
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={fontScaleCap.display}
-                    style={styles.compactSubtitle}
-                  >
-                    {subtitle}
-                  </Text>
-                )}
-              </View>
-            </Animated.View>
-          </View>
+              )}
+            </View>
+            {compactTrailing}
+          </Animated.View>
         </View>
+        {/* expanded: the large title (titleLines at most) and the subtitle, the tile on the right */}
+        <Animated.View style={[styles.titleRow, largeStyle]}>
+          <View
+            style={styles.titleColumn}
+            onLayout={(event) => setTitleWidth(event.nativeEvent.layout.width)}
+          >
+            <Text
+              accessibilityRole="header"
+              numberOfLines={titleLines}
+              maxFontSizeMultiplier={fontScaleCap.display}
+              style={[
+                styles.largeTitle,
+                {
+                  fontSize: titleSize,
+                  lineHeight: Math.round(titleSize * 1.1),
+                  letterSpacing: -titleSize * 0.025,
+                },
+              ]}
+            >
+              {title}
+            </Text>
+            {!!subtitle && (
+              <Text maxFontSizeMultiplier={fontScaleCap.text} style={styles.subtitle}>
+                {subtitle}
+              </Text>
+            )}
+          </View>
+          {trailing}
+        </Animated.View>
         {!!extra && <Animated.View style={[styles.extra, extraStyle]}>{extra}</Animated.View>}
       </View>
     </Animated.View>
@@ -236,14 +230,31 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomRightRadius: 24,
   },
   // never squeezed by the animated height: its own height is the expanded content
-  content: { position: 'absolute', left: 0, right: 0, paddingHorizontal: theme.space.gutter },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingTop: 8 },
-  titles: { flex: 1, minWidth: 0, minHeight: 44 },
-  layer: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  // with a trailing card the title and the card share the top line
-  layerTop: { alignItems: 'flex-start' },
-  // the compact layer sits on the back button's line, whatever the large title's height
-  compactLayer: { position: 'absolute', top: 0, left: 0, right: 0, height: 44 },
+  content: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    paddingHorizontal: theme.space.gutter,
+    paddingTop: theme.space.top,
+  },
+  // the back button alone, at the same spot in both states
+  backRow: { height: hit.min, justifyContent: 'center' },
+  compactLayer: {
+    position: 'absolute',
+    top: 0,
+    left: hit.min + theme.space.m,
+    right: 0,
+    height: hit.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.m,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.gutter,
+    marginTop: theme.space.l,
+  },
   titleColumn: { flex: 1, minWidth: 0 },
   largeTitle: {
     fontFamily: theme.fontFamily.display,
@@ -253,7 +264,7 @@ const styles = StyleSheet.create((theme) => ({
   subtitle: {
     ...theme.type.caption,
     color: 'rgba(255,255,255,0.8)',
-    marginTop: 4,
+    marginTop: 6,
   },
   compactTitle: {
     fontFamily: theme.fontFamily.textHeavy,
@@ -265,7 +276,7 @@ const styles = StyleSheet.create((theme) => ({
     ...theme.type.caption,
     fontSize: 12,
     lineHeight: 15,
-    color: 'rgba(255,255,255,0.75)',
+    color: 'rgba(255,255,255,0.8)',
   },
   extra: { marginTop: 14 },
 }));

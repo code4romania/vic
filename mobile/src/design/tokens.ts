@@ -69,6 +69,10 @@ export const space = {
   m: 12,
   l: 14,
   gutter: 18,
+  /** under the Code for Romania band: the first row of every screen, header and sheet */
+  top: 20,
+  /** a tab's large title to its first content */
+  titleAfter: 16,
   section: 22,
   xl: 28,
 } as const;

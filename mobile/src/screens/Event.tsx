@@ -158,7 +158,7 @@ const InfoRow = ({
  * #501 registrations that wait for the organization say so.
  */
 // the expanded header's height before it is measured (one-line title, chips)
-const HEADER_ESTIMATE = 150;
+const HEADER_ESTIMATE = 220;
 
 const Event = ({ navigation, route }: any) => {
   const { t } = useTranslation('event');
@@ -615,8 +615,8 @@ const styles = StyleSheet.create((theme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.paper },
   heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   reason: { marginTop: 8 },
-  skeleton: { paddingHorizontal: theme.space.gutter, paddingTop: 16 },
-  cards: { paddingHorizontal: theme.space.gutter, paddingTop: 14, gap: 10 },
+  skeleton: { paddingHorizontal: theme.space.gutter, paddingTop: theme.space.gutter },
+  cards: { paddingHorizontal: theme.space.gutter, paddingTop: theme.space.gutter, gap: 10 },
   card: { backgroundColor: theme.colors.card, borderRadius: theme.radius.card, overflow: 'hidden' },
   // handbook: a full-width 1px line between the facts of a card
   line: { height: 1, backgroundColor: theme.colors.line },

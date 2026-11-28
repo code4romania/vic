@@ -29,7 +29,7 @@ import { GlobeIcon, LogOutIcon, MailIcon, PhoneIcon, PinIcon } from '../design/i
 type Banner = { tone: StatusTone; text: string };
 
 // the expanded header's height before it is measured (one-line name)
-const HEADER_ESTIMATE = 104;
+const HEADER_ESTIMATE = 160;
 
 /**
  * VIC 2.0 organization page (canvas board "Organizație"): navy header with the logo, the name and
@@ -397,14 +397,26 @@ const OrganizationProfile = ({ navigation, route }: any) => {
         subtitle={
           loaded ? `${t('volunteers', { count: organization.numberOfVolunteers })}` : undefined
         }
-        leading={
+        trailing={
           loaded ? (
-            <Avatar name={organization.name} uri={organization.logo} size={48} shape="rounded" />
+            <Avatar
+              name={organization.name}
+              uri={organization.logo}
+              size={60}
+              shape="rounded"
+              onCanvas
+            />
           ) : undefined
         }
-        compactLeading={
+        compactTrailing={
           loaded ? (
-            <Avatar name={organization.name} uri={organization.logo} size={32} shape="rounded" />
+            <Avatar
+              name={organization.name}
+              uri={organization.logo}
+              size={32}
+              shape="rounded"
+              onCanvas
+            />
           ) : undefined
         }
         onBack={navigation.goBack}
@@ -468,7 +480,7 @@ export default OrganizationProfile;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
-  body: { paddingHorizontal: spacing.gutter, paddingTop: 20, gap: 20 },
+  body: { paddingHorizontal: spacing.gutter, paddingTop: spacing.gutter, gap: 20 },
   banner: { borderRadius: radius.button, padding: 14 },
   bannerWait: { borderWidth: 2, borderColor: colors.navy },
   section: { gap: 10 },
