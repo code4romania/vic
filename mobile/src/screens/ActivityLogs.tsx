@@ -38,7 +38,7 @@ import { OrganizationChip, OrganizationSwitchSheet } from '../components/hours/O
 import ActivityLogSkeletonItem from '../components/skeleton/activity-log-skeleton-item';
 import { EmptyState, LargeTitleHeader, StatusBarScrim } from '../components/ui';
 import { useLargeTitleCollapse } from '../components/ui/LargeTitleHeader';
-import { palette } from '../design/tokens';
+import { palette, space } from '../design/tokens';
 import { enter } from '../design/motion';
 import { ChevronLeftIcon, ICON_STROKE, PlusIcon } from '../design/icons';
 import { AppText } from '../design/components/Text';
@@ -241,7 +241,7 @@ const ActivityLogs = ({ navigation, route }: any) => {
   const titleStyle = useLargeTitleCollapse(scrollY);
 
   const header = (
-    <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
+    <View style={[styles.header, { paddingTop: insets.top + space.top }]}>
       {!!organization && (
         <Animated.View entering={enter(0, reduced)}>
           <OrganizationChip

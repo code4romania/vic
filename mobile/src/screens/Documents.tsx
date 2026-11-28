@@ -25,7 +25,7 @@ import { StatusBarScrim } from '../components/ui/StatusBarScrim';
 import { EmptyState } from '../components/ui';
 import { AppText } from '../design/components/Text';
 import { enter } from '../design/motion';
-import { palette } from '../design/tokens';
+import { palette, space } from '../design/tokens';
 
 /** Three white cards in the shape of contract rows while the first page loads. */
 const DocumentsSkeleton = () => (
@@ -125,21 +125,19 @@ const Documents = ({ navigation, route }: any) => {
     <>
       <Animated.View
         entering={enter(0, reduced)}
-        // handbook .scroll pads 58 (status bar 54 + 4), the title adds 14: safe area + 18
-        style={[styles.header, { paddingTop: insets.top + (isTab ? 4 : 12) }]}
+        // the first row (back button or title) 20 under the band
+        style={[styles.header, { paddingTop: insets.top + space.top }]}
         testID="documents-header"
       >
         {/* Opened from the volunteer page: a back button above the title. As a tab: none. */}
-        {!isTab && (
-          <BackButton onPress={navigation.goBack} testID="documents-back" style={styles.back} />
-        )}
+        {!isTab && <BackButton onPress={navigation.goBack} testID="documents-back" />}
         {/* Two lines like the handbook („Contractele<br>tale”): break before the last word. */}
         <Animated.View style={[styles.titleWrap, titleStyle]}>
           <AppText
             variant="largeTitle"
             accessibilityRole="header"
             accessibilityLabel={`${t('title_large')}`}
-            style={styles.title}
+            style={[styles.title, !isTab && styles.titleUnderBack]}
           >
             {`${t('title_large')}`.replace(/ (?=\S+$)/, '\n')}
           </AppText>
@@ -228,9 +226,9 @@ const styles = StyleSheet.create((theme) => ({
   content: { paddingHorizontal: theme.space.gutter, flexGrow: 1 },
   // handbook .lt margin 14 0 16 before the orange card
   header: { paddingBottom: 16, gap: 4 },
-  back: { marginBottom: theme.space.m },
   // handbook .lt: Bricolage 44, line height .96 (42), 14pt above; no font padding on Android
-  title: { lineHeight: 42, marginTop: 14, includeFontPadding: false },
+  title: { lineHeight: 42, includeFontPadding: false },
+  titleUnderBack: { marginTop: theme.space.l },
   titleWrap: { transformOrigin: 'left bottom' },
   featured: { marginBottom: theme.space.s },
   item: { marginBottom: theme.space.s },

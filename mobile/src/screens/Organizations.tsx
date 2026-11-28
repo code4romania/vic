@@ -19,6 +19,7 @@ import { OrderDirection } from '../common/enums/order-direction.enum';
 import { IOrganizationListItemWithNumberOfVolunteers } from '../common/interfaces/organization-list-item.interface';
 import { MAX_FONT_SCALE } from '../common/constants/constants';
 import { colors, fonts, spacing } from '../common/theme/tokens';
+import { space } from '../design/tokens';
 import { useOrganizationsInfiniteQuery } from '../services/organization/organization.service';
 import { useOrganization } from '../store/organization/organization.selector';
 import { useUserProfile } from '../store/profile/profile.selector';
@@ -59,7 +60,7 @@ const Organizations = ({ navigation, route }: any) => {
   const scrollY = useSharedValue(0);
   const onScroll = useTabBarScroll(scrollY);
   const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(0);
-  const headerHeight = measuredHeaderHeight || insets.top + 12 + 44 + 6;
+  const headerHeight = measuredHeaderHeight || insets.top + space.top + 44 + 6;
   const headerShadow = useAnimatedStyle(() => ({
     shadowOpacity: interpolate(scrollY.value, [0, 12], [0, 0.06], Extrapolation.CLAMP),
   }));
@@ -230,7 +231,7 @@ const Organizations = ({ navigation, route }: any) => {
       />
       <Animated.View
         testID="organizations-header"
-        style={[styles.pinnedHeader, { paddingTop: insets.top + 12 }, headerShadow]}
+        style={[styles.pinnedHeader, { paddingTop: insets.top + space.top }, headerShadow]}
         onLayout={(e) => setMeasuredHeaderHeight(e.nativeEvent.layout.height)}
       >
         <View style={styles.topRow}>
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   screen: { flex: 1, backgroundColor: colors.canvas },
   list: { paddingHorizontal: spacing.gutter, flexGrow: 1 },
-  header: { paddingBottom: 6 },
+  header: { paddingBottom: space.l },
   pinnedHeader: {
     position: 'absolute',
     top: 0,
