@@ -583,10 +583,13 @@ const styles = StyleSheet.create((theme) => ({
     lineHeight: 22,
     letterSpacing: -0.2,
   },
-  largeTitle: { marginTop: 14, marginBottom: 16, transformOrigin: 'left bottom' },
+  largeTitle: {
+    marginTop: theme.space.s,
+    marginBottom: theme.space.titleAfter,
+    transformOrigin: 'left bottom',
+  },
   largeTitleText: { includeFontPadding: false },
   orgRow: {
-    marginTop: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

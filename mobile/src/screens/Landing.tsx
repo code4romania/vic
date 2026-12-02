@@ -19,7 +19,7 @@ import { Button } from '../design/components/Button';
 import { TextField } from '../design/components/TextField';
 import { enter } from '../design/motion';
 import { MailIcon } from '../design/icons';
-import { palette } from '../design/tokens';
+import { palette, space } from '../design/tokens';
 import { hasSeenOnboarding } from '../common/utils/onboarding';
 import { isMigrationNoticeActive } from '../common/utils/migration-notice';
 import { displayTitle } from '../layouts/displayTitle';
@@ -43,7 +43,8 @@ const Landing = ({ navigation }: any) => {
   const { width, height: windowHeight } = useWindowDimensions();
   // on 667pt phones (iPhone SE) a smaller headline keeps the buttons and the footer on screen
   const compact = windowHeight < 700;
-  useFocusedStatusBarStyle('light');
+  // the white Code for Romania band sits under the status bar: dark icons
+  useFocusedStatusBarStyle('dark');
   const sheetRef = useRef<BottomSheetModal>(null);
   const [email, setEmail] = useState('');
   // a function, read when the field is drawn: the message follows a change of language
@@ -106,7 +107,7 @@ const Landing = ({ navigation }: any) => {
   const motifTop = insets.top - motifSize * (compact ? 0.5 : 0.42);
   const motifBottom = motifTop + motifSize * 0.98;
   const logoSize = compact ? 48 : 56;
-  const contentTop = insets.top + 16;
+  const contentTop = insets.top + space.top;
   const copyTop = Math.max(compact ? 16 : 32, motifBottom - (contentTop + logoSize) + 12);
 
   return (
@@ -234,11 +235,9 @@ const Landing = ({ navigation }: any) => {
           returnKeyType="send"
           onSubmitEditing={onSendCode}
           editable={!isSending}
+          helper={`${t('email_hint')}`}
           testID="email-input"
         />
-        <AppText variant="caption" color={palette.ink2}>
-          {t('email_hint')}
-        </AppText>
         {isMigrationNoticeActive() && (
           <AppText variant="caption" color={palette.ink2}>
             {t('login:migration_notice')}
@@ -261,7 +260,7 @@ export default Landing;
 const styles = StyleSheet.create((theme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.navy, overflow: 'hidden' },
   motif: { position: 'absolute' },
-  content: { flexGrow: 1, paddingHorizontal: 24 },
+  content: { flexGrow: 1, paddingHorizontal: theme.space.gutter },
   copy: { gap: 12 },
   copyCompact: { gap: 8 },
   // the masthead headline: tight like the handbook's h1, with headroom for Î / ț (see displayTitle)
@@ -275,7 +274,7 @@ const styles = StyleSheet.create((theme) => ({
     maxWidth: 320,
   },
   spacer: { flex: 1, minHeight: 20 },
-  buttons: { gap: 10 },
+  buttons: { gap: theme.space.m },
   language: { alignItems: 'center', marginTop: 14 },
   links: {
     flexDirection: 'row',

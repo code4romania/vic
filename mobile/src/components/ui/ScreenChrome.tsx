@@ -203,7 +203,8 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     gap: theme.space.m,
     paddingHorizontal: theme.space.gutter,
-    paddingVertical: theme.space.s,
+    paddingTop: theme.space.top,
+    paddingBottom: theme.space.s,
   },
   title: { flex: 1 },
   compact: {

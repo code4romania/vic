@@ -40,7 +40,7 @@ import { Sheet } from '../design/components/Sheet';
 import { enter } from '../design/motion';
 import { haptics } from '../design/haptics';
 import { CheckIcon, ClockIcon, ICON_STROKE, LucideIcon, UsersIcon } from '../design/icons';
-import { palette } from '../design/tokens';
+import { palette, space } from '../design/tokens';
 import {
   BentoTile,
   CompactBar,
@@ -260,7 +260,7 @@ const Home = ({ navigation }: any) => {
         }
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + 6, paddingBottom: bottomInset },
+          { paddingTop: insets.top + space.top, paddingBottom: bottomInset },
         ]}
         showsVerticalScrollIndicator={false}
         testID="home"

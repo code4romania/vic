@@ -19,6 +19,7 @@ import { OrderDirection } from '../common/enums/order-direction.enum';
 import { IOrganizationListItemWithNumberOfVolunteers } from '../common/interfaces/organization-list-item.interface';
 import { MAX_FONT_SCALE } from '../common/constants/constants';
 import { colors, fonts, spacing } from '../common/theme/tokens';
+import { space } from '../design/tokens';
 import { useOrganizationsInfiniteQuery } from '../services/organization/organization.service';
 import { useOrganization } from '../store/organization/organization.selector';
 import { useUserProfile } from '../store/profile/profile.selector';
@@ -38,6 +39,7 @@ import {
   VText,
 } from '../components/ui';
 import { BackButton } from '../components/ui/ScreenChrome';
+import { isTabRoute } from '../routes/tab-routes';
 import { StatusChip } from '../design/components';
 import OrganizationSkeleton from '../components/skeleton/organization-skeleton';
 import { romanianNeedsDe } from '../common/utils/plural';
@@ -48,7 +50,9 @@ const SEARCH_DEBOUNCE_MS = 300;
  * VIC 2.0 Organizații (canvas board "Organizații"): pinned title, a search that filters as you
  * type, and rows with the logo, the number of volunteers and "Membru" for your organizations.
  */
-const Organizations = ({ navigation }: any) => {
+const Organizations = ({ navigation, route }: any) => {
+  // a tab of the bar again (Maria, 27 Nov 2026): no back button there, even after a tab switch
+  const canGoBack = !isTabRoute(route) && navigation.canGoBack();
   const { t } = useTranslation('organizations');
   const insets = useSafeAreaInsets();
   const bottomInset = useGlassTabBarInset();
@@ -56,7 +60,7 @@ const Organizations = ({ navigation }: any) => {
   const scrollY = useSharedValue(0);
   const onScroll = useTabBarScroll(scrollY);
   const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(0);
-  const headerHeight = measuredHeaderHeight || insets.top + 12 + 44 + 6;
+  const headerHeight = measuredHeaderHeight || insets.top + space.top + 44 + 6;
   const headerShadow = useAnimatedStyle(() => ({
     shadowOpacity: interpolate(scrollY.value, [0, 12], [0, 0.06], Extrapolation.CLAMP),
   }));
@@ -227,11 +231,11 @@ const Organizations = ({ navigation }: any) => {
       />
       <Animated.View
         testID="organizations-header"
-        style={[styles.pinnedHeader, { paddingTop: insets.top + 12 }, headerShadow]}
+        style={[styles.pinnedHeader, { paddingTop: insets.top + space.top }, headerShadow]}
         onLayout={(e) => setMeasuredHeaderHeight(e.nativeEvent.layout.height)}
       >
         <View style={styles.topRow}>
-          {navigation.canGoBack() && (
+          {canGoBack && (
             <BackButton
               onPress={navigation.goBack}
               accessibilityLabel={`${t('general:back')}`}
@@ -266,7 +270,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   screen: { flex: 1, backgroundColor: colors.canvas },
   list: { paddingHorizontal: spacing.gutter, flexGrow: 1 },
-  header: { paddingBottom: 6 },
+  header: { paddingBottom: space.l },
   pinnedHeader: {
     position: 'absolute',
     top: 0,

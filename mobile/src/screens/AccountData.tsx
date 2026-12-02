@@ -294,6 +294,8 @@ const AccountData = ({ navigation }: any) => {
             error={errors.sex}
             placeholder={t('general:select')}
             options={getSexOptions()}
+            // four options: in the sheet, never unfolded under the sticky „Salvează” bar
+            inlineMax={2}
             disabled={isUpdatingProfile}
           />
         </View>
@@ -305,7 +307,7 @@ const AccountData = ({ navigation }: any) => {
 export default AccountData;
 
 const styles = StyleSheet.create({
-  content: { marginHorizontal: spacing.gutter - spacing.l, gap: spacing.l },
+  content: { gap: spacing.l },
   picture: {
     flexDirection: 'row',
     alignItems: 'center',

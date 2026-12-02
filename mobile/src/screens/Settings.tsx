@@ -28,7 +28,7 @@ import { Sheet, VButton } from '../components/ui';
 import { LanguageRow } from '../components/LanguageSwitcher';
 import { AppText, Group, HexAvatar, ListRow, RowChevron, StatusChip } from '../design/components';
 import { enter } from '../design/motion';
-import { palette } from '../design/tokens';
+import { palette, space } from '../design/tokens';
 import {
   BellIcon,
   ICON_STROKE,
@@ -182,7 +182,7 @@ const Settings = ({ navigation }: any) => {
         scrollEventThrottle={16}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + 18, paddingBottom: bottomInset },
+          { paddingTop: insets.top + space.top, paddingBottom: bottomInset },
         ]}
         showsVerticalScrollIndicator={false}
         testID="profile"

@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import logo from '../assets/images/app_logo.svg';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import { APP_STORE_URL, PLAY_STORE_URL } from '../common/config/store-links';
 
 const FEATURES: { key: 'volunteers' | 'events' | 'hours' | 'documents'; icon: ReactNode }[] = [
   { key: 'volunteers', icon: <UsersIcon className="w-6 h-6" aria-hidden="true" /> },
@@ -21,11 +22,11 @@ const FEATURES: { key: 'volunteers' | 'events' | 'hours' | 'documents'; icon: Re
 // "/" when logged out (R29). NGO Hub's link and the announcement emails point here.
 const Landing = () => {
   const { t } = useTranslation('landing');
-  const appStore = import.meta.env.VITE_APP_STORE_URL;
-  const playStore = import.meta.env.VITE_PLAY_STORE_URL;
+  const appStore = APP_STORE_URL;
+  const playStore = PLAY_STORE_URL;
 
   return (
-    <div className="min-h-[100vh] w-full bg-canvas flex flex-col">
+    <div className="min-h-below-band w-full bg-canvas flex flex-col">
       <header className="w-full bg-white border-b border-cool-gray-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <img src={logo} alt="VIC" className="h-9" />

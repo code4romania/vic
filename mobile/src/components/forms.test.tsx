@@ -174,7 +174,7 @@ describe('VIC 2.0 form fields', () => {
       const modal = screen.getByTestId('mock-sheet-modal');
       if (count <= 12) {
         expect(modal.props.enableDynamicSizing).toBe(true);
-        expect(modal.props.maxDynamicContentSize).toBe(Dimensions.get('window').height - 24 - 28);
+        expect(modal.props.maxDynamicContentSize).toBe(Dimensions.get('window').height - 24 - 20);
         // Inspect the modal's direct React child: a nested scrollable in BottomSheetView fails this.
         expect(modal.props.children.type).toBe(BottomSheetScrollView);
         expect(scrollables).toHaveLength(1);
