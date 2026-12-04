@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Popover as PopoverHeadlessui, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { EllipsisVerticalIcon } from '@heroicons/react/24/solid';
 import i18n from '../common/config/i18n';
@@ -40,13 +40,13 @@ const Popover = <T extends object>({ row, items, label }: PopoverProps<T>) => {
           >
             <EllipsisVerticalIcon className="h-5 w-5" aria-hidden="true" />
           </PopoverButton>
-          {/* focus moves into the panel when it opens, and back to "⋮" when it closes */}
+          {/* focus moves into the panel when it opens (without scrolling), and back to "⋮" when it closes */}
           <PopoverPanel
-            focus
             anchor={{ to: 'bottom end', gap: 4, padding: 8 }}
             transition
             className="z-30 w-56 min-w-fit rounded-lg bg-white py-1 shadow-menu ring-1 ring-cool-gray-200 transition duration-150 ease-out data-[closed]:opacity-0 data-[closed]:translate-y-1"
           >
+            <FocusFirst />
             <div className="flex flex-col">
               {items.map(({ icon, label, onClick, alert, primary, disabled, title }) => (
                 <button
@@ -76,6 +76,22 @@ const Popover = <T extends object>({ row, items, label }: PopoverProps<T>) => {
       )}
     </PopoverHeadlessui>
   );
+};
+
+// Headless UI's `focus` prop focuses the panel before it is anchored to "⋮", while it still sits at
+// the top of the page, and the browser scrolls up to it (Maria, 2 Dec). Focus the first action
+// once the panel is placed, and never scroll for it.
+const FocusFirst = () => {
+  const marker = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const first =
+        marker.current?.parentElement?.querySelector<HTMLButtonElement>('button:not([disabled])');
+      first?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <span ref={marker} hidden />;
 };
 
 export default Popover;

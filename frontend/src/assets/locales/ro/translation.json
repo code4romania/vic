@@ -300,8 +300,8 @@
     },
     "modal": {
       "block": {
-        "title": "Ești sigur că dorești blocarea acestui voluntar?",
-        "description": "Această acțiune va bloca definitiv acest voluntar"
+        "title": "Blochezi acest voluntar?",
+        "description": "Voluntarul iese din organizația ta: nu mai vede evenimentele și anunțurile voastre, nu se mai poate înscrie la ele și nu poate cere din nou să se alăture. Contul lui VIC rămâne activ pentru alte organizații, iar orele și contractele lui rămân la voi, în lista „Voluntari blocați”. Blocarea este definitivă și nu poate fi anulată."
       }
     },
     "submit": {

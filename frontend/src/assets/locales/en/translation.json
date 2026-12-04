@@ -300,8 +300,8 @@
     },
     "modal": {
       "block": {
-        "title": "Are you sure you want to block this volunteer?",
-        "description": "This action will permanently block this volunteer"
+        "title": "Block this volunteer?",
+        "description": "The volunteer leaves your organization: they no longer see your events and announcements, cannot sign up for them and cannot ask to join again. Their VIC account stays active for other organizations, and their hours and contracts stay with you, in the “Blocked volunteers” list. Blocking is permanent and cannot be undone."
       }
     },
     "submit": {
