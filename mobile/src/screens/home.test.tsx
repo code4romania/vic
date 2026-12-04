@@ -179,6 +179,15 @@ describe('Acasă', () => {
     expect(announcement.getByText('Pentru Ziua Pământului').props.numberOfLines).toBe(2);
   });
 
+  it('shows the announcements high up, before "Luna aceasta" (Maria, 2 Dec)', async () => {
+    await renderHome();
+    // the matches come back in screen order
+    const ids = screen
+      .getAllByTestId(/^home-(anouncement-a1|stat-events)$/)
+      .map((node) => node.props.testID);
+    expect(ids).toEqual(['home-anouncement-a1', 'home-stat-events']);
+  });
+
   it('the bell has no badge when everything is read', async () => {
     mockUnread = 0;
     await renderHome();

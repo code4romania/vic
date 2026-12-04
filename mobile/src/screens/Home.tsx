@@ -245,6 +245,45 @@ const Home = ({ navigation }: any) => {
   let step = 0;
   const entering = () => enter(step++, reduced);
 
+  const hasAnnouncements = !anouncements.error && !!anouncements.data?.items?.length;
+  const announcementsSection = (
+    <Animated.View entering={entering()}>
+      <SectionHead
+        title={`${t('anouncements.section.title')}`}
+        action={`${t('see_all')}`}
+        onAction={() => navigation.navigate('announcements')}
+        testID="home-anouncements-all"
+      />
+      {anouncements.error ? (
+        <AppText color={palette.ink2}>{t('general:error.load_entries')}</AppText>
+      ) : !anouncements.data?.items?.length ? (
+        <AppText color={palette.ink2}>{t('anouncements.section.empty_list')}</AppText>
+      ) : (
+        <Group>
+          {anouncements.data.items.map((item, index, all) => (
+            <ListRow
+              key={item.id}
+              leading={
+                <Avatar
+                  name={item.organization?.name || item.title}
+                  uri={item.organization?.logo || item.organizationLogo}
+                  size={40}
+                  shape="rounded"
+                />
+              }
+              title={item.title}
+              subtitle={item.organization?.name}
+              preview={item.description}
+              onPress={() => navigation.navigate('announcements')}
+              divider={index < all.length - 1}
+              testID={`home-anouncement-${item.id}`}
+            />
+          ))}
+        </Group>
+      )}
+    </Animated.View>
+  );
+
   return (
     <View style={styles.screen}>
       <Animated.ScrollView
@@ -329,6 +368,9 @@ const Home = ({ navigation }: any) => {
             </Animated.View>
           )}
 
+          {/* Maria, 2 Dec: announcements right under the "to do" cards, where a new one is seen */}
+          {!!organization && hasAnnouncements && announcementsSection}
+
           {nextEvents.length > 0 && (
             <Animated.View entering={entering()}>
               <SectionHead
@@ -351,43 +393,8 @@ const Home = ({ navigation }: any) => {
             <MonthBento tiles={tiles} />
           </Animated.View>
 
-          {!!organization && (
-            <Animated.View entering={entering()}>
-              <SectionHead
-                title={`${t('anouncements.section.title')}`}
-                action={`${t('see_all')}`}
-                onAction={() => navigation.navigate('announcements')}
-                testID="home-anouncements-all"
-              />
-              {anouncements.error ? (
-                <AppText color={palette.ink2}>{t('general:error.load_entries')}</AppText>
-              ) : !anouncements.data?.items?.length ? (
-                <AppText color={palette.ink2}>{t('anouncements.section.empty_list')}</AppText>
-              ) : (
-                <Group>
-                  {anouncements.data.items.map((item, index, all) => (
-                    <ListRow
-                      key={item.id}
-                      leading={
-                        <Avatar
-                          name={item.organization?.name || item.title}
-                          uri={item.organization?.logo || item.organizationLogo}
-                          size={40}
-                          shape="rounded"
-                        />
-                      }
-                      title={item.title}
-                      subtitle={item.organization?.name}
-                      preview={item.description}
-                      onPress={() => navigation.navigate('announcements')}
-                      divider={index < all.length - 1}
-                      testID={`home-anouncement-${item.id}`}
-                    />
-                  ))}
-                </Group>
-              )}
-            </Animated.View>
-          )}
+          {/* nothing to read yet (or an error): the short note stays at the end */}
+          {!!organization && !hasAnnouncements && announcementsSection}
         </React.Fragment>
       </Animated.ScrollView>
 
