@@ -262,11 +262,12 @@ describe('Social sign-in (e2e)', () => {
       email: string,
       status: AuthIdentityStatus,
       emailVerifiedAt: Date | null = new Date(),
+      organizationStatus: 'active' | 'pending' = 'active',
     ): Promise<string> => {
       const [organization] = await testApp.dataSource.query(
         `INSERT INTO organization (name, email, phone, status, validated_at)
-         VALUES ('Asociatia ' || $1, $1, $2, 'active', now()) RETURNING id`,
-        [email, `+4070000000${admins}`],
+         VALUES ('Asociatia ' || $1, $1, $2, $3, now()) RETURNING id`,
+        [email, `+4070000000${admins}`, organizationStatus],
       );
       const [user] = await testApp.dataSource.query(
         `INSERT INTO "user" (type, name, email, phone, organization_id)
@@ -348,6 +349,21 @@ describe('Social sign-in (e2e)', () => {
       expect(count).toBe(0);
     });
 
+    it('signs in an invited admin who never opened the invite, and confirms the email', async () => {
+      await admin('invitat@ong.ro', AuthIdentityStatus.PENDING, null);
+
+      await webSocial(AuthProvider.GOOGLE, {
+        sub: 'g-inv',
+        email: 'invitat@ong.ro',
+      }).expect(200);
+
+      const [row] = await testApp.dataSource.query(
+        `SELECT status, email_verified_at FROM auth_identity WHERE email = 'invitat@ong.ro'`,
+      );
+      expect(row.status).toBe(AuthIdentityStatus.ACTIVE);
+      expect(row.email_verified_at).not.toBeNull();
+    });
+
     it('refuses a disabled admin (AUTH_004), an unconfirmed NGO sign-up (AUTH_003) and a bad token (AUTH_013)', async () => {
       await admin('off@ong.ro', AuthIdentityStatus.DISABLED);
       expect(
@@ -359,7 +375,7 @@ describe('Social sign-in (e2e)', () => {
         ).body.code_error,
       ).toBe('AUTH_004');
 
-      await admin('new@ong.ro', AuthIdentityStatus.PENDING, null);
+      await admin('new@ong.ro', AuthIdentityStatus.PENDING, null, 'pending');
       expect(
         (
           await webSocial(AuthProvider.GOOGLE, {
