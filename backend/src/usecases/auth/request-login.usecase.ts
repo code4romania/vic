@@ -18,6 +18,7 @@ import { AuthRateLimitService } from 'src/modules/auth/services/auth-rate-limit.
 import { OneTimeTokenService } from 'src/modules/auth/services/one-time-token.service';
 import { swallowRateLimit } from './auth-usecase.helpers';
 import { ResendVerificationUseCase } from './resend-verification.usecase';
+import { AdminContextHelper } from './token-purpose.helper';
 
 export interface RequestLoginResult {
   maskedEmail: string;
@@ -38,6 +39,7 @@ export class RequestLoginUseCase
     private readonly rateLimit: AuthRateLimitService,
     private readonly authMailer: AuthMailerService,
     private readonly resendVerification: ResendVerificationUseCase,
+    private readonly adminContext: AdminContextHelper,
   ) {}
 
   // ip: the client's address, for the app's per-client limit (the web sends links to known admins only).
@@ -77,8 +79,12 @@ export class RequestLoginUseCase
     if (identity.status === AuthIdentityStatus.DISABLED) return { maskedEmail };
 
     // A newly registered NGO whose admin never confirmed the email: the confirmation link again, since
-    // it is the one that activates the organization (and logs in).
-    if (!identity.emailVerifiedAt) {
+    // it is the one that activates the organization (and logs in). An invited admin who never opened
+    // the invite gets a login link: using it confirms the email.
+    if (
+      !identity.emailVerifiedAt &&
+      (await this.adminContext.awaitsOrganizationConfirmation(identity))
+    ) {
       await this.resendVerification.execute(AuthRealm.WEB, email, language);
       return { maskedEmail };
     }

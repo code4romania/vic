@@ -25,7 +25,7 @@ import { OneTimeTokenService } from 'src/modules/auth/services/one-time-token.se
 import { AuthRateLimitService } from 'src/modules/auth/services/auth-rate-limit.service';
 import { AuthMailerService } from 'src/modules/auth/services/auth-mailer.service';
 import { SocialLoginUseCase } from './social-login.usecase';
-import { tokenPurpose } from './token-purpose.helper';
+import { AdminContextHelper, tokenPurpose } from './token-purpose.helper';
 import { LinkExistingProfileHelper } from './link-existing-profile.helper';
 
 const identity = (
@@ -64,6 +64,7 @@ describe('RequestLoginUseCase (VIC 2.0, #514)', () => {
     languageOfUser: jest.Mock;
   };
   let resendVerification: { execute: jest.Mock };
+  let adminContext: { awaitsOrganizationConfirmation: jest.Mock };
   let useCase: RequestLoginUseCase;
 
   beforeEach(() => {
@@ -82,12 +83,16 @@ describe('RequestLoginUseCase (VIC 2.0, #514)', () => {
       languageOfUser: jest.fn().mockResolvedValue(null),
     };
     resendVerification = { execute: jest.fn() };
+    adminContext = {
+      awaitsOrganizationConfirmation: jest.fn().mockResolvedValue(false),
+    };
     useCase = new RequestLoginUseCase(
       facade as unknown as AuthIdentityFacade,
       tokens as unknown as OneTimeTokenService,
       rateLimit as unknown as AuthRateLimitService,
       mailer as unknown as AuthMailerService,
       resendVerification as unknown as ResendVerificationUseCase,
+      adminContext as unknown as AdminContextHelper,
     );
   });
 
@@ -165,6 +170,7 @@ describe('RequestLoginUseCase (VIC 2.0, #514)', () => {
 
   it('web: an admin who never confirmed gets the NGO confirmation link again', async () => {
     facade.findIdentity.mockResolvedValue(identity({ emailVerifiedAt: null }));
+    adminContext.awaitsOrganizationConfirmation.mockResolvedValue(true);
 
     await useCase.execute(AuthRealm.WEB, 'ana@example.ro');
 
@@ -174,6 +180,20 @@ describe('RequestLoginUseCase (VIC 2.0, #514)', () => {
       undefined,
     );
     expect(tokens.issue).not.toHaveBeenCalled();
+  });
+
+  it('web: an invited admin who never opened the invite gets a login link, not the NGO confirmation', async () => {
+    facade.findIdentity.mockResolvedValue(
+      identity({ emailVerifiedAt: null, status: AuthIdentityStatus.PENDING }),
+    );
+
+    await useCase.execute(AuthRealm.WEB, 'ana@example.ro');
+
+    expect(resendVerification.execute).not.toHaveBeenCalled();
+    expect(tokens.issue).toHaveBeenCalledWith(
+      expect.objectContaining({ type: AuthTokenType.LOGIN }),
+    );
+    expect(mailer.send).toHaveBeenCalledTimes(1);
   });
 
   it('mobile: an unknown email gets a pending login and a 6-digit code', async () => {
