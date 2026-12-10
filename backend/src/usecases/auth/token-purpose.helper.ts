@@ -3,6 +3,7 @@ import { TokenPurpose } from 'src/api/auth/presenters/token-info.presenter';
 import { AuthTokenType } from 'src/modules/auth/enums/auth.enums';
 import { IAuthIdentityModel } from 'src/modules/auth/models/auth-identity.model';
 import { IAuthTokenModel } from 'src/modules/auth/models/auth-token.model';
+import { OrganizationStatus } from 'src/modules/organization/enums/organization-status.enum';
 import { OrganizationFacadeService } from 'src/modules/organization/services/organization.facade';
 import { UserFacadeService } from 'src/modules/user/services/user-facade.service';
 
@@ -39,6 +40,20 @@ export class AdminContextHelper {
       id: admin.organizationId,
     });
     return organization?.name;
+  }
+
+  // A web login whose NGO signup is still waiting for the emailed confirmation: only that link
+  // activates the organization. An admin invited into an active organization is not waiting for it.
+  async awaitsOrganizationConfirmation(
+    identity: Pick<IAuthIdentityModel, 'userId'>,
+  ): Promise<boolean> {
+    if (!identity.userId) return false;
+    const admin = await this.userFacade.findAdminUser({ id: identity.userId });
+    if (!admin?.organizationId) return false;
+    const organization = await this.organizationFacade.findOrganization({
+      id: admin.organizationId,
+    });
+    return organization?.status === OrganizationStatus.PENDING;
   }
 
   async adminName(userId: string): Promise<string> {

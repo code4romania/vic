@@ -15,6 +15,8 @@ import { SocialTokenVerifierService } from 'src/modules/auth/services/social/soc
 import { WebLoginResult } from './auth-results';
 import { WebSessionHelper } from './web-session.helper';
 import { AppleTokenService } from 'src/modules/auth/services/social/apple-token.service';
+import { ResendVerificationUseCase } from './resend-verification.usecase';
+import { AdminContextHelper } from './token-purpose.helper';
 
 // Google or Apple on the web login (#512). Only an existing admin login, found by the verified email:
 // the web never creates a login (NGOs sign up, admins are invited) and keeps no provider link, since a
@@ -26,6 +28,8 @@ export class WebSocialLoginUseCase implements IUseCaseService<WebLoginResult> {
     private readonly authIdentityFacade: AuthIdentityFacade,
     private readonly webSession: WebSessionHelper,
     private readonly appleTokens: AppleTokenService,
+    private readonly adminContext: AdminContextHelper,
+    private readonly resendVerification: ResendVerificationUseCase,
   ) {}
 
   async execute(
@@ -56,16 +60,22 @@ export class WebSocialLoginUseCase implements IUseCaseService<WebLoginResult> {
     if (identity.status === AuthIdentityStatus.DISABLED) {
       throw new AuthException(AuthExceptionCodes.AUTH_004);
     }
-    // A new NGO is confirmed only through its emailed link, which also activates the organization.
     if (!identity.emailVerifiedAt) {
-      throw new AuthException(AuthExceptionCodes.AUTH_003);
+      // A new NGO is confirmed only through its emailed link, which also activates the organization:
+      // it goes out again, so the "check your email" answer has an email behind it.
+      if (await this.adminContext.awaitsOrganizationConfirmation(identity)) {
+        await this.resendVerification.execute(AuthRealm.WEB, identity.email);
+        throw new AuthException(AuthExceptionCodes.AUTH_003);
+      }
     }
 
     // An invited admin who never used the invite: the provider has proven the email.
     const current =
-      identity.status === AuthIdentityStatus.PENDING
+      identity.status === AuthIdentityStatus.PENDING ||
+      !identity.emailVerifiedAt
         ? await this.authIdentityFacade.updateIdentity(identity.id, {
             status: AuthIdentityStatus.ACTIVE,
+            emailVerifiedAt: identity.emailVerifiedAt ?? new Date(),
           })
         : identity;
 
