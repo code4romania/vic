@@ -34,7 +34,7 @@ const AuthShell = ({ title, subtitle, icon, wide, children }: AuthShellProps) =>
       <aside
         className={classNames(
           wide ? 'lg:w-[34%]' : 'lg:w-[44%]',
-          'bg-navy text-white lg:min-h-below-band lg:sticky lg:top-0 shrink-0',
+          'bg-navy text-white lg:h-below-band lg:self-start lg:sticky lg:top-0 shrink-0',
         )}
       >
         <div className="h-full flex flex-col gap-10 px-4 py-4 sm:px-8 lg:px-12 lg:py-12">
