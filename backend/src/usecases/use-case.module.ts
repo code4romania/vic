@@ -25,6 +25,7 @@ import { SocialLoginUseCase } from './auth/social-login.usecase';
 import { WebSocialLoginUseCase } from './auth/web-social-login.usecase';
 import { NgoHubLoginUseCase } from './auth/ngohub-login.usecase';
 import { RevokeNgoHubAdminUseCase } from './auth/revoke-ngohub-admin.usecase';
+import { GetNgoHubLinkUseCase } from './auth/get-ngohub-link.usecase';
 import { RegisterNgoHubOrganizationUseCase } from './organization/register-ngohub-organization.usecase';
 import { NgoHubLogoFetcher } from './organization/ngohub-logo.fetcher';
 import { LinkNgoHubOrganizationsUseCase } from './organization/link-ngohub-organizations.usecase';
@@ -238,6 +239,7 @@ import { FinishOldAccountDeletionsUseCase } from './user/finish-old-account-dele
     WebSocialLoginUseCase,
     NgoHubLoginUseCase,
     RevokeNgoHubAdminUseCase,
+    GetNgoHubLinkUseCase,
     NgoHubLogoFetcher,
     RegisterNgoHubOrganizationUseCase,
     LinkNgoHubOrganizationsUseCase,
@@ -434,6 +436,7 @@ import { FinishOldAccountDeletionsUseCase } from './user/finish-old-account-dele
     WebSocialLoginUseCase,
     NgoHubLoginUseCase,
     RevokeNgoHubAdminUseCase,
+    GetNgoHubLinkUseCase,
     RegisterNgoHubOrganizationUseCase,
     LinkNgoHubOrganizationsUseCase,
     RequestLoginUseCase,

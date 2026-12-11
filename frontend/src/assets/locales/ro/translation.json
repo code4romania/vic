@@ -1944,7 +1944,8 @@
       "AUTH_017": "Doar administratorii din NGO Hub pot intra direct. Cere o invitație de la un administrator al organizației tale în VIC.",
       "AUTH_018": "Contul tău VIC este deja legat de alt cont NGO Hub.",
       "AUTH_019": "Autentificarea cu NGO Hub nu a reușit sau a expirat. Încearcă din nou.",
-      "AUTH_020": "Autentificarea cu NGO Hub nu este disponibilă acum."
+      "AUTH_020": "Autentificarea cu NGO Hub nu este disponibilă acum.",
+      "AUTH_021": "O altă înregistrare în VIC, încă neverificată, folosește CUI-ul organizației tale. Echipa VIC a fost anunțată și o va verifica; după aceea te vei putea autentifica cu NGO Hub."
     },
     "maintenance": {
       "title": "VIC este în mentenanță",
@@ -2392,6 +2393,13 @@
         "confirm": "Descarcă",
         "loading": "Se pregătește..."
       },
+      "ngohub": {
+        "title": "Cont NGO Hub",
+        "linked": "Legat",
+        "linked_description": "Poți intra în VIC și cu butonul „Continuă cu NGO Hub”, cu contul tău din NGO Hub. Emailul de mai jos rămâne valabil.",
+        "not_linked": "Nelegat",
+        "not_linked_description": "Intri doar cu emailul de mai jos. Dacă organizația ta folosește NGO Hub, poți intra o dată cu „Continuă cu NGO Hub” de pe pagina de autentificare: contul se leagă automat."
+      },
       "email": {
         "label": "Email de autentificare",
         "action": "Schimbă emailul",
@@ -2576,7 +2584,7 @@
     "register": {
       "title": "Înregistrează organizația din NGO Hub",
       "description": "Am completat datele din NGO Hub. Verifică-le și completează ce lipsește. Organizația intră direct în VIC, fără validare.",
-      "locked": "Din NGO Hub, nu se pot schimba aici",
+      "locked": "CUI-ul și emailul tău vin din NGO Hub și nu se pot schimba aici",
       "organization_card": "Organizația",
       "admin_card": "Administratorul",
       "logo": "Folosește sigla din NGO Hub",

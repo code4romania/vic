@@ -40,6 +40,10 @@ export const getBackup = async (code: string): Promise<{ data: Blob; fileName: s
     },
   );
 
+// Whether this login is linked to an NGO Hub account ("Continuă cu NGO Hub").
+export const getNgoHubLink = async (): Promise<{ linked: boolean }> =>
+  API.get('/auth/web/ngohub/link').then((res) => res.data);
+
 export const deleteOrganization = async (confirmation: string, code: string): Promise<void> => {
   await API.post('/security/organization/delete', { confirmation, code });
 };

@@ -132,6 +132,22 @@ describe('Settings (#506, #508, #509)', () => {
 
   // #508
   describe('Date și securitate', () => {
+    it('says whether the login is linked to NGO Hub', async () => {
+      server.use(http.get(api('/auth/web/ngohub/link'), () => HttpResponse.json({ linked: true })));
+      const { unmount } = renderPage(<Settings />, { route: '/settings?tab=security' });
+      expect(await screen.findByText(t('settings:security.ngohub.linked'))).toBeInTheDocument();
+      expect(
+        screen.getByText(t('settings:security.ngohub.linked_description')),
+      ).toBeInTheDocument();
+      unmount();
+
+      server.use(
+        http.get(api('/auth/web/ngohub/link'), () => HttpResponse.json({ linked: false })),
+      );
+      renderPage(<Settings />, { route: '/settings?tab=security' });
+      expect(await screen.findByText(t('settings:security.ngohub.not_linked'))).toBeInTheDocument();
+    });
+
     // #593: the export and the backup need the emailed code
     it('exports every volunteer after the emailed code, and links to the history', async () => {
       let exportCode: string | null = null;

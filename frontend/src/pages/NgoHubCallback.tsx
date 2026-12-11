@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import AuthShell, { AuthNotice } from '../components/AuthShell';
 import LoadingContent from '../components/LoadingContent';
-import NgoHubLoginButton from '../components/NgoHubLoginButton';
+import NgoHubLoginButton, { clearNgoHubPromptLogin } from '../components/NgoHubLoginButton';
 import { useAuth } from '../hooks/useAuth';
 import { ngohubCallback } from '../services/auth/auth.api';
 import { isNgoHubRegistration } from '../common/interfaces/auth.interface';
@@ -76,6 +76,9 @@ const NgoHubCallback = () => {
       setFailure(InternalErrors.AUTH_ERRORS.getError(AUTH_ERRORS.AUTH_019));
       return;
     }
+    // A code means NGO Hub logged someone in: the fresh login asked for after a VIC logout has happened,
+    // whatever VIC answers next. A cancel (above) leaves the flag for the next click.
+    clearNgoHubPromptLogin();
     // A plain call, not a react-query mutation: the code works once, and a mutation's callbacks are
     // dropped when React (StrictMode in development) remounts the page while the request runs.
     ngohubCallback({

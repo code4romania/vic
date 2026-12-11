@@ -149,6 +149,7 @@ export class AuthConfigService implements JwtOptionsFactory {
     clientId: string;
     clientSecret: string;
     redirectUri: string;
+    requestPhone: boolean;
   } | null {
     const issuer = this.configService.get<string>('NGOHUB_ISSUER');
     const clientId = this.configService.get<string>('NGOHUB_CLIENT_ID');
@@ -160,6 +161,8 @@ export class AuthConfigService implements JwtOptionsFactory {
       clientId,
       clientSecret,
       redirectUri,
+      requestPhone:
+        this.configService.get<string>('NGOHUB_REQUEST_PHONE') === 'true',
     };
   }
 

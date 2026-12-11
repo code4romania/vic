@@ -186,12 +186,17 @@ describe('Organization registration and validation (e2e)', () => {
     const organization = await organizationRow();
     expect(organization.status).toBe('pending');
     expect(organization.validated_at).toBeNull();
-    // The logo is a public URL (local S3 emulator here); it serves the uploaded image.
-    expect(organization.logo).toMatch(
-      new RegExp(
-        `^http://localhost:9090/vic-local-public/organizations/${organization.id}/`,
+    // The logo is a public URL (local S3 emulator here: the configured public
+    // base, localhost or the machine's address); it serves the uploaded image.
+    const publicBase = (
+      process.env.AWS_S3_PUBLIC_BASE_URL ??
+      'http://localhost:9090/vic-local-public'
+    ).replace(/\/+$/, '');
+    expect(
+      String(organization.logo).startsWith(
+        `${publicBase}/organizations/${organization.id}/`,
       ),
-    );
+    ).toBe(true);
     const logo = await fetch(organization.logo as string);
     expect(logo.status).toBe(200);
     expect(Buffer.from(await logo.arrayBuffer()).equals(PNG)).toBe(true);

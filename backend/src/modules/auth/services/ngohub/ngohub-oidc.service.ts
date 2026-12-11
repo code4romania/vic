@@ -100,7 +100,8 @@ export class NgoHubOidcService {
       response_type: 'code',
       client_id: config.clientId,
       redirect_uri: config.redirectUri,
-      scope: SCOPES,
+      // `phone` only once VIC's client is allowed it in NGO Hub (else invalid_scope).
+      scope: config.requestPhone ? `${SCOPES} phone` : SCOPES,
       state,
       nonce,
       code_challenge: sha256(verifier),
@@ -156,6 +157,10 @@ export class NgoHubOidcService {
       email: typeof userinfo.email === 'string' ? userinfo.email : undefined,
       emailVerified: userinfo.email_verified === true,
       name: typeof userinfo.name === 'string' ? userinfo.name : undefined,
+      phone:
+        typeof userinfo.phone_number === 'string' && userinfo.phone_number
+          ? userinfo.phone_number
+          : undefined,
       organization:
         (userinfo.organization as NgoHubOrganizationClaim) ?? undefined,
     };

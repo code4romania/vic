@@ -280,6 +280,32 @@ export const AUTH_EMAILS = {
       { ctaLink: validationPageUrl },
     ),
 
+  // To the super admins: an NGO Hub admin was refused because an unvalidated VIC registration holds the
+  // CUI of their organization (V16/V17). Someone checks who the registration belongs to.
+  ngohubBlockedByUnvalidated: (
+    organization: Pick<IOrganizationModel, 'name' | 'taxId'>,
+    pending: boolean,
+    ngohubOrganizationName: string,
+    adminName: string,
+    adminEmail: string,
+    validationPageUrl: string,
+  ): AuthEmail =>
+    email(
+      {
+        subject: `De verificat: ${organization.name} (CUI ${organization.taxId})`,
+        title: `Un admin NGO Hub nu poate intra în ${organization.name}`,
+        subtitle: `${adminName} (${adminEmail}), admin în NGO Hub al organizației ${ngohubOrganizationName}, a încercat să intre în VIC cu NGO Hub. ${organization.name}, cu același CUI ${organization.taxId}, este o înregistrare ${pending ? 'cu emailul încă neconfirmat' : 'încă nevalidată'}, așa că accesul a fost refuzat. Verifică cui aparține înregistrarea, apoi valideaz-o sau suspend-o.`,
+        ctaLabel: 'Deschide pagina de validare',
+      },
+      {
+        subject: `To check: ${organization.name} (CUI ${organization.taxId})`,
+        title: `An NGO Hub admin cannot get into ${organization.name}`,
+        subtitle: `${adminName} (${adminEmail}), an NGO Hub admin of ${ngohubOrganizationName}, tried to log in to VIC with NGO Hub. ${organization.name}, with the same CUI ${organization.taxId}, is a registration ${pending ? 'whose email is not confirmed yet' : 'not validated yet'}, so access was refused. Check whom the registration belongs to, then validate or suspend it.`,
+        ctaLabel: 'Open the validation page',
+      },
+      { ctaLink: validationPageUrl },
+    ),
+
   organizationValidated: (
     organizationName: string,
     loginUrl: string,

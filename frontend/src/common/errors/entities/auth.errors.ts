@@ -1,6 +1,6 @@
 import { ErrorClass } from '../base-error.class';
 
-// The backend's AUTH_001 to AUTH_020 (backend/docs/auth.md, Error codes). 016-020: login with NGO Hub.
+// The backend's AUTH_001 to AUTH_021 (backend/docs/auth.md, Error codes). 016-021: login with NGO Hub.
 export enum AUTH_ERRORS {
   AUTH_001 = 'AUTH_001',
   AUTH_002 = 'AUTH_002',
@@ -22,6 +22,7 @@ export enum AUTH_ERRORS {
   AUTH_018 = 'AUTH_018',
   AUTH_019 = 'AUTH_019',
   AUTH_020 = 'AUTH_020',
+  AUTH_021 = 'AUTH_021',
 }
 
 export class AuthError extends ErrorClass<AUTH_ERRORS> {

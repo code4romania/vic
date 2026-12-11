@@ -27,7 +27,7 @@ describe('Continue with NGO Hub on the login page', () => {
     expect(screen.queryByRole('button', { name: t('login:ngohub') })).toBeNull();
   });
 
-  it('goes to the API start route; after a VIC logout once with prompt=login', async () => {
+  it('goes to the API start route; after a VIC logout with prompt=login until NGO Hub answers', async () => {
     vi.stubEnv('VITE_NGOHUB_ENABLED', 'true');
     renderPage(<Login />, { auth: { isAuthenticated: false } });
     const button = screen.getByRole('button', { name: t('login:ngohub') });
@@ -39,8 +39,9 @@ describe('Continue with NGO Hub on the login page', () => {
     await userEvent.click(button);
     expect(assign).toHaveBeenLastCalledWith(`${START}?prompt=login`);
 
+    // The attempt did not finish (no callback cleared the flag): still a fresh login.
     await userEvent.click(button);
-    expect(assign).toHaveBeenLastCalledWith(START);
+    expect(assign).toHaveBeenLastCalledWith(`${START}?prompt=login`);
   });
 
   it('shows the error /start sent the browser back with', () => {

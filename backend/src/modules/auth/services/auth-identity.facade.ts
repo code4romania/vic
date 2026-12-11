@@ -247,4 +247,18 @@ export class AuthIdentityFacade {
   ): Promise<IAuthIdentityProviderModel> {
     return this.authIdentityProviderRepository.linkProvider(options, manager);
   }
+
+  public async replaceProviderSubject(
+    id: string,
+    subject: string,
+    emailAtLink: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    return this.authIdentityProviderRepository.replaceSubject(
+      id,
+      subject,
+      emailAtLink,
+      manager,
+    );
+  }
 }

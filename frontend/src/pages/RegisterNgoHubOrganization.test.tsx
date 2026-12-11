@@ -56,12 +56,11 @@ const fillAndSubmit = async () => {
 };
 
 describe('Register an NGO from NGO Hub', () => {
-  it('shows the CUI, name and admin email from NGO Hub without letting them change', () => {
+  it("shows the CUI and admin email from NGO Hub without letting them change; the name starts as NGO Hub's and can change", () => {
     render();
-    expect(screen.getByText('Asociatia din NGO Hub')).toBeInTheDocument();
     expect(screen.getByText('12345678')).toBeInTheDocument();
     expect(screen.getByText('ana@ngo.test')).toBeInTheDocument();
-    expect(screen.queryByDisplayValue('Asociatia din NGO Hub')).toBeNull();
+    expect(screen.getByDisplayValue('Asociatia din NGO Hub')).toBeInTheDocument();
     expect(screen.getByDisplayValue('contact@ngo.test')).toBeInTheDocument();
   });
 
@@ -89,13 +88,13 @@ describe('Register an NGO from NGO Hub', () => {
     const sent = Object.fromEntries(forms[0].entries());
     expect(sent).toMatchObject({
       ticket: REGISTRATION.ticket,
+      name: 'Asociatia din NGO Hub',
       email: 'contact@ngo.test',
       adminPhone: '+40711111112',
       firstName: 'Ana',
       useNgoHubLogo: 'true',
       acceptedTerms: 'true',
     });
-    expect(sent).not.toHaveProperty('name');
     expect(sent).not.toHaveProperty('taxId');
     expect(sent).not.toHaveProperty('adminEmail');
     expect(sent).not.toHaveProperty('description');

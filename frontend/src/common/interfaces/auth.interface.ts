@@ -71,6 +71,7 @@ export const isNgoHubRegistration = (
   !!(result as { registration?: INgoHubRegistration }).registration;
 
 export interface INgoHubRegisterForm {
+  name: string;
   email: string;
   phone: string;
   address: string;

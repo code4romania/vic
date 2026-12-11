@@ -180,6 +180,21 @@ describe('Login with NGO Hub (e2e)', () => {
       expect(testApp.mailbox.sent).toHaveLength(0);
     });
 
+    it('Settings shows the link: GET /auth/web/ngohub/link says yes after it, no once it is gone', async () => {
+      const organizationId = await organization({ taxId: CUI });
+      await admin(organizationId, 'ana@ngo.ro');
+      const { accessToken } = (await loginAs(ngohubAdmin())).body;
+      const link = () =>
+        http
+          .get('/auth/web/ngohub/link')
+          .set('Authorization', `Bearer ${accessToken}`);
+
+      expect((await link()).body).toEqual({ linked: true });
+      await testApp.dataSource.query(`DELETE FROM auth_identity_provider`);
+      expect((await link()).body).toEqual({ linked: false });
+      await http.get('/auth/web/ngohub/link').expect(401);
+    });
+
     it('linked before: found by the NGO Hub account even after the email changed there', async () => {
       const organizationId = await organization({ taxId: CUI });
       await admin(organizationId, 'ana@ngo.ro');
@@ -191,14 +206,14 @@ describe('Login with NGO Hub (e2e)', () => {
       expect(await links()).toHaveLength(1);
     });
 
-    it('already linked to another NGO Hub account: AUTH_018', async () => {
+    it('linked to another NGO Hub account with the same email and organization: the link moves to the new one', async () => {
       const organizationId = await organization({ taxId: CUI });
       await admin(organizationId, 'ana@ngo.ro');
       await loginAs(ngohubAdmin());
 
       const other = await loginAs(ngohubAdmin({ sub: '99' }));
-      expect(other.status).toBe(409);
-      expect(errorOf(other)).toBe(AuthExceptionCodes.AUTH_018);
+      expect(other.status).toBe(200);
+      expect((await links()).map((link) => link.subject)).toEqual(['99']);
     });
 
     it('of another organization: AUTH_016, nothing linked', async () => {
@@ -232,6 +247,24 @@ describe('Login with NGO Hub (e2e)', () => {
   });
 
   describe('no VIC login, an organization VIC knows', () => {
+    it("the joining admin gets NGO Hub's phone when NGO Hub sends it (NGOHUB_REQUEST_PHONE), none otherwise", async () => {
+      const organizationId = await organization({ taxId: CUI });
+      await admin(organizationId, 'veche@vic.ro');
+      expect(
+        (await loginAs(ngohubAdmin({ phone_number: '+40722000111' }))).status,
+      ).toBe(200);
+      expect(
+        (await loginAs(ngohubAdmin({ sub: '18', email: 'ion@ngo.ro' }))).status,
+      ).toBe(200);
+      const rows = await testApp.dataSource.query(
+        `SELECT email, phone FROM "user" WHERE email IN ('ana@ngo.ro', 'ion@ngo.ro') ORDER BY email`,
+      );
+      expect(rows).toEqual([
+        { email: 'ana@ngo.ro', phone: '+40722000111' },
+        { email: 'ion@ngo.ro', phone: null },
+      ]);
+    });
+
     it('an NGO Hub admin joins as admin; the other admins can say "it was not us"', async () => {
       const organizationId = await organization({ taxId: CUI });
       await admin(organizationId, 'veche@vic.ro');
@@ -443,9 +476,9 @@ describe('Login with NGO Hub (e2e)', () => {
     it('creates the NGO active and validated, from the ticket, and logs the admin in', async () => {
       const { ticket, cookie } = await ticketFor();
 
-      // The locked fields sent in the body are dropped: the ticket decides.
+      // The locked fields sent in the body are dropped: the ticket decides. The name is not locked
+      // (V19): left out, it is NGO Hub's.
       const response = await register(ticket, cookie, {
-        name: 'Alt Nume',
         taxId: '87654321',
         adminEmail: 'altcineva@ngo.ro',
       });

@@ -18,6 +18,8 @@ const NgoHubNotUs = () => {
   const notUs = useNgoHubNotUsMutation();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(token ? null : t('not_us.expired'));
+  // The link is used or expired: trying again cannot work, so the button goes.
+  const [dead, setDead] = useState(false);
 
   const onConfirm = () => {
     if (!token) return;
@@ -26,6 +28,7 @@ const NgoHubNotUs = () => {
       onSuccess: () => setDone(true),
       onError: (err) => {
         const code = getAuthErrorCode(err);
+        if (code === AUTH_ERRORS.AUTH_005) setDead(true);
         setError(
           code === AUTH_ERRORS.AUTH_005 || !code
             ? t('not_us.expired')
@@ -56,7 +59,7 @@ const NgoHubNotUs = () => {
       icon={<ShieldExclamationIcon className="w-6 h-6" aria-hidden="true" />}
     >
       {error && <AuthNotice tone="error">{error}</AuthNotice>}
-      {token && (
+      {token && !dead && (
         <Button
           type="button"
           label={t('not_us.confirm')}

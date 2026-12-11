@@ -18,4 +18,10 @@ export interface IAuthIdentityProviderRepository {
     options: CreateAuthIdentityProviderOptions,
     manager?: EntityManager,
   ): Promise<IAuthIdentityProviderModel>;
+  replaceSubject(
+    id: string,
+    subject: string,
+    emailAtLink: string,
+    manager?: EntityManager,
+  ): Promise<void>;
 }

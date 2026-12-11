@@ -10,6 +10,7 @@ import {
 import {
   Address,
   Description,
+  OrganizationName,
   PersonName,
   Phone,
   Website,
@@ -44,12 +45,20 @@ export class NgoHubRevokeDto {
   token: string;
 }
 
-// multipart/form-data: the prefilled form, plus an optional `logo` image. The CUI, the organization's name
-// and the admin's email are not fields: they come from the ticket, and the pipe drops them if sent.
+// multipart/form-data: the prefilled form, plus an optional `logo` image. The CUI and the admin's email are
+// not fields: they come from the ticket, and the pipe drops them if sent. The name starts as NGO Hub's and
+// may be changed (V19): an older VIC NGO with the same name would otherwise refuse every attempt.
 export class RegisterNgoHubOrganizationDto {
   @ApiProperty({ description: 'The registration ticket from the callback' })
   @IsLinkToken()
   ticket: string;
+
+  @ApiPropertyOptional({
+    description: "The organization's name; NGO Hub's when left out",
+  })
+  @IsOptional()
+  @OrganizationName()
+  name?: string;
 
   @ApiProperty({ example: 'contact@exemplu.ro' })
   @IsNormalizedEmail()

@@ -22,6 +22,7 @@ export interface FakeNgoHubUser {
   email: string;
   email_verified?: boolean;
   name?: string;
+  phone_number?: string;
   organization?: NgoHubOrganizationClaim | null;
 }
 
@@ -261,6 +262,7 @@ export class FakeNgoHub {
       email: user.email,
       email_verified: user.email_verified ?? true,
       name: user.name ?? 'Admin NGO Hub',
+      ...(user.phone_number ? { phone_number: user.phone_number } : {}),
       ...(user.organization === null
         ? {}
         : { organization: user.organization ?? fakeOrganization() }),
