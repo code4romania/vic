@@ -26,7 +26,8 @@ import ChangeEmailModal from '../components/ChangeEmailModal';
 import DeleteOrganizationModal from '../components/DeleteOrganizationModal';
 import { downloadExcel } from '../common/utils/utils';
 import { useSuccessToast } from '../hooks/useToast';
-import { SensitiveAction, getBackup } from '../services/security/security.api';
+import { useQuery } from 'react-query';
+import { SensitiveAction, getBackup, getNgoHubLink } from '../services/security/security.api';
 import SensitiveDownloadModal from '../components/SensitiveDownloadModal';
 import { getVolunteersForDownload } from '../services/volunteer/volunteer.api';
 import Tabs, { TabItem } from '../components/Tabs';
@@ -247,6 +248,7 @@ const NotificationsTab = ({ onChangeEmail }: { onChangeEmail: () => void }) => {
 const SecurityTab = ({ onChangeEmail }: { onChangeEmail: () => void }) => {
   const { profile } = useAuth();
   const { data: organization } = useOrganizationQuery();
+  const { data: ngohub } = useQuery(['ngohub-link'], getNgoHubLink);
   const [showDelete, setShowDelete] = useState(false);
   // #593: both downloads ask for the emailed code first
   const [download, setDownload] = useState<'backup' | 'export'>();
@@ -315,6 +317,22 @@ const SecurityTab = ({ onChangeEmail }: { onChangeEmail: () => void }) => {
             description={t('security.two_factor.description')}
             action={<StatusBadge tone="green">{t('security.two_factor.on')}</StatusBadge>}
           />
+          {ngohub && (
+            <SettingsRow
+              boxed={false}
+              title={t('security.ngohub.title')}
+              description={t(
+                ngohub.linked
+                  ? 'security.ngohub.linked_description'
+                  : 'security.ngohub.not_linked_description',
+              )}
+              action={
+                <StatusBadge tone={ngohub.linked ? 'green' : 'gray'}>
+                  {t(ngohub.linked ? 'security.ngohub.linked' : 'security.ngohub.not_linked')}
+                </StatusBadge>
+              }
+            />
+          )}
           <SettingsRow
             boxed={false}
             title={t('security.email.label')}

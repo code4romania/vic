@@ -57,6 +57,7 @@ import {
   NgoHubRegistrationPrefill,
 } from 'src/usecases/auth/ngohub-login.usecase';
 import { RevokeNgoHubAdminUseCase } from 'src/usecases/auth/revoke-ngohub-admin.usecase';
+import { GetNgoHubLinkUseCase } from 'src/usecases/auth/get-ngohub-link.usecase';
 import { RequestLoginDto } from './dto/request-login.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { AdminProfilePresenter } from './presenters/admin-profile.presenter';
@@ -85,6 +86,7 @@ export class WebAuthController {
     private readonly ngohubLoginUseCase: NgoHubLoginUseCase,
     private readonly revokeNgoHubAdminUseCase: RevokeNgoHubAdminUseCase,
     private readonly registerNgoHubOrganizationUseCase: RegisterNgoHubOrganizationUseCase,
+    private readonly getNgoHubLinkUseCase: GetNgoHubLinkUseCase,
   ) {}
 
   // VIC 2.0 (#514): emails a magic link (15 minutes) to an existing admin login. Same answer for any
@@ -296,6 +298,14 @@ export class WebAuthController {
   @Get('me')
   me(@ExtractUser() user: IWebRequestUser): AdminProfilePresenter {
     return new AdminProfilePresenter(user);
+  }
+
+  // Settings: whether this login is linked to an NGO Hub account (a yes or no only).
+  @Get('ngohub/link')
+  ngohubLink(
+    @ExtractUser() user: IWebRequestUser,
+  ): Promise<{ linked: boolean }> {
+    return this.getNgoHubLinkUseCase.execute(user.identityId);
   }
 
   // The admin's language: the web app, and the emails VIC sends them.

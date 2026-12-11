@@ -96,9 +96,10 @@ Organizations: `POST /organizations/register` (public, multipart with `logo` and
 | AUTH_015 | Wrong code (sensitive actions and email change; the app login still answers AUTH_005) | 400 |
 | AUTH_016 | NGO Hub: the VIC login belongs to another organization than the NGO Hub account | 403 |
 | AUTH_017 | NGO Hub: an employee without a VIC login (ask an admin for an invite) | 403 |
-| AUTH_018 | NGO Hub: the VIC login is already linked to another NGO Hub account | 409 |
+| AUTH_018 | NGO Hub: the VIC login is already linked to another NGO Hub account (of another organization or email, or a race) | 409 |
 | AUTH_019 | NGO Hub: the flow failed or expired (state, cookie, token checks, registration ticket) | 401 |
 | AUTH_020 | NGO Hub: login with NGO Hub is off (no configuration) or NGO Hub cannot be reached | 404 |
+| AUTH_021 | NGO Hub: an unconfirmed or unvalidated VIC registration holds the organization's CUI; the super admins are told | 403 |
 | ORG_004 | An organization with the same name, email, phone or tax id exists | 409 |
 | ORG_005 | Organization not validated | 403 |
 | ORG_007 | Statute missing or not a PDF | 400 |
@@ -201,6 +202,9 @@ ADR 0002 has the decisions; `.scratch/ngohub-oidc/` the spec and issues. Off unl
 | `NGOHUB_CLIENT_ID`, `NGOHUB_CLIENT_SECRET` | from `npm run oidc:register-client` in NGO Hub (first party, scopes `openid email profile organization`) |
 | `NGOHUB_REDIRECT_URI` | the web app's `/login/ngohub/callback`, registered exactly at NGO Hub |
 | `NGOHUB_LOGO_HOSTS` | hosts a registration may copy the NGO Hub logo from (the NGO Hub bucket), comma separated; empty = never |
+| `NGOHUB_REQUEST_PHONE` | `true`: also ask for the `phone` scope, so an admin who joins through NGO Hub gets their NGO Hub phone. Allow the scope on VIC's client in NGO Hub first (`npm run oidc:register-client -- --client-id vic --set-scopes "openid email profile phone organization"`): NGO Hub refuses a scope the client is not allowed (`invalid_scope`), and the login fails |
+
+Logouts are separate. A VIC logout ends the VIC session only; the next "Continuă cu NGO Hub" asks NGO Hub for a fresh login (`prompt=login`). An NGO Hub logout does not end a VIC session: it lasts until it expires (`REFRESH_TTL_DAYS_WEB`) or the admin logs out of VIC. To cut someone off at once, disable them on the Team page.
 
 Routes, `/auth/web/ngohub` (public, rate limited; the `vic_ngohub_flow` cookie lives on this path):
 

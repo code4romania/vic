@@ -14,13 +14,22 @@ export const markNgoHubPromptLogin = (): void => {
   }
 };
 
-const takeNgoHubPromptLogin = (): boolean => {
+// Read, not removed: an attempt that never finishes (Cancel in NGO Hub, a closed tab) must not use up the
+// flag, or the next click walks into the NGO Hub session still in the browser. The callback clears it
+// once NGO Hub has answered with a login.
+const isNgoHubPromptLoginMarked = (): boolean => {
   try {
-    const marked = localStorage.getItem(PROMPT_LOGIN_KEY) === '1';
-    localStorage.removeItem(PROMPT_LOGIN_KEY);
-    return marked;
+    return localStorage.getItem(PROMPT_LOGIN_KEY) === '1';
   } catch {
     return false;
+  }
+};
+
+export const clearNgoHubPromptLogin = (): void => {
+  try {
+    localStorage.removeItem(PROMPT_LOGIN_KEY);
+  } catch {
+    // storage off: nothing was marked
   }
 };
 
@@ -28,7 +37,7 @@ export const isNgoHubEnabled = (): boolean => import.meta.env.VITE_NGOHUB_ENABLE
 
 // Leaves VIC for NGO Hub: the API's /start sets the flow cookie and redirects there.
 export const startNgoHubLogin = (): void => {
-  window.location.assign(ngohubStartUrl(takeNgoHubPromptLogin()));
+  window.location.assign(ngohubStartUrl(isNgoHubPromptLoginMarked()));
 };
 
 // NGO Hub's mark (the hexagon from NGO Hub's own logo.svg, without the wordmark), inline so VIC does

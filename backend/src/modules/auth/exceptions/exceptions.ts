@@ -22,6 +22,7 @@ export enum AuthExceptionCodes {
   AUTH_018 = 'AUTH_018',
   AUTH_019 = 'AUTH_019',
   AUTH_020 = 'AUTH_020',
+  AUTH_021 = 'AUTH_021',
 }
 
 type AuthExceptionCodeType = keyof typeof AuthExceptionCodes;
@@ -113,6 +114,11 @@ export const AuthExceptionMessages: Record<
     code_error: AuthExceptionCodes.AUTH_020,
     message: 'Login with NGO Hub is not available',
   },
+  [AuthExceptionCodes.AUTH_021]: {
+    code_error: AuthExceptionCodes.AUTH_021,
+    message:
+      "A registration VIC has not validated yet uses this organization's CUI; VIC's team was told and will check it",
+  },
 };
 
 // HttpStatus in this Nest version has no LOCKED (423) or UPGRADE_REQUIRED (426), hence plain numbers.
@@ -137,6 +143,7 @@ export const AuthExceptionStatus: Record<AuthExceptionCodes, number> = {
   [AuthExceptionCodes.AUTH_018]: HttpStatus.CONFLICT,
   [AuthExceptionCodes.AUTH_019]: HttpStatus.UNAUTHORIZED,
   [AuthExceptionCodes.AUTH_020]: HttpStatus.NOT_FOUND,
+  [AuthExceptionCodes.AUTH_021]: HttpStatus.FORBIDDEN,
 };
 
 // ExceptionsService only covers 400/401/403/404/500; auth needs 409, 423, 426 and 429 too.

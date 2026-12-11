@@ -22,6 +22,8 @@ export interface NgoHubProfile {
   email?: string;
   emailVerified: boolean;
   name?: string;
+  // the NGO Hub user's own phone (E.164), with the `phone` scope only
+  phone?: string;
   organization?: NgoHubOrganizationClaim;
 }
 

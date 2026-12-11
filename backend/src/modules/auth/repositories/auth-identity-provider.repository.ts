@@ -59,4 +59,18 @@ export class AuthIdentityProviderRepository
 
     return AuthIdentityProviderTransformer.fromEntity(entity);
   }
+
+  // The same person under a new account at the provider (deleted and re-invited in NGO Hub): the link
+  // follows them instead of locking them out.
+  public async replaceSubject(
+    id: string,
+    subject: string,
+    emailAtLink: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    const repository = manager
+      ? manager.getRepository(AuthIdentityProviderEntity)
+      : this.authIdentityProviderRepository;
+    await repository.update({ id }, { subject, emailAtLink });
+  }
 }

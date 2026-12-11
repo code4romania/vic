@@ -86,6 +86,21 @@ describe('NGO Hub OIDC client (e2e)', () => {
     expect(plain.has('prompt')).toBe(false);
   });
 
+  it('asks for the phone only with NGOHUB_REQUEST_PHONE, and returns it', async () => {
+    const withPhone = serviceFor({ NGOHUB_REQUEST_PHONE: 'true' });
+    expect(
+      new URL((await withPhone.start()).url).searchParams.get('scope'),
+    ).toBe('openid email profile organization phone');
+    ngohub.loginAs = {
+      sub: '17',
+      email: 'admin@ngo.ro',
+      phone_number: '+40722000111',
+    };
+    await expect(service.callback(await login())).resolves.toMatchObject({
+      phone: '+40722000111',
+    });
+  });
+
   it('is off without configuration', async () => {
     const off = serviceFor({ NGOHUB_CLIENT_SECRET: '' });
     expect(off.enabled).toBe(false);

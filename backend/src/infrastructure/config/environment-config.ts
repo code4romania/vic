@@ -203,6 +203,9 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   NGOHUB_LOGO_HOSTS: string; // comma separated, e.g. the NGO Hub bucket's host; empty = logos are not copied
+  @IsOptional()
+  @IsString()
+  NGOHUB_REQUEST_PHONE: string; // 'true': ask NGO Hub for the `phone` scope (allowed on the client first)
   @IsString()
   @NotEmptyWhenDeployed()
   MAIL_CONTACT: string;

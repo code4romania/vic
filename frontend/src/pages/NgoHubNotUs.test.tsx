@@ -38,5 +38,10 @@ describe('"It was not us"', () => {
     render();
     await userEvent.click(screen.getByRole('button', { name: t('ngohub:not_us.confirm') }));
     expect(await screen.findByText(t('ngohub:not_us.expired'))).toBeInTheDocument();
+    // pressing again cannot work: the button is gone, the way to login stays
+    expect(screen.queryByRole('button', { name: t('ngohub:not_us.confirm') })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: t('ngohub:not_us.back_to_login') }),
+    ).toBeInTheDocument();
   });
 });

@@ -22,8 +22,9 @@ import { InternalErrors } from '../common/errors/internal-errors.class';
 import { getAuthErrorCode } from '../common/utils/auth-error';
 
 // /register/ngohub: an NGO Hub admin whose organization VIC does not know yet. The form starts from what
-// NGO Hub has (the callback passes it in the history state). The CUI, the organization's name and the
-// admin's email are shown, not editable: the API takes them from the ticket. The NGO is in at once.
+// NGO Hub has (the callback passes it in the history state). The CUI and the admin's email are shown, not
+// editable: the API takes them from the ticket. The name starts as NGO Hub's and may be changed, since an
+// older VIC NGO with the same name refuses the registration (ORG_004). The NGO is in at once.
 const RegisterNgoHubOrganization = () => {
   const { t } = useTranslation(['ngohub', 'register_organization']);
   const location = useLocation();
@@ -44,6 +45,7 @@ const RegisterNgoHubOrganization = () => {
     .min(2, t('register_organization:form.min', { value: 2 }))
     .max(50, t('register_organization:form.max', { value: 50 }));
   const schema = yup.object({
+    name: profile.name,
     email: profile.email,
     phone: profile.phone,
     address: profile.address,
@@ -71,6 +73,7 @@ const RegisterNgoHubOrganization = () => {
     formState: { errors },
   } = useForm<INgoHubRegisterForm>({
     defaultValues: {
+      name: prefill?.organization.name ?? '',
       email: prefill?.organization.email ?? '',
       phone: prefill?.organization.phone ?? '',
       address: prefill?.organization.address ?? '',
@@ -115,7 +118,7 @@ const RegisterNgoHubOrganization = () => {
         onError: (err) => {
           const code = err.response?.data?.code_error as string | undefined;
           if (code === ORGANIZATION_ERRORS.ORG_004) {
-            // The ticket is used up by any attempt; a new one comes from logging in again.
+            // The ticket is only read on a refusal: the form can be corrected (name, email, phone) and sent again.
             setError(InternalErrors.ORGANIZATION_ERRORS.getError(code));
             return;
           }
@@ -192,7 +195,7 @@ const RegisterNgoHubOrganization = () => {
           <h2>{t('register.organization_card')}</h2>
           <p className="text-xs text-cool-gray-500">{t('register.locked')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {locked('name', prefill.organization.name)}
+            {text('name')}
             {locked('taxId', prefill.organization.taxId)}
             {text('email', { type: 'email' })}
             {text('phone', { type: 'tel' })}

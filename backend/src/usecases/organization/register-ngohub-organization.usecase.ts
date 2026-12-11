@@ -32,9 +32,10 @@ import { WebSessionHelper } from '../auth/web-session.helper';
 import { NgoHubLogoFetcher } from './ngohub-logo.fetcher';
 import { isLogoImage } from './register-organization.usecase';
 
-// What the admin may change on the prefilled form. The CUI, the organization's name and the admin's
-// email are not here: they come from the ticket.
+// What the admin may change on the prefilled form. The CUI and the admin's email are not here: they come
+// from the ticket. The name defaults to NGO Hub's.
 export interface RegisterNgoHubOrganizationOptions {
+  name?: string;
   email: string;
   phone: string;
   address?: string;
@@ -86,8 +87,10 @@ export class RegisterNgoHubOrganizationUseCase
     if (!claim?.id || claim.role !== 'admin' || !profile.email) {
       throw new AuthException(AuthExceptionCodes.AUTH_019);
     }
-    const name = claim.name?.trim();
-    const taxId = normalizeCui(String(claim.cui ?? ''));
+    const name = options.name?.trim() || claim.name?.trim();
+    // No CUI from NGO Hub is stored as NULL, not '': the unique index on tax_id skips only NULL, so an
+    // empty one would take the place of every later NGO without a CUI (V21).
+    const taxId = normalizeCui(String(claim.cui ?? '')) || null;
     const adminEmail = profile.email;
 
     // Since the ticket: someone may have registered the NGO, or this person may have a login now.

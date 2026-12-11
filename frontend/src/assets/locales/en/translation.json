@@ -1919,7 +1919,8 @@
       "AUTH_017": "Only NGO Hub admins can join directly. Ask an admin of your organization in VIC for an invite.",
       "AUTH_018": "Your VIC account is already linked to another NGO Hub account.",
       "AUTH_019": "Logging in with NGO Hub failed or expired. Please try again.",
-      "AUTH_020": "Logging in with NGO Hub is not available right now."
+      "AUTH_020": "Logging in with NGO Hub is not available right now.",
+      "AUTH_021": "Another registration in VIC, not checked yet, uses your organization's CUI. The VIC team has been told and will check it; you will be able to log in with NGO Hub after that."
     },
     "maintenance": {
       "title": "VIC is under maintenance",
@@ -2363,6 +2364,13 @@
         "confirm": "Download",
         "loading": "Preparing..."
       },
+      "ngohub": {
+        "title": "NGO Hub account",
+        "linked": "Linked",
+        "linked_description": "You can also log in to VIC with “Continue with NGO Hub”, using your NGO Hub account. The email below keeps working.",
+        "not_linked": "Not linked",
+        "not_linked_description": "You log in only with the email below. If your organization uses NGO Hub, log in once with “Continue with NGO Hub” on the login page: the account is linked automatically."
+      },
       "email": {
         "label": "Login email",
         "action": "Change email",
@@ -2545,7 +2553,7 @@
     "register": {
       "title": "Register your organization from NGO Hub",
       "description": "We filled in the details from NGO Hub. Check them and complete what is missing. The organization joins VIC right away, without validation.",
-      "locked": "From NGO Hub, cannot be changed here",
+      "locked": "The CUI and your email come from NGO Hub and cannot be changed here",
       "organization_card": "Organization",
       "admin_card": "Admin",
       "logo": "Use the logo from NGO Hub",
