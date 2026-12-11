@@ -681,7 +681,7 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
   });
 
   describe('C. no VIC login yet', () => {
-    const superAdmin = (email: string, status = 'active') =>
+    const superAdmin = (email: string, status = 'active'): Promise<unknown> =>
       testApp.dataSource.query(
         `INSERT INTO auth_identity (realm, email, status, email_verified_at, super_admin)
          VALUES ('web', $1, $2, now(), true)`,
@@ -1009,7 +1009,7 @@ describe('NgoHubLogoFetcher, when the download fails (V22)', () => {
     fetcher.fetchImpl = (async () =>
       new Response(
         new ReadableStream({
-          pull(controller) {
+          pull(controller): void {
             controller.error(new Error('socket hang up'));
           },
         }),

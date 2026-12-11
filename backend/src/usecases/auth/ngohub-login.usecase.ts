@@ -596,7 +596,7 @@ function canAdoptCui(
   if (!taxId || organization.taxId || organization.ngohubOrganizationId) {
     return false;
   }
-  const same = (a?: string | null, b?: string | null) =>
+  const same = (a?: string | null, b?: string | null): boolean =>
     !!plain(a) && plain(a) === plain(b);
   return (
     same(organization.name, claim.name) || same(organization.email, claim.email)

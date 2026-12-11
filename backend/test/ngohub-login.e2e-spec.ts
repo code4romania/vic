@@ -1,4 +1,4 @@
-import { Response } from 'supertest';
+import { Response, Test } from 'supertest';
 import { AuthExceptionCodes } from 'src/modules/auth/exceptions/exceptions';
 import {
   FAKE_NGOHUB_CLIENT_ID,
@@ -184,7 +184,7 @@ describe('Login with NGO Hub (e2e)', () => {
       const organizationId = await organization({ taxId: CUI });
       await admin(organizationId, 'ana@ngo.ro');
       const { accessToken } = (await loginAs(ngohubAdmin())).body;
-      const link = () =>
+      const link = (): Test =>
         http
           .get('/auth/web/ngohub/link')
           .set('Authorization', `Bearer ${accessToken}`);
