@@ -262,6 +262,36 @@ export const AUTH_EMAILS = {
       { ctaLink: url },
     ),
 
+  // Once a day to each active super admin: the NGOs that registered through NGO Hub since the last digest.
+  // They are validated at once (NGO Hub vouches for them); the list is for the super admins to know.
+  ngohubRegistrationsDigest: (
+    organizations: Pick<IOrganizationModel, 'name' | 'taxId'>[],
+    listUrl: string,
+  ): AuthEmail => {
+    const lines = organizations
+      .map(
+        (organization) =>
+          `${organization.name} (CUI ${organization.taxId ?? '-'})`,
+      )
+      .join('; ');
+    const n = organizations.length;
+    return email(
+      {
+        subject: `ONG-uri înregistrate prin NGO Hub: ${n}`,
+        title: `${n === 1 ? 'Un ONG nou' : `${n} ONG-uri noi`} prin NGO Hub`,
+        subtitle: `S-au înregistrat în VIC cu NGO Hub, deci sunt validate deja: ${lines}. Le găsești în lista de organizații.`,
+        ctaLabel: 'Deschide lista de organizații',
+      },
+      {
+        subject: `NGOs registered through NGO Hub: ${n}`,
+        title: `${n === 1 ? 'A new NGO' : `${n} new NGOs`} through NGO Hub`,
+        subtitle: `They registered in VIC with NGO Hub, so they are already validated: ${lines}. They are in the organizations list.`,
+        ctaLabel: 'Open the organizations list',
+      },
+      { ctaLink: listUrl },
+    );
+  },
+
   confirmOrganizationLink: (url: string, organizationName: string): AuthEmail =>
     email(
       {

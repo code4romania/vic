@@ -1,3 +1,4 @@
+import { NgoHubDigestProcessor } from 'src/modules/auth/jobs/ngohub-digest.processor';
 import { Response } from 'supertest';
 import { AuthExceptionCodes } from 'src/modules/auth/exceptions/exceptions';
 import {
@@ -845,6 +846,44 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
 
       expect((await loginAs(ngohubAdmin())).status).toBe(200);
       expect((await organizationRow(organizationId)).validated).toBe(true);
+    });
+
+    it('digest: the super admins get one email a day listing the NGOs registered through NGO Hub, not those linked later', async () => {
+      await superAdmin('sa@vic.ro');
+      await superAdmin('oprit@vic.ro', 'disabled');
+      const digest = testApp.app.get(NgoHubDigestProcessor);
+      expect(await digest.run()).toEqual({ organizations: 0, recipients: 0 });
+
+      const { ticket, cookie } = await ticketFor();
+      expect((await register(ticket, cookie)).status).toBe(200);
+      // An old VIC NGO linked by an NGO Hub login is not a registration.
+      const old = await organization({ taxId: '18547290', name: 'Veche' });
+      await admin(old, 'ion@veche.ro');
+      expect(
+        (
+          await loginAs(
+            ngohubAdmin({
+              sub: '18',
+              email: 'ion@veche.ro',
+              organization: fakeOrganization({ id: 502, cui: '18547290' }),
+            }),
+          )
+        ).status,
+      ).toBe(200);
+      expect((await organizationRow(old)).ngohub_organization_id).toBe(502);
+      testApp.mailbox.clear();
+
+      expect(await digest.run()).toEqual({ organizations: 1, recipients: 1 });
+      expect(testApp.mailbox.sent).toHaveLength(1);
+      const [mail] = testApp.mailbox.sent;
+      expect([].concat(mail.to)).toEqual(['sa@vic.ro']);
+      expect(String(mail.subject)).toContain('NGO Hub: 1');
+      expect(JSON.stringify(mail.context)).toContain(CUI);
+      expect(JSON.stringify(mail.context)).not.toContain('18547290');
+
+      // The next day: nothing new, no email.
+      expect(await digest.run()).toEqual({ organizations: 0, recipients: 0 });
+      expect(testApp.mailbox.sent).toHaveLength(1);
     });
 
     it('V18: a suspended organization, no login: AUTH_004, nothing created', async () => {
