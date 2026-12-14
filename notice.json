@@ -1,4 +1,6 @@
 {
-  "id": "",
-  "message": {}
+  "id": "test-2026-12-14",
+  "title": { "ro": "Test banner", "en": "Test banner" },
+  "message": { "ro": "Mesaj de test, doar pentru versiunea de test 1.0.0.", "en": "Test message, test build 1.0.0 only." },
+  "showBelow": "1.0.1"
 }
