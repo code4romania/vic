@@ -23,6 +23,7 @@ import NotificationContextProvider from './src/contexts/notification/Notificatio
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RemoteNotice from './src/components/RemoteNotice';
+import { useApplyUpdates } from './src/hooks/useApplyUpdates';
 
 // Configure Amplify for Login
 Amplify.configure(AMPLIFY_CONFIG as any);
@@ -52,6 +53,7 @@ Notifications.setNotificationHandler({
 SplashScreen.preventAutoHideAsync();
 
 export default () => {
+  useApplyUpdates();
   const navigationRef = useNavigationContainerRef();
   // // init fonts
   const [fontsLoaded] = Font.useFonts({
