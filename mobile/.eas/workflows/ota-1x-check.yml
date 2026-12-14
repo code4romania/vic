@@ -1,0 +1,14 @@
+# One-off: publishes this branch as an over-the-air update for the 1.0.x store app
+# (runtime exposdk:51.0.0) on EAS servers, where the production variables exist.
+# It goes to a branch no channel serves; it reaches users only after
+# `eas update:republish --group <id> --destination-branch production`.
+name: OTA 1.0.x force update (check branch)
+jobs:
+  publish:
+    name: Publish update
+    type: update
+    environment: production
+    params:
+      branch: ota-force-update-check
+      message: "1.0.x: update screen on 426 (x-app-version)"
+      platform: all
