@@ -1,6 +1,7 @@
 {
-  "id": "test-2026-12-14",
-  "title": { "ro": "Test banner", "en": "Test banner" },
-  "message": { "ro": "Mesaj de test, doar pentru versiunea de test 1.0.0.", "en": "Test message, test build 1.0.0 only." },
-  "showBelow": "1.0.1"
+  "id": "test-2026-12-14-b",
+  "title": { "ro": "VIC 2.0 a apărut", "en": "VIC 2.0 is out" },
+  "message": { "ro": "TEST: instalează versiunea nouă din magazin.", "en": "TEST: install the new version from the store." },
+  "button": { "ro": "Actualizează", "en": "Update" },
+  "showBelow": "2.0.0"
 }
