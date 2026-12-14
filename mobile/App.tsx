@@ -24,6 +24,7 @@ import NotificationContextProvider from './src/contexts/notification/Notificatio
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import RemoteNotice from './src/components/RemoteNotice';
 
 // Keep the android navigation buttons dark on our light screens, regardless of the system theme
 if (Platform.OS === 'android') {
@@ -80,17 +81,19 @@ export default () => {
             safe area */}
         <SafeAreaProvider>
           <GestureHandlerRootView style={styles.gestureHandler}>
-            <KeyboardProvider>
-              <QueryClientProvider client={queryClient}>
-                <AuthContextProvider>
-                  <NavigationContainer ref={navigationRef} navigationInChildEnabled>
-                    <NotificationContextProvider navigation={navigationRef}>
-                      <Router />
-                    </NotificationContextProvider>
-                  </NavigationContainer>
-                </AuthContextProvider>
-              </QueryClientProvider>
-            </KeyboardProvider>
+            <RemoteNotice>
+              <KeyboardProvider>
+                <QueryClientProvider client={queryClient}>
+                  <AuthContextProvider>
+                    <NavigationContainer ref={navigationRef} navigationInChildEnabled>
+                      <NotificationContextProvider navigation={navigationRef}>
+                        <Router />
+                      </NotificationContextProvider>
+                    </NavigationContainer>
+                  </AuthContextProvider>
+                </QueryClientProvider>
+              </KeyboardProvider>
+            </RemoteNotice>
           </GestureHandlerRootView>
         </SafeAreaProvider>
 

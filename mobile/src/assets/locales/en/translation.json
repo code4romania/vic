@@ -800,6 +800,10 @@
     "confirm": "Confirm Deletion",
     "error": "There was an error trying to delete your account. Please contact us at {{value}} to finalize the process."
   },
+  "remote_notice": {
+    "update": "Update",
+    "dismiss": "Later"
+  },
   "update_required": {
     "heading": "Update the app",
     "paragraph": "This version of VIC is no longer supported. Install the latest version from the store to continue.",
