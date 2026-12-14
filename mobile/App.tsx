@@ -22,6 +22,7 @@ import * as Notifications from 'expo-notifications';
 import NotificationContextProvider from './src/contexts/notification/NotificationContextProvider';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import RemoteNotice from './src/components/RemoteNotice';
 
 // Configure Amplify for Login
 Amplify.configure(AMPLIFY_CONFIG as any);
@@ -72,15 +73,17 @@ export default () => {
             safe area */}
         <SafeAreaProvider>
           <GestureHandlerRootView style={styles.gestureHandler}>
-            <QueryClientProvider client={queryClient}>
-              <AuthContextProvider>
-                <NavigationContainer ref={navigationRef}>
-                  <NotificationContextProvider navigation={navigationRef}>
-                    <Router />
-                  </NotificationContextProvider>
-                </NavigationContainer>
-              </AuthContextProvider>
-            </QueryClientProvider>
+            <RemoteNotice>
+              <QueryClientProvider client={queryClient}>
+                <AuthContextProvider>
+                  <NavigationContainer ref={navigationRef}>
+                    <NotificationContextProvider navigation={navigationRef}>
+                      <Router />
+                    </NotificationContextProvider>
+                  </NavigationContainer>
+                </AuthContextProvider>
+              </QueryClientProvider>
+            </RemoteNotice>
           </GestureHandlerRootView>
         </SafeAreaProvider>
 

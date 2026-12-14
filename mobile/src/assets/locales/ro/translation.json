@@ -777,7 +777,11 @@
         "confirm": "Confirmă Ștergerea",
         "error": "A apărut o eroare la ștergerea contului. Contactează-ne la adresa de e-mail {{value}}, și te vom ajuta să finalizezi procesul."
     },
-    "update_required": {
+    "remote_notice": {
+    "update": "Actualizează",
+    "dismiss": "Mai târziu"
+  },
+  "update_required": {
         "heading": "Actualizează aplicația",
         "paragraph": "Această versiune a aplicației VIC nu mai este acceptată. Instalează ultima versiune din magazin pentru a continua.",
         "update": "Actualizează"
