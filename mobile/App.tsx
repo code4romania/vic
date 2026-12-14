@@ -21,6 +21,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as Notifications from 'expo-notifications';
 import NotificationContextProvider from './src/contexts/notification/NotificationContextProvider';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Configure Amplify for Login
 Amplify.configure(AMPLIFY_CONFIG as any);
@@ -67,17 +68,21 @@ export default () => {
         theme={{ ...eva.dark, ...theme } as any}
         customMapping={mapping}
       >
-        <GestureHandlerRootView style={styles.gestureHandler}>
-          <QueryClientProvider client={queryClient}>
-            <AuthContextProvider>
-              <NavigationContainer ref={navigationRef}>
-                <NotificationContextProvider navigation={navigationRef}>
-                  <Router />
-                </NotificationContextProvider>
-              </NavigationContainer>
-            </AuthContextProvider>
-          </QueryClientProvider>
-        </GestureHandlerRootView>
+        {/* the UpdateRequired screen renders outside the navigators, which otherwise provide the
+            safe area */}
+        <SafeAreaProvider>
+          <GestureHandlerRootView style={styles.gestureHandler}>
+            <QueryClientProvider client={queryClient}>
+              <AuthContextProvider>
+                <NavigationContainer ref={navigationRef}>
+                  <NotificationContextProvider navigation={navigationRef}>
+                    <Router />
+                  </NotificationContextProvider>
+                </NavigationContainer>
+              </AuthContextProvider>
+            </QueryClientProvider>
+          </GestureHandlerRootView>
+        </SafeAreaProvider>
 
         <ExpoStatusBar style="dark" />
       </ApplicationProvider>
