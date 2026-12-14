@@ -83,6 +83,18 @@ export class OrganizationEntity extends BaseEntity {
   @Column({ type: 'integer', name: 'ngohub_organization_id', nullable: true })
   ngohubOrganizationId: number;
 
+  // When it registered through NGO Hub (not set when linked later): the super admins' daily digest
+  @Column({ type: 'timestamptz', name: 'ngohub_registered_at', nullable: true })
+  ngohubRegisteredAt: Date;
+
+  // When the super admins' digest listed it
+  @Column({
+    type: 'timestamptz',
+    name: 'ngohub_digest_sent_at',
+    nullable: true,
+  })
+  ngohubDigestSentAt: Date;
+
   @OneToMany(() => VolunteerEntity, (volunteer) => volunteer.organization)
   volunteers: VolunteerEntity[];
 

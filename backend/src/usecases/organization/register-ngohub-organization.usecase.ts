@@ -155,6 +155,11 @@ export class RegisterNgoHubOrganizationUseCase
           },
           manager,
         );
+        // The super admins' daily digest of NGO Hub registrations reads this mark.
+        await manager.query(
+          `UPDATE organization SET ngohub_registered_at = $1 WHERE id = $2`,
+          [now, organization.id],
+        );
 
         const admin = await this.userFacade.createAdmin(
           {

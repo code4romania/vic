@@ -31,6 +31,7 @@ import { AuthMailerService } from './services/auth-mailer.service';
 import { TransitionMailService } from './services/transition-mail.service';
 import { AuthTransitionProcessor } from './jobs/auth-transition.processor';
 import { AuthCleanupProcessor } from './jobs/auth-cleanup.processor';
+import { NgoHubDigestProcessor } from './jobs/ngohub-digest.processor';
 import { NgoHubOidcService } from './services/ngohub/ngohub-oidc.service';
 import { NgoHubTicketService } from './services/ngohub/ngohub-ticket.service';
 
@@ -72,6 +73,7 @@ import { NgoHubTicketService } from './services/ngohub/ngohub-ticket.service';
     TransitionMailService,
     AuthTransitionProcessor,
     AuthCleanupProcessor,
+    NgoHubDigestProcessor,
     SuperAdminGuard,
     GoogleTokenVerifier,
     AppleTokenVerifier,
@@ -91,6 +93,7 @@ import { NgoHubTicketService } from './services/ngohub/ngohub-ticket.service';
     AuthMailerService,
     TransitionMailService,
     AuthCleanupProcessor,
+    NgoHubDigestProcessor,
     SuperAdminGuard,
     SocialTokenVerifierService,
     AppleTokenService,

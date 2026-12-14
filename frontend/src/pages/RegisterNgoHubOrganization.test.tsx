@@ -64,6 +64,18 @@ describe('Register an NGO from NGO Hub', () => {
     expect(screen.getByDisplayValue('contact@ngo.test')).toBeInTheDocument();
   });
 
+  it("Q13: the address starts as NGO Hub's (street, city, county) and can be edited", async () => {
+    const forms = capture(() => HttpResponse.json({ accessToken: 'a', user: ADMIN }));
+    render();
+    const address = screen.getByDisplayValue('Str. Exemplu 1, Cluj-Napoca');
+    expect(address).not.toHaveAttribute('readonly');
+    await userEvent.clear(address);
+    await userEvent.type(address, 'Str. Noua 2, Cluj-Napoca');
+    await fillAndSubmit();
+    await waitFor(() => expect(forms).toHaveLength(1));
+    expect(forms[0].get('address')).toBe('Str. Noua 2, Cluj-Napoca');
+  });
+
   it('links the terms and the privacy policy next to the checkbox, like /register', () => {
     vi.stubEnv('VITE_TERMS_URL', 'https://ngohub.test/terms');
     vi.stubEnv('VITE_PRIVACY_URL', 'https://ngohub.test/privacy');

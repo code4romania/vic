@@ -94,10 +94,21 @@ describe('NGO Hub link data model (e2e)', () => {
       [identity.id],
     );
 
-    const [last] = await dataSource.query(
-      `SELECT name FROM migrations ORDER BY timestamp DESC LIMIT 1`,
-    );
-    expect(last.name).toBe('NgoHubLink1794470000000');
+    // Later migrations first, down to this one.
+    const last = async (): Promise<string> =>
+      (
+        await dataSource.query(
+          `SELECT name FROM migrations ORDER BY timestamp DESC LIMIT 1`,
+        )
+      )[0].name;
+    for (
+      let i = 0;
+      i < 5 && (await last()) !== 'NgoHubLink1794470000000';
+      i++
+    ) {
+      await dataSource.undoLastMigration();
+    }
+    expect(await last()).toBe('NgoHubLink1794470000000');
     await dataSource.undoLastMigration();
 
     const [{ column }] = await dataSource.query(

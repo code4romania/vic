@@ -1,3 +1,4 @@
+import { NgoHubDigestProcessor } from 'src/modules/auth/jobs/ngohub-digest.processor';
 import { Response } from 'supertest';
 import { AuthExceptionCodes } from 'src/modules/auth/exceptions/exceptions';
 import {
@@ -152,6 +153,13 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
         [id],
       )
     )[0];
+
+  const superAdmin = (email: string, status = 'active'): Promise<unknown> =>
+    testApp.dataSource.query(
+      `INSERT INTO auth_identity (realm, email, status, email_verified_at, super_admin)
+       VALUES ('web', $1, $2, now(), true)`,
+      [email, status],
+    );
 
   const errorOf = (response: Response): string => response.body.code_error;
 
@@ -569,8 +577,12 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
       ]);
     });
 
-    it('V10: demoted to employee in NGO Hub: still logs in, still a VIC admin', async () => {
-      await linkedAdmin();
+    it('V10 (Q16): demoted to employee in NGO Hub: still logs in, still a VIC admin; the other admins are told once a day', async () => {
+      const { organizationId } = await linkedAdmin();
+      await admin(organizationId, 'ion@ngo.ro');
+      await admin(organizationId, 'oprit@ngo.ro', 'disabled');
+      testApp.mailbox.clear();
+
       const response = await loginAs(employee());
       expect(response.status).toBe(200);
       expect(response.body.user.email).toBe('ana@ngo.ro');
@@ -578,6 +590,30 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
         .get('/auth/web/me')
         .set('Authorization', `Bearer ${response.body.accessToken}`)
         .expect(200);
+      expect(testApp.mailbox.sent).toHaveLength(1);
+      expect([].concat(testApp.mailbox.sent[0].to)).toEqual(['ion@ngo.ro']);
+      expect(String(testApp.mailbox.sent[0].subject)).toContain(
+        'nu mai este admin în NGO Hub',
+      );
+      expect(
+        await count('user', `email = 'ana@ngo.ro' AND type = 'admin'`),
+      ).toBe(1);
+
+      // Logging in again the same day: no second email.
+      expect((await loginAs(employee())).status).toBe(200);
+      expect(testApp.mailbox.sent).toHaveLength(1);
+    });
+
+    it('V10 (Q16), variant: no other admin, the super admins are told; still an admin in NGO Hub, nobody is', async () => {
+      await linkedAdmin();
+      await superAdmin('sa@vic.ro');
+      testApp.mailbox.clear();
+      expect((await loginAs(ngohubAdmin())).status).toBe(200);
+      expect(testApp.mailbox.sent).toHaveLength(0);
+
+      expect((await loginAs(employee())).status).toBe(200);
+      expect(testApp.mailbox.sent).toHaveLength(1);
+      expect([].concat(testApp.mailbox.sent[0].to)).toEqual(['sa@vic.ro']);
     });
 
     it('V11: the VIC session lives on without NGO Hub (refresh and /me)', async () => {
@@ -681,13 +717,6 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
   });
 
   describe('C. no VIC login yet', () => {
-    const superAdmin = (email: string, status = 'active'): Promise<unknown> =>
-      testApp.dataSource.query(
-        `INSERT INTO auth_identity (realm, email, status, email_verified_at, super_admin)
-         VALUES ('web', $1, $2, now(), true)`,
-        [email, status],
-      );
-
     it('V15: an organization with no other admin: joined, the active super admins get the "it was not us" email, the history has it', async () => {
       const organizationId = await organization({ taxId: CUI });
       await superAdmin('sa@vic.ro');
@@ -817,6 +846,44 @@ describe('Login with NGO Hub: edge cases (e2e)', () => {
 
       expect((await loginAs(ngohubAdmin())).status).toBe(200);
       expect((await organizationRow(organizationId)).validated).toBe(true);
+    });
+
+    it('digest: the super admins get one email a day listing the NGOs registered through NGO Hub, not those linked later', async () => {
+      await superAdmin('sa@vic.ro');
+      await superAdmin('oprit@vic.ro', 'disabled');
+      const digest = testApp.app.get(NgoHubDigestProcessor);
+      expect(await digest.run()).toEqual({ organizations: 0, recipients: 0 });
+
+      const { ticket, cookie } = await ticketFor();
+      expect((await register(ticket, cookie)).status).toBe(200);
+      // An old VIC NGO linked by an NGO Hub login is not a registration.
+      const old = await organization({ taxId: '18547290', name: 'Veche' });
+      await admin(old, 'ion@veche.ro');
+      expect(
+        (
+          await loginAs(
+            ngohubAdmin({
+              sub: '18',
+              email: 'ion@veche.ro',
+              organization: fakeOrganization({ id: 502, cui: '18547290' }),
+            }),
+          )
+        ).status,
+      ).toBe(200);
+      expect((await organizationRow(old)).ngohub_organization_id).toBe(502);
+      testApp.mailbox.clear();
+
+      expect(await digest.run()).toEqual({ organizations: 1, recipients: 1 });
+      expect(testApp.mailbox.sent).toHaveLength(1);
+      const [mail] = testApp.mailbox.sent;
+      expect([].concat(mail.to)).toEqual(['sa@vic.ro']);
+      expect(String(mail.subject)).toContain('NGO Hub: 1');
+      expect(JSON.stringify(mail.context)).toContain(CUI);
+      expect(JSON.stringify(mail.context)).not.toContain('18547290');
+
+      // The next day: nothing new, no email.
+      expect(await digest.run()).toEqual({ organizations: 0, recipients: 0 });
+      expect(testApp.mailbox.sent).toHaveLength(1);
     });
 
     it('V18: a suspended organization, no login: AUTH_004, nothing created', async () => {

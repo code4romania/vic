@@ -3,11 +3,17 @@ import {
   LinkNgoHubOrganizationsUseCase,
   NgoHubOrganizationRecord,
 } from 'src/usecases/organization/link-ngohub-organizations.usecase';
+import {
+  linkSheetRows,
+  writeLinkSheet,
+} from 'src/usecases/organization/ngohub-link-sheet';
 import { runCommand } from './command-runner';
 
-// npm run ngohub:link-orgs -- --file ngohub-orgs.json [--report report.json] [--apply]
+// npm run ngohub:link-orgs -- --file ngohub-orgs.json [--report report.json] [--xlsx proposals.xlsx] [--apply]
 // The file comes from `npm run oidc:export-orgs` in NGO Hub (same environment). Without --apply nothing is
 // written: review the report (conflicts and candidates are never written), then run again with --apply.
+// --xlsx writes the proposals as an Excel sheet to decide by hand (Q15): set Decizie to DA or NU, then
+// `npm run ngohub:link-orgs:import -- --xlsx proposals.xlsx [--apply]` links the DA rows only.
 runCommand('ngohub:link-orgs', async (app, args) => {
   const file = args.option('--file');
   if (!file) throw new Error('missing --file <NGO Hub export.json>');
@@ -45,6 +51,15 @@ runCommand('ngohub:link-orgs', async (app, args) => {
   for (const c of report.candidates) {
     console.log(
       `  candidate ${c.vicName} [${c.vicId}, CUI ${c.vicTaxId ?? '-'}] ~ NGO Hub ${c.ngohubId} ${c.ngohubName ?? ''} (CUI ${c.ngohubCui ?? '-'}) on ${c.on.join(', ')}`,
+    );
+  }
+
+  const xlsx = args.option('--xlsx');
+  if (xlsx) {
+    const rows = linkSheetRows(report);
+    writeFileSync(xlsx, writeLinkSheet(rows));
+    console.log(
+      `Excel written to ${xlsx}: ${rows.length} rows, ${rows.filter((row) => row.decision === 'DA').length} prefilled DA`,
     );
   }
 

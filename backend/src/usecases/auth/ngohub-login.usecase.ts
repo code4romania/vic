@@ -283,6 +283,10 @@ export class NgoHubLoginUseCase implements IUseCaseService<NgoHubLoginResult> {
       );
     }
     if (validate) await this.announceValidated(organization, profile);
+    // Q16: no longer an admin in NGO Hub. VIC keeps the role; the NGO's admins are told (once a day).
+    if (profile.organization.role !== 'admin') {
+      await this.reportDemoted(organization, updated, profile);
+    }
     if (link && previousLink) {
       this.logger.warn(
         `VIC login ${identity.id} moved from NGO Hub user ${previousLink.subject} to ${profile.subject} (same email and organization)`,
@@ -482,6 +486,60 @@ export class NgoHubLoginUseCase implements IUseCaseService<NgoHubLoginResult> {
     } catch (error) {
       this.logger.error(
         `Could not email the admins of ${organization.id} about its validation: ${error}`,
+      );
+    }
+  }
+
+  // Q16 (14 December 2026): a VIC admin who is no longer an admin in NGO Hub keeps the VIC role; the
+  // NGO's other active admins are told, or the super admins when there is no one else (as in V15).
+  // Once a day per login, however often they log in. Best effort: the login stands.
+  private async reportDemoted(
+    organization: IOrganizationModel,
+    identity: IAuthIdentityModel,
+    profile: NgoHubProfile,
+  ): Promise<void> {
+    this.logger.warn(
+      `VIC login ${identity.id} of organization ${organization.id} is ${profile.organization.role} in NGO Hub, not admin`,
+    );
+    try {
+      const first = await this.redis.set(
+        `ngohub:admin-demoted:${identity.id}`,
+        '1',
+        'EX',
+        24 * 60 * 60,
+        'NX',
+      );
+      if (first !== 'OK') return;
+      const others = (
+        await this.authIdentityFacade.findByOrganizationId(organization.id)
+      )
+        .filter(
+          (other) =>
+            other.id !== identity.id &&
+            other.status === AuthIdentityStatus.ACTIVE,
+        )
+        .map((other) => other.email);
+      const recipients = others.length
+        ? others
+        : (await this.authIdentityFacade.findSuperAdmins())
+            .filter(
+              (superAdmin) => superAdmin.status === AuthIdentityStatus.ACTIVE,
+            )
+            .map((superAdmin) => superAdmin.email);
+      if (!recipients.length) return;
+      await this.authMailer.sendToEach(
+        recipients,
+        UserType.ADMIN,
+        AUTH_EMAILS.ngohubAdminDemoted(
+          this.authMailer.loginUrl(),
+          organization.name,
+          profile.name?.trim() || profile.email,
+          profile.email,
+        ),
+      );
+    } catch (error) {
+      this.logger.error(
+        `Could not tell the admins of ${organization.id} that login ${identity.id} is no longer an NGO Hub admin: ${error}`,
       );
     }
   }

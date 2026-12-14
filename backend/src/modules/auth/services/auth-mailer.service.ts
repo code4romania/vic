@@ -35,6 +35,11 @@ export class AuthMailerService {
     return `${this.authConfig.webAppUrl}/admin/validation`;
   }
 
+  // The super admins' list of organizations.
+  public organizationsListUrl(): string {
+    return `${this.authConfig.webAppUrl}/admin/organizations`;
+  }
+
   public loginUrl(): string {
     return `${this.authConfig.webAppUrl}/login`;
   }
