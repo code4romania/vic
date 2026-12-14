@@ -25,6 +25,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RemoteNotice from './src/components/RemoteNotice';
+import { useApplyUpdates } from './src/hooks/useApplyUpdates';
 
 // Keep the android navigation buttons dark on our light screens, regardless of the system theme
 if (Platform.OS === 'android') {
@@ -60,6 +61,7 @@ Notifications.setNotificationHandler({
 SplashScreen.preventAutoHideAsync();
 
 export default () => {
+  useApplyUpdates();
   const navigationRef = useNavigationContainerRef();
   // // init fonts
   const [fontsLoaded] = Font.useFonts({
