@@ -1,7 +1,17 @@
 {
-  "id": "test-2026-12-14-b",
-  "title": { "ro": "VIC 2.0 a apărut", "en": "VIC 2.0 is out" },
-  "message": { "ro": "TEST: instalează versiunea nouă din magazin.", "en": "TEST: install the new version from the store." },
-  "button": { "ro": "Actualizează", "en": "Update" },
-  "showBelow": "2.0.0"
+  "id": "test-2026-12-14-c",
+  "title": {
+    "ro": "VIC 2.0 a apărut",
+    "en": "VIC 2.0 is out"
+  },
+  "message": {
+    "ro": "TEST: instalează versiunea nouă din magazin.",
+    "en": "TEST: install the new version from the store."
+  },
+  "button": {
+    "ro": "Actualizează",
+    "en": "Update"
+  },
+  "showBelow": "2.0.0",
+  "blockBelow": "2.0.0"
 }
