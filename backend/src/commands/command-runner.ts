@@ -62,4 +62,5 @@ const OPTIONS_WITH_VALUE = [
   '--batch-size',
   '--file',
   '--report',
+  '--xlsx',
 ];

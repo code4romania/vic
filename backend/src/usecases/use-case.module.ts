@@ -29,6 +29,7 @@ import { GetNgoHubLinkUseCase } from './auth/get-ngohub-link.usecase';
 import { RegisterNgoHubOrganizationUseCase } from './organization/register-ngohub-organization.usecase';
 import { NgoHubLogoFetcher } from './organization/ngohub-logo.fetcher';
 import { LinkNgoHubOrganizationsUseCase } from './organization/link-ngohub-organizations.usecase';
+import { ApplyNgoHubLinksUseCase } from './organization/ngohub-link-sheet';
 import { RequestLoginUseCase } from './auth/request-login.usecase';
 import { LoginWithLinkUseCase } from './auth/login-with-link.usecase';
 import { LoginWithCodeUseCase } from './auth/login-with-code.usecase';
@@ -243,6 +244,7 @@ import { FinishOldAccountDeletionsUseCase } from './user/finish-old-account-dele
     NgoHubLogoFetcher,
     RegisterNgoHubOrganizationUseCase,
     LinkNgoHubOrganizationsUseCase,
+    ApplyNgoHubLinksUseCase,
     RequestLoginUseCase,
     LoginWithLinkUseCase,
     LoginWithCodeUseCase,
@@ -439,6 +441,7 @@ import { FinishOldAccountDeletionsUseCase } from './user/finish-old-account-dele
     GetNgoHubLinkUseCase,
     RegisterNgoHubOrganizationUseCase,
     LinkNgoHubOrganizationsUseCase,
+    ApplyNgoHubLinksUseCase,
     RequestLoginUseCase,
     LoginWithLinkUseCase,
     LoginWithCodeUseCase,

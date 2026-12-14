@@ -28,9 +28,22 @@ export interface LinkNgoHubReport {
   ngohubOrganizations: number;
   alreadyLinked: number;
   // Exact normalized CUI, one on each side: written with --apply
-  exact: { vicId: string; vicName: string; ngohubId: number; cui: string }[];
+  exact: {
+    vicId: string;
+    vicName: string;
+    ngohubId: number;
+    ngohubName: string | null;
+    cui: string;
+  }[];
   // Same CUI on more than one NGO Hub (or VIC) organization, or the NGO Hub id is taken: never written
-  conflicts: { vicId: string; vicName: string; cui: string; reason: string }[];
+  conflicts: {
+    vicId: string;
+    vicName: string;
+    cui: string;
+    reason: string;
+    // The NGO Hub organizations with this CUI, for the Excel sheet (a person may still pick one)
+    ngohub: { id: number; name: string | null }[];
+  }[];
   // No exact CUI match, but name, email or phone look the same: for a person to check, never written
   candidates: {
     vicId: string;
@@ -123,12 +136,14 @@ export class LinkNgoHubOrganizationsUseCase
             vicName: org.name,
             cui,
             reason: conflict,
+            ngohub: sameCui.map((hub) => ({ id: hub.id, name: hub.name })),
           });
         } else {
           report.exact.push({
             vicId: org.id,
             vicName: org.name,
             ngohubId: sameCui[0].id,
+            ngohubName: sameCui[0].name,
             cui,
           });
         }

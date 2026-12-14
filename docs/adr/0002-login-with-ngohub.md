@@ -21,15 +21,16 @@ VIC adds "Continuă cu NGO Hub" on the web login, next to the emailed link and G
 | 4 | NGO Hub employee without a VIC login | Refused (AUTH_017): ask an admin for an invite. Nothing is created. |
 | 5 | NGO Hub admin of an NGO VIC does not know | A 30-minute registration ticket (Redis, single use, same browser) and a form prefilled from NGO Hub. CUI, name and admin email come only from the ticket. The NGO starts active and validated, linked to its NGO Hub id; only the terms are ticked, no self-declaration. |
 | 6 | Session after an NGO Hub login | An ordinary VIC web session (7 days), like Google / Apple. No short session, no back-channel logout. After a VIC logout the next NGO Hub login sends `prompt=login`. |
-| 7 | Data copied from NGO Hub | Only fields VIC already has: contact, address (NGO Hub's `address`, city and county), description, website, logo. The logo is copied server side only from `NGOHUB_LOGO_HOSTS`. No social-media columns. |
-| 8 | Organizations from before | `ngohub:link-orgs` links them from NGO Hub's export (`oidc:export-orgs`): dry run by default, `--apply` writes only exact CUI matches; similar name, email or phone only go into the report. |
+| 7 | Data copied from NGO Hub | Only fields VIC already has: contact, address (NGO Hub's `address`, city and county, prefilled on the form and editable: Q13, 14 December 2026), description, website, logo. The logo is copied server side only from `NGOHUB_LOGO_HOSTS`. No social-media columns. |
+| 8 | Organizations from before | `ngohub:link-orgs` links them from NGO Hub's export (`oidc:export-orgs`): dry run by default, `--apply` writes only exact CUI matches; similar name, email or phone only go into the report. Q15 (14 December 2026): decided by hand in Excel. `--xlsx proposals.xlsx` writes one row per proposal (ONG VIC, ONG NGO Hub propus, motiv, încredere, decizie); exact CUI and same name + email + phone come prefilled DA. `ngohub:link-orgs:import -- --xlsx proposals.xlsx [--apply]` links the DA rows only, each organization once on each side. Production only when the product owner says so. |
 
 ## Consequences
 
 - A compromised NGO Hub admin account of an NGO can become a VIC admin of that NGO without a VIC admin approving it. The "nu am fost noi" email, the history entries and the CUI-only matching are the safeguards; the stricter alternative (an existing VIC admin approves) was not chosen.
 - An NGO registered through NGO Hub skips VIC's super-admin validation: NGO Hub already vouches for it.
 - The NGO Hub link is per environment: each environment has one `NGOHUB_ISSUER`, so a staging `sub` or organization id never reaches a production database.
-- Open: an admin demoted to employee in NGO Hub keeps their VIC admin role (question 16); super admins are not emailed about NGO Hub registrations; a failed registration uses up its ticket (the person logs in with NGO Hub again).
+- Decided 14 December 2026: an admin demoted to employee in NGO Hub keeps their VIC admin role; at their next NGO Hub login the NGO's other active admins (or the super admins, when there is no one else) get one email a day saying so (Q16). Super admins get one email a day listing the NGOs registered through NGO Hub since the last one (`ngohub_registered_at`, job `ngohub-registrations-digest`, 07:00 UTC). NGO Hub lets any active user of an active organization log in to VIC: no NGO Hub application rules (NGO Hub `UserApplicationService.accessDenial`).
+- Open: a failed registration uses up its ticket (the person logs in with NGO Hub again).
 
 ## Update, 3 December 2026: NGOs not validated yet
 
