@@ -108,11 +108,15 @@ describe('AnnounceUseCase', () => {
     expect(report).toMatchObject({ emailsQueued: 3, pushUsers: 2 });
     expect(push.send).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: {
-          ro: 'Aplicația VIC nouă e în magazine',
-          en: 'The new VIC app is in the stores',
-        },
+        // the push has its own title, not the email's
+        title: { ro: 'VIC are o versiune nouă', en: 'VIC has a new version' },
+        body: expect.objectContaining({
+          ro: expect.stringContaining('cod unic de autentificare'),
+        }),
       }),
+    );
+    expect(report.sample.email.copy.ro.title).toBe(
+      'VIC are un nou sistem de autentificare',
     );
   });
 

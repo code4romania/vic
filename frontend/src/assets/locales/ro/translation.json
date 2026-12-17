@@ -1981,7 +1981,7 @@
   "login": {
     "title": "Intră în cont",
     "description": "Introdu emailul contului tău de administrator. Îți trimitem un link cu care intri în cont, fără parolă.",
-    "migration_notice": "Aveai cont înainte de schimbare? Introdu emailul mai jos: îți trimitem un link de autentificare. Nu mai ai nevoie de parolă.",
+    "migration_notice": "Aveai cont în VIC înainte de schimbare? Introdu emailul mai jos: îți trimitem un link de autentificare pe email. Nu mai ai nevoie de parolă.",
     "form": {
       "email": {
         "label": "Email",

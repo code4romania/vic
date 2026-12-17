@@ -20,8 +20,9 @@ runCommand('auth:migrate', async (app, args) => {
     'skipped: deleted users': report.skippedDeleted,
     'skipped: no email': report.skippedNoEmail,
     'duplicates (others not imported)': report.duplicates.length,
-    [dryRun ? 'transition emails (would be held)' : 'transition emails held']:
-      report.emailsQueued,
+    [dryRun
+      ? 'admin transition emails (would be held)'
+      : 'admin transition emails held']: report.emailsQueued,
   });
 
   if (report.duplicates.length) {

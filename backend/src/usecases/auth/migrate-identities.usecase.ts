@@ -49,7 +49,7 @@ export interface MigrateIdentitiesReport {
   skippedDeleted: number; // user rows with deleted_on set
   skippedNoEmail: number;
   duplicates: MigrationDuplicate[]; // same lowercased email twice in one realm: the one with history kept
-  emailsQueued: number; // held transition emails (would be, on a dry run)
+  emailsQueued: number; // held transition emails, admins only (would be, on a dry run)
 }
 
 interface LegacyUserRow {
@@ -85,7 +85,8 @@ class DryRunRollback extends Error {}
 
 // auth:migrate (Layer 9). Every user row not deleted becomes an identity in pending: admins in
 // the web realm, volunteers in the mobile realm (already verified: Cognito had confirmed them). Each new
-// identity gets a 30-day transition link (an invite nobody sent, R16) and a held transition email.
+// admin identity gets a 30-day transition link (an invite nobody sent, R16) and a held transition email;
+// volunteers get no email at go.
 // Upsert on (realm, email): a second run creates nothing and queues nothing. Nobody is imported disabled.
 @Injectable()
 export class MigrateIdentitiesUseCase {
@@ -258,24 +259,22 @@ export class MigrateIdentitiesUseCase {
     }
 
     // VIC 2.0 (#514): no passwords. Admins get a first login link valid 30 days (an invite nobody sent
-    // is a transition link, R16); volunteers just log in with their email in the updated app.
-    let email: AuthEmail;
-    if (realm === AuthRealm.WEB) {
-      const { secret } = await this.oneTimeTokenService.issue(
-        {
-          identity,
-          type: AuthTokenType.INVITE,
-          form: AuthTokenForm.LINK,
-          ttlMs: AUTH_TOKEN_TTL_MS.TRANSITION_LINK,
-        },
-        manager,
-      );
-      email = AUTH_EMAILS.transitionLinkAdmin(
-        this.authMailer.loginLinkUrl(secret),
-      );
-    } else {
-      email = AUTH_EMAILS.transitionLinkVolunteer();
-    }
+    // is a transition link, R16). Volunteers get no email at go: they are told when the new app is in
+    // the stores (`npm run announce -- --template app`), and they just log in with their email in it.
+    if (realm !== AuthRealm.WEB) return;
+
+    const { secret } = await this.oneTimeTokenService.issue(
+      {
+        identity,
+        type: AuthTokenType.INVITE,
+        form: AuthTokenForm.LINK,
+        ttlMs: AUTH_TOKEN_TTL_MS.TRANSITION_LINK,
+      },
+      manager,
+    );
+    const email: AuthEmail = AUTH_EMAILS.transitionLinkAdmin(
+      this.authMailer.loginLinkUrl(secret),
+    );
 
     // The transition email goes to everyone in both languages.
     const { subject, context } = renderMail(email, 'bilingual');

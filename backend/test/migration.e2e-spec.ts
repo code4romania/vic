@@ -6,8 +6,9 @@ import { createTestApp, TestApp } from './utils/test-app';
 import { truncate } from './utils/test-data-source';
 
 // The cutover import on seeded data, as `npm run auth:migrate` runs it: every admin and volunteer gets a
-// pending login and one held transition email (admins: a 30-day login link; volunteers: "log in with your
-// email in the app"); released, each kind of user gets in; a second run changes nothing.
+// pending login; admins also get one held transition email with a 30-day login link (volunteers get no
+// email at go: they are told when the new app is in the stores); released, each kind of user gets in; a
+// second run changes nothing.
 describe('Identity migration (e2e)', () => {
   let testApp: TestApp;
   let http: ReturnType<typeof api>;
@@ -81,7 +82,7 @@ describe('Identity migration (e2e)', () => {
     ]);
   });
 
-  it('imports everyone pending, holds one email each, and a second run changes nothing', async () => {
+  it('imports everyone pending, holds one email per admin, and a second run changes nothing', async () => {
     const users = await seed();
 
     const report = await migrate.execute();
@@ -91,7 +92,7 @@ describe('Identity migration (e2e)', () => {
       volunteers: 3,
       providerLinks: 1,
       skippedDeleted: 1,
-      emailsQueued: 5,
+      emailsQueued: 2,
     });
     const identities: { realm: string; status: string; user_id: string }[] =
       await testApp.dataSource.query(
@@ -106,7 +107,7 @@ describe('Identity migration (e2e)', () => {
     // Held: nothing reaches the mailbox before the release.
     const held = await transition.status();
     expect(held.paused).toBe(true);
-    expect(held.held).toBe(5);
+    expect(held.held).toBe(2);
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(testApp.mailbox.sent).toHaveLength(0);
 
@@ -128,9 +129,10 @@ describe('Identity migration (e2e)', () => {
     const users = await seed();
     await migrate.execute();
 
-    expect(await transition.release()).toBe(5);
-    await waitForEmails(5);
-    expect(testApp.mailbox.to('both@veche.ro')).toHaveLength(2);
+    expect(await transition.release()).toBe(2);
+    await waitForEmails(2);
+    // Someone who is both admin and volunteer gets only the admin email.
+    expect(testApp.mailbox.to('both@veche.ro')).toHaveLength(1);
 
     // Admin: the link opens a web session on the same organization.
     const adminSecret = linkSecret(testApp.mailbox.last('admin@veche.ro'));
@@ -160,8 +162,8 @@ describe('Identity migration (e2e)', () => {
       .expect(400);
     await asWeb(testApp, http, 'admin@veche.ro');
 
-    // Volunteer: the email has no link; the app logs in with an emailed code and finds the old profile.
-    expect(testApp.mailbox.last('vol@veche.ro').context.cta).toBeNull();
+    // Volunteer: no email at go; the app logs in with an emailed code and finds the old profile.
+    expect(testApp.mailbox.to('vol@veche.ro')).toHaveLength(0);
     const mobile = await asMobile(testApp, http, 'vol@veche.ro');
     const profile = await http
       .get('/mobile/user/profile')
