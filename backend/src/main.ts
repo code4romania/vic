@@ -1,3 +1,5 @@
+// Sentry first: it has to load before the modules it instruments.
+import './instrument';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';

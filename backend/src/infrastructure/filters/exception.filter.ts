@@ -7,6 +7,7 @@ import {
   Logger,
   PayloadTooLargeException,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { Request, Response } from 'express';
 import { IError } from 'src/common/exceptions/exceptions.interface';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
@@ -104,6 +105,12 @@ export class ExceptionsFilter implements ExceptionFilter {
     };
 
     this.logMessage(request, message, status, exception);
+
+    // Only server errors go to Sentry: a 4xx (expired login, validation, update required) is the
+    // client's and would bury the real problems. A no-op when Sentry is not initialized.
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      Sentry.captureException(exception);
+    }
 
     response.status(status).json(responseData);
   }

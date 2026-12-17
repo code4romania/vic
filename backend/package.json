@@ -63,6 +63,7 @@
     "@nestjs/swagger": "^11.4.8",
     "@nestjs/throttler": "^6.7.1",
     "@nestjs/typeorm": "^11.0.3",
+    "@sentry/nestjs": "^11.27.0",
     "@types/multer": "^1.4.11",
     "argon2": "^0.45.1",
     "axios": "^1.7.2",
