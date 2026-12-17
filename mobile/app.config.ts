@@ -111,6 +111,12 @@ const expoConfig: ExpoConfig = {
     // #727: the in-app PDF viewer (react-native-pdf needs react-native-blob-util)
     '@config-plugins/react-native-blob-util',
     '@config-plugins/react-native-pdf',
+    // Error monitoring (src/common/config/sentry.ts). Source maps are not uploaded yet: the store
+    // builds set SENTRY_DISABLE_AUTO_UPLOAD until there is an org auth token (SENTRY_AUTH_TOKEN).
+    [
+      '@sentry/react-native/expo',
+      { organization: 'code4romania', project: 'vic-mobile', url: 'https://sentry.io/' },
+    ],
     [
       'expo-notifications',
       {

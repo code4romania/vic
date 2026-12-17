@@ -56,7 +56,9 @@
         "EXPO_PUBLIC_APP_STORE_URL": "https://apps.apple.com/ro/app/vic/id6474194051",
         "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
-        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5470b5511b9e256a632191410fee9a23@o375441.ingest.us.sentry.io/4512617037692928",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "staging": {
@@ -91,7 +93,9 @@
         "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com",
-        "EXPO_PUBLIC_MIGRATION_NOTICE_UNTIL": "2027-01-18"
+        "EXPO_PUBLIC_MIGRATION_NOTICE_UNTIL": "2027-01-18",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5470b5511b9e256a632191410fee9a23@o375441.ingest.us.sentry.io/4512617037692928",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },

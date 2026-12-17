@@ -2601,5 +2601,10 @@
       "expired": "Linkul nu mai este valabil: a expirat sau a fost deja folosit. Puteți dezactiva persoana din pagina Echipă.",
       "back_to_login": "Mergi la autentificare"
     }
+  },
+  "crash": {
+    "title": "Ceva n-a mers",
+    "description": "A apărut o eroare neașteptată. Am fost anunțați și ne uităm. Reîncarcă pagina și încearcă din nou.",
+    "reload": "Reîncarcă pagina"
   }
 }

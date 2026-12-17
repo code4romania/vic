@@ -1,4 +1,6 @@
 import 'react-native-gesture-handler';
+// Sentry before the rest, so it catches errors thrown while the app loads
+import { Sentry } from './src/common/config/sentry';
 // Unistyles themes must be configured before any StyleSheet is created
 import './src/design/theme';
 import React, { useEffect, useState } from 'react';
@@ -56,7 +58,7 @@ Notifications.setNotificationHandler({
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
 
-export default () => {
+const App = () => {
   const navigationRef = useNavigationContainerRef();
   // // init fonts
   const [fontsLoaded] = Font.useFonts({
@@ -128,3 +130,6 @@ const navigationTheme: Theme = {
 const styles = StyleSheet.create({
   gestureHandler: { flex: 1, backgroundColor: palette.paper },
 });
+
+// Sentry.wrap reports render crashes and touch breadcrumbs; without a DSN it only renders the app.
+export default Sentry.wrap(App);

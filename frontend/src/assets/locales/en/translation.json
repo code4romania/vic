@@ -2570,5 +2570,10 @@
       "expired": "The link is no longer valid: it expired or was already used. You can disable the person from the Team page.",
       "back_to_login": "Go to login"
     }
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "description": "An unexpected error happened. We have been notified and are looking into it. Reload the page and try again.",
+    "reload": "Reload the page"
   }
 }
