@@ -105,33 +105,17 @@ export const AUTH_EMAILS = {
         subject: 'VIC are un nou sistem de autentificare',
         title: 'VIC are un nou sistem de autentificare',
         subtitle:
-          'Nu mai folosești parolă: intri în VIC cu un link trimis pe email. Primul link este mai jos și este valabil 30 de zile; după aceea, cere un link nou din pagina de autentificare. Te rugăm să verifici pagina Echipă a organizației și să dezactivezi persoanele care nu mai fac parte din ea.',
+          'De azi nu mai trebuie să ții minte nicio parolă pentru VIC: intri în aplicație cu un link trimis pe email. Primul link este mai jos și este valabil 30 de zile; după această perioadă, vei putea cere un link nou din pagina de autentificare. Te rugăm să verifici pagina Echipă a organizației și să dezactivezi persoanele care nu mai fac parte din ea.',
         ctaLabel: 'Intră în VIC',
       },
       {
         subject: 'VIC has a new login',
         title: 'VIC has a new login',
         subtitle:
-          "No more passwords: you log in to VIC with a link sent by email. Your first link is below and is valid for 30 days; after that, ask for a new one on the login page. Please review your organization's Team page and disable anyone who has left.",
+          "From today you no longer need to remember a password for VIC: you log in with a link sent by email. Your first link is below and is valid for 30 days; after that, you can ask for a new one on the login page. Please review your organization's Team page and disable anyone who is no longer part of it.",
         ctaLabel: 'Log in to VIC',
       },
       { ctaLink: url },
-    ),
-
-  transitionLinkVolunteer: (): AuthEmail =>
-    email(
-      {
-        subject: 'VIC are un nou sistem de autentificare',
-        title: 'VIC are un nou sistem de autentificare',
-        subtitle:
-          'Nu mai folosești parolă: în aplicația VIC introduci adresa de email și primești un cod de autentificare. Poți intra în continuare și cu Google sau Apple. Aplicația nouă apare în magazine în zilele următoare și te anunțăm când e disponibilă; până atunci, aplicația pe care o ai funcționează ca până acum.',
-      },
-      {
-        subject: 'VIC has a new login',
-        title: 'VIC has a new login',
-        subtitle:
-          'No more passwords: in the VIC app you enter your email and get a login code. You can still sign in with Google or Apple. The new app reaches the stores in the following days and we will let you know when it is there; until then, the app you have works as before.',
-      },
     ),
 
   // #471: an NGO added the person as an Active volunteer.
@@ -438,16 +422,16 @@ export const AUTH_EMAILS = {
   app: (): AuthEmail =>
     email(
       {
-        subject: 'Aplicația VIC nouă e în magazine',
-        title: 'Aplicația VIC nouă e în magazine',
+        subject: 'VIC are un nou sistem de autentificare',
+        title: 'VIC are un nou sistem de autentificare',
         subtitle:
-          'Actualizează aplicația VIC din App Store sau Google Play. Intri cu adresa de email și primești un cod de autentificare, fără parolă; poți intra și cu Google sau Apple. Contul și datele tale rămân aceleași. Versiunea veche mai funcționează doar câteva săptămâni.',
+          'Actualizează aplicația VIC din magazin. De astăzi nu mai trebuie să ții minte nicio parolă pentru VIC: introdu adresa de email în aplicație și primești automat un cod de autentificare. Te poți loga și cu contul Google sau Apple.',
       },
       {
-        subject: 'The new VIC app is in the stores',
-        title: 'The new VIC app is in the stores',
+        subject: 'VIC has a new login',
+        title: 'VIC has a new login',
         subtitle:
-          'Update the VIC app from the App Store or Google Play. You log in with your email address and get a code, no password; you can also sign in with Google or Apple. Your account and data stay the same. The old version keeps working only a few more weeks.',
+          'Update the VIC app from the store. From today you no longer need to remember a password for VIC: enter your email address in the app and you automatically get a login code. You can also sign in with your Google or Apple account.',
       },
     ),
 

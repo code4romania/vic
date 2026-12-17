@@ -35,13 +35,25 @@ export interface AnnounceReport {
 const PUSH_CHUNK = 500;
 
 // The push goes only to phones, so it speaks of the app alone (the email also explains the web).
-const BACK_PUSH_BODY = {
-  ro: 'Actualizează aplicația din magazin, apoi intră cu adresa de email: primești un cod, fără parolă.',
-  en: 'Update the app from the store, then log in with your email address: you get a code, no password.',
-};
-const PUSHES: Partial<Record<AnnounceTemplate, { ro: string; en: string }>> = {
-  back: BACK_PUSH_BODY,
-  app: BACK_PUSH_BODY,
+// A push without its own title uses the email's title.
+interface AnnouncePush {
+  title?: { ro: string; en: string };
+  body: { ro: string; en: string };
+}
+const PUSHES: Partial<Record<AnnounceTemplate, AnnouncePush>> = {
+  back: {
+    body: {
+      ro: 'Actualizează aplicația din magazin, apoi intră cu adresa de email: primești un cod, fără parolă.',
+      en: 'Update the app from the store, then log in with your email address: you get a code, no password.',
+    },
+  },
+  app: {
+    title: { ro: 'VIC are o versiune nouă', en: 'VIC has a new version' },
+    body: {
+      ro: 'Actualizează aplicația din magazin, apoi intră cu adresa de email. Vei primi un cod unic de autentificare pe email și nu vei mai avea nevoie să memorezi o parolă.',
+      en: "Update the app from the store, then log in with your email address. You'll get a one-time login code by email and won't need to remember a password anymore.",
+    },
+  },
 };
 
 // The announcement emails around the cutover. announce (T-7) and reminder (T-1) read the user table,
@@ -60,8 +72,8 @@ export class AnnounceUseCase {
   async execute(options: AnnounceOptions): Promise<AnnounceReport> {
     const email = this.build(options);
     const recipients = await this.recipients(options.template);
-    const pushBody = PUSHES[options.template];
-    const pushUserIds = pushBody ? await this.pushUserIds() : [];
+    const push = PUSHES[options.template];
+    const pushUserIds = push ? await this.pushUserIds() : [];
 
     const report: AnnounceReport = {
       template: options.template,
@@ -83,8 +95,11 @@ export class AnnounceUseCase {
     for (let i = 0; i < pushUserIds.length; i += PUSH_CHUNK) {
       await this.pushNotificationsFacade.send({
         userIds: pushUserIds.slice(i, i + PUSH_CHUNK),
-        title: { ro: email.copy.ro.title, en: email.copy.en.title },
-        body: pushBody,
+        title: push.title ?? {
+          ro: email.copy.ro.title,
+          en: email.copy.en.title,
+        },
+        body: push.body,
       });
     }
 

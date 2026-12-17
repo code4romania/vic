@@ -137,7 +137,7 @@ describe('MigrateIdentitiesUseCase (database)', () => {
   const identities = (): Promise<AuthIdentityEntity[]> =>
     dataSource.getRepository(AuthIdentityEntity).find();
 
-  it('imports admins and volunteers in pending with one held transition email each', async () => {
+  it('imports admins and volunteers in pending; only admins get a held transition email', async () => {
     const adminId = await insertUser('admin', 'Admin@Org.ro');
     const volunteerCreated = new Date('2024-05-01T10:00:00Z');
     const volunteerId = await insertUser('regular', 'vol@x.ro', {
@@ -154,7 +154,7 @@ describe('MigrateIdentitiesUseCase (database)', () => {
       volunteers: 2,
       skippedDeleted: 1,
       unchanged: 0,
-      emailsQueued: 4,
+      emailsQueued: 2,
     });
     const rows = await identities();
     expect(rows).toHaveLength(4);
@@ -192,17 +192,14 @@ describe('MigrateIdentitiesUseCase (database)', () => {
       expect(days).toBeGreaterThan(29.9);
     }
 
-    expect(held).toHaveLength(4);
+    // Volunteers get no email at go: they are told when the new app is in the stores.
+    expect(held).toHaveLength(2);
     const adminEmail = held.find((e) => e.to === 'admin@org.ro');
     expect(adminEmail.context.subtitle).toContain('Echipă');
     expect(adminEmail.context.cta.link).toMatch(
       /^https:\/\/vic\.test\/login\/link\?token=[A-Za-z0-9_-]{43}$/,
     );
-    const volunteerEmail = held.find((e) => e.to === 'vol@x.ro');
-    expect(volunteerEmail.context.cta).toBeNull();
-    expect(volunteerEmail.context.english.subtitle).toContain(
-      'in the VIC app you enter your email and get a login code',
-    );
+    expect(held.find((e) => e.to === 'vol@x.ro')).toBeUndefined();
   });
 
   it('links federated volunteers to their provider from the Cognito username (R35)', async () => {
@@ -300,7 +297,7 @@ describe('MigrateIdentitiesUseCase (database)', () => {
       admins: 1,
       volunteers: 1,
       providerLinks: 1,
-      emailsQueued: 2,
+      emailsQueued: 1,
     });
     expect(await identities()).toHaveLength(0);
     expect(await dataSource.getRepository(AuthTokenEntity).count()).toBe(0);

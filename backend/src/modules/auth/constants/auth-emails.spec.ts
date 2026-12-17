@@ -48,7 +48,6 @@ const organization = {
 
 const builders: Array<[string, AuthEmail, string | null]> = [
   ['transitionLinkAdmin', AUTH_EMAILS.transitionLinkAdmin(URL), URL],
-  ['transitionLinkVolunteer', AUTH_EMAILS.transitionLinkVolunteer(), null],
   ['loginLink', AUTH_EMAILS.loginLink(URL), URL],
   ['loginCode', AUTH_EMAILS.loginCode('012345'), null],
   ['inviteLink', AUTH_EMAILS.inviteLink(URL, 'Asociatia Test', 'Ana'), URL],
@@ -202,15 +201,6 @@ describe('AUTH_EMAILS', () => {
 
     expect(copy.ro.subtitle).toContain('pagina Echipă');
     expect(copy.en.subtitle).toContain('Team page');
-  });
-
-  it('the volunteer transition email explains the email code and offers social sign-in, without a link', () => {
-    const email = AUTH_EMAILS.transitionLinkVolunteer();
-
-    expect(email.ctaLink).toBeUndefined();
-    expect(email.copy.en.subtitle).toContain('No more passwords');
-    expect(email.copy.en.subtitle).toContain('Google or Apple');
-    expect(email.copy.ro.subtitle).toContain('Google sau Apple');
   });
 
   it('no email talks about choosing or changing a password (VIC 2.0, #514)', () => {
