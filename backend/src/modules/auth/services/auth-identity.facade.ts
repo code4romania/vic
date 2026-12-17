@@ -141,6 +141,13 @@ export class AuthIdentityFacade {
     return this.authTokenRepository.claimAttempt(id, max);
   }
 
+  public async deleteTokenByHash(
+    tokenHash: string,
+    manager?: EntityManager,
+  ): Promise<number> {
+    return this.authTokenRepository.deleteByHash(tokenHash, manager);
+  }
+
   public async deleteTokensEndedBefore(date: Date): Promise<number> {
     return this.authTokenRepository.deleteEndedBefore(date);
   }

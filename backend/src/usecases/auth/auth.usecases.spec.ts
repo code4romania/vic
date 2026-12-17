@@ -27,6 +27,7 @@ import { AuthMailerService } from 'src/modules/auth/services/auth-mailer.service
 import { SocialLoginUseCase } from './social-login.usecase';
 import { AdminContextHelper, tokenPurpose } from './token-purpose.helper';
 import { LinkExistingProfileHelper } from './link-existing-profile.helper';
+import { createTestAuthConfig } from '../../../test/utils/auth-test-config';
 
 const identity = (
   overrides: Partial<IAuthIdentityModel> = {},
@@ -66,6 +67,7 @@ describe('RequestLoginUseCase (VIC 2.0, #514)', () => {
   let resendVerification: { execute: jest.Mock };
   let adminContext: { awaitsOrganizationConfirmation: jest.Mock };
   let useCase: RequestLoginUseCase;
+  let build: (config?: Record<string, string>) => RequestLoginUseCase;
 
   beforeEach(() => {
     facade = { findIdentity: jest.fn(), createIdentity: jest.fn() };
@@ -86,14 +88,85 @@ describe('RequestLoginUseCase (VIC 2.0, #514)', () => {
     adminContext = {
       awaitsOrganizationConfirmation: jest.fn().mockResolvedValue(false),
     };
-    useCase = new RequestLoginUseCase(
-      facade as unknown as AuthIdentityFacade,
-      tokens as unknown as OneTimeTokenService,
-      rateLimit as unknown as AuthRateLimitService,
-      mailer as unknown as AuthMailerService,
-      resendVerification as unknown as ResendVerificationUseCase,
-      adminContext as unknown as AdminContextHelper,
-    );
+    build = (config = {}): RequestLoginUseCase =>
+      new RequestLoginUseCase(
+        facade as unknown as AuthIdentityFacade,
+        tokens as unknown as OneTimeTokenService,
+        rateLimit as unknown as AuthRateLimitService,
+        mailer as unknown as AuthMailerService,
+        resendVerification as unknown as ResendVerificationUseCase,
+        adminContext as unknown as AdminContextHelper,
+        createTestAuthConfig(config),
+      );
+    useCase = build();
+  });
+
+  describe('store review login', () => {
+    const REVIEW = {
+      REVIEW_LOGIN_EMAIL: 'Review@Example.ro',
+      REVIEW_LOGIN_CODE: '482915',
+    };
+
+    it('the review email gets the fixed code, no email and no rate limit', async () => {
+      facade.findIdentity.mockResolvedValue(
+        identity({ email: 'review@example.ro' }),
+      );
+
+      await build(REVIEW).execute(
+        AuthRealm.MOBILE,
+        ' review@EXAMPLE.ro ',
+        '1.2.3.4',
+      );
+
+      expect(tokens.issue).toHaveBeenCalledWith({
+        identity: expect.objectContaining({ id: 'identity-id' }),
+        type: AuthTokenType.LOGIN,
+        form: AuthTokenForm.CODE,
+        fixedCode: '482915',
+      });
+      expect(mailer.send).not.toHaveBeenCalled();
+      expect(rateLimit.assertCanRequestMobileCode).not.toHaveBeenCalled();
+      expect(rateLimit.assertCanIssue).not.toHaveBeenCalled();
+    });
+
+    it('any other email, the web, or a half-set config: the usual random code by email', async () => {
+      facade.findIdentity.mockResolvedValue(identity());
+
+      await build(REVIEW).execute(
+        AuthRealm.MOBILE,
+        'ana@example.ro',
+        '1.2.3.4',
+      );
+      await build({ REVIEW_LOGIN_EMAIL: 'ana@example.ro' }).execute(
+        AuthRealm.MOBILE,
+        'ana@example.ro',
+      );
+      await build({
+        REVIEW_LOGIN_EMAIL: 'ana@example.ro',
+        REVIEW_LOGIN_CODE: '12ab',
+      }).execute(AuthRealm.MOBILE, 'ana@example.ro');
+
+      expect(tokens.issue).toHaveBeenCalledTimes(3);
+      for (const [options] of tokens.issue.mock.calls) {
+        expect(options.fixedCode).toBeUndefined();
+      }
+      expect(mailer.send).toHaveBeenCalledTimes(3);
+      expect(rateLimit.assertCanRequestMobileCode).toHaveBeenCalledTimes(3);
+    });
+
+    it('a disabled review login is still AUTH_004', async () => {
+      facade.findIdentity.mockResolvedValue(
+        identity({
+          email: 'review@example.ro',
+          status: AuthIdentityStatus.DISABLED,
+        }),
+      );
+      await rejectsWith(
+        build(REVIEW).execute(AuthRealm.MOBILE, 'review@example.ro'),
+        AuthExceptionCodes.AUTH_004,
+      );
+      expect(tokens.issue).not.toHaveBeenCalled();
+    });
   });
 
   it('web: an admin gets a login link', async () => {

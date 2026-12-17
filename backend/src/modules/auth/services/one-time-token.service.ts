@@ -19,6 +19,8 @@ export interface IssueTokenOptions {
   sentTo?: string;
   // A code for one action only (e.g. a sensitive action): verifyCode must name the same purpose.
   purpose?: string;
+  // The code to store instead of a random one (codes only): the store reviewers' fixed login code.
+  fixedCode?: string;
 }
 
 export interface IssuedToken {
@@ -46,9 +48,16 @@ export class OneTimeTokenService {
     manager?: EntityManager,
   ): Promise<IssuedToken> {
     const { identity, type, form } = options;
+    if (
+      options.fixedCode !== undefined &&
+      !CODE_PATTERN.test(options.fixedCode)
+    ) {
+      throw new Error('fixedCode must be 6 digits');
+    }
     const secret =
       form === AuthTokenForm.CODE
-        ? randomInt(0, 1_000_000).toString().padStart(6, '0')
+        ? options.fixedCode ??
+          randomInt(0, 1_000_000).toString().padStart(6, '0')
         : randomBytes(32).toString('base64url');
     const tokenHash =
       form === AuthTokenForm.CODE
@@ -60,6 +69,10 @@ export class OneTimeTokenService {
 
     const run = async (m: EntityManager): Promise<IAuthTokenModel> => {
       await this.authIdentityFacade.replaceLiveTokens(identity.id, [type], m);
+      // the hash is unique, and a fixed code hashes the same every time
+      if (options.fixedCode !== undefined) {
+        await this.authIdentityFacade.deleteTokenByHash(tokenHash, m);
+      }
       return this.authIdentityFacade.createToken(
         {
           identityId: identity.id,

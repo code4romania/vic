@@ -152,6 +152,15 @@ export class AuthTokenRepository implements IAuthTokenRepository {
     return result.affected ?? 0;
   }
 
+  // A fixed code (the store reviewers') hashes the same every time: the earlier row goes first.
+  public async deleteByHash(
+    tokenHash: string,
+    manager?: EntityManager,
+  ): Promise<number> {
+    const result = await this.repository(manager).delete({ tokenHash });
+    return result.affected ?? 0;
+  }
+
   private live(): FindOptionsWhere<AuthTokenEntity> {
     return {
       usedAt: IsNull(),

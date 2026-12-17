@@ -25,4 +25,5 @@ export interface IAuthTokenRepository {
   incrementAttempts(id: string): Promise<number>;
   findLatest(identityId: string, type: AuthTokenType): Promise<IAuthTokenModel>;
   deleteEndedBefore(date: Date): Promise<number>;
+  deleteByHash(tokenHash: string, manager?: EntityManager): Promise<number>;
 }

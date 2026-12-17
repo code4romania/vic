@@ -89,6 +89,41 @@ describe('OneTimeTokenService (database)', () => {
     });
 
   describe('issue', () => {
+    it('a fixed code (store review) can be issued again after it was used, and only it verifies', async () => {
+      const issue = (): ReturnType<OneTimeTokenService['issue']> =>
+        service.issue({
+          identity: ana,
+          type: AuthTokenType.LOGIN,
+          form: AuthTokenForm.CODE,
+          fixedCode: '482915',
+        });
+
+      const first = await issue();
+      expect(first.secret).toBe('482915');
+      const token = await service.verifyCode(
+        ana,
+        AuthTokenType.LOGIN,
+        '482915',
+      );
+      await service.consume(token);
+
+      // same hash as the used row: issued again instead of DUPLICATE_ENTRY
+      await issue();
+      await expect(
+        service.verifyCode(ana, AuthTokenType.LOGIN, '482915'),
+      ).resolves.toMatchObject({ identityId: ana.id });
+      await expect(issue()).resolves.toBeDefined();
+
+      await expect(
+        service.issue({
+          identity: ana,
+          type: AuthTokenType.LOGIN,
+          form: AuthTokenForm.CODE,
+          fixedCode: '12ab',
+        }),
+      ).rejects.toThrow('fixedCode must be 6 digits');
+    });
+
     it('makes a 43-character base64url link and stores only its hash', async () => {
       const { secret, token } = await issueLink();
 

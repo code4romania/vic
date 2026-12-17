@@ -91,6 +91,19 @@ export class AuthConfigService implements JwtOptionsFactory {
     );
   }
 
+  // App Store / Google Play review (the reviewers cannot read our emails): one email whose login code is
+  // fixed. Off unless both settings are set.
+  get reviewLogin(): { email: string; code: string } | null {
+    const email = (this.configService.get<string>('REVIEW_LOGIN_EMAIL') ?? '')
+      .trim()
+      .toLowerCase();
+    const code = (
+      this.configService.get<string>('REVIEW_LOGIN_CODE') ?? ''
+    ).trim();
+    if (!email || !/^\d{6}$/.test(code)) return null;
+    return { email, code };
+  }
+
   get maintenanceMode(): boolean {
     return this.configService.get('MAINTENANCE_MODE') === 'true';
   }
