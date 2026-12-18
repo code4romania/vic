@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import PageLayout from '../layouts/PageLayout';
 import FormLayout from '../layouts/FormLayout';
@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Checkbox } from '../components/ui/Checkbox';
 import { AppText } from '../design/components/Text';
+import { Button } from '../design/components/Button';
 import { enter } from '../design/motion';
 import { palette } from '../design/tokens';
 import * as yup from 'yup';
@@ -37,6 +38,8 @@ import { normalizePhoneNumber } from '../common/utils/phone';
 import { usePaddingTop } from '../hooks/usePaddingTop';
 import { displayTitle } from '../layouts/displayTitle';
 import { useRevalidateOnLanguageChange } from '../hooks/useRevalidateOnLanguageChange';
+import { useAuth } from '../hooks/useAuth';
+import { USER_ERRORS } from '../common/errors/entities/user.errors';
 
 export type UserFormTypes = {
   firstName: string;
@@ -97,6 +100,19 @@ const CreateUser = ({ navigation }: any) => {
   const paddingTop = usePaddingTop();
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const reduced = useReducedMotion();
+  const { logout } = useAuth();
+
+  // This screen lives in the signed-out stack (Login opens it when the login has no profile), so
+  // ending the session changes no route by itself: go back to the first screen explicitly.
+  const [leaving, setLeaving] = useState(false);
+  const onLogout = async () => {
+    setLeaving(true);
+    try {
+      await logout();
+    } finally {
+      navigation.reset({ index: 0, routes: [{ name: 'landing' }] });
+    }
+  };
 
   const { mutate: createUserProfile, isLoading } = useCreateUserProfileMutation();
 
@@ -129,9 +145,15 @@ const CreateUser = ({ navigation }: any) => {
       },
       {
         onError: (error: any) => {
+          const code = error.response?.data.code_error;
+          // USER_003 here: the phone belongs to a profile from another login. The volunteer
+          // already has an account and signed in with a different email; say how to reach it.
           Toast.show({
             type: 'error',
-            text1: `${InternalErrors.USER_ERRORS.getError(error.response?.data.code_error)}`,
+            text1:
+              code === USER_ERRORS.USER_003
+                ? `${t('create_user.existing_account.error')}`
+                : `${InternalErrors.USER_ERRORS.getError(code)}`,
           });
         },
       },
@@ -161,6 +183,22 @@ const CreateUser = ({ navigation }: any) => {
             </AppText>
             <AppText color={palette.ink2}>{t('create_user.paragraph')}</AppText>
           </Animated.View>
+          {/* A volunteer from before VIC 2.0 who signed in with another email lands here with an
+              empty account: the way back to the login screen. */}
+          <View style={styles.existing}>
+            <AppText variant="bodyStrong">{t('create_user.existing_account.title')}</AppText>
+            <AppText color={palette.ink2}>{t('create_user.existing_account.description')}</AppText>
+            <Button
+              label={t('create_user.existing_account.action')}
+              variant="outline"
+              size="M"
+              onPress={onLogout}
+              loading={leaving}
+              disabled={isLoading}
+              style={styles.existingAction}
+              testID="create-user-logout"
+            />
+          </View>
           <FormInput
             control={control as any}
             placeholder={t('create_user.form.first_name.placeholder')}
@@ -292,4 +330,11 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.space.m,
   },
   link: { textDecorationLine: 'underline' },
+  existing: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.control,
+    padding: theme.space.m,
+    gap: theme.space.xs,
+  },
+  existingAction: { alignSelf: 'flex-start', marginTop: theme.space.xs },
 }));

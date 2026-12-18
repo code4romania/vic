@@ -116,6 +116,12 @@
             }
         },
         "create_user": {
+            "existing_account": {
+                "title": "Ai deja cont în VIC?",
+                "description": "Dacă ai intrat cu alt email decât cel al contului tău, ieși și intră cu emailul contului.",
+                "action": "Ieși din cont",
+                "error": "Ai deja un cont în VIC cu acest telefon. Ieși și intră cu emailul contului tău."
+            },
             "heading": "Spune-ne cine ești",
             "paragraph": "Organizațiile au nevoie de datele astea pentru contract și adeverințe.",
             "form": {
