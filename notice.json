@@ -1,17 +1,4 @@
 {
   "id": "vic-2-required-2026-12-18",
-  "title": {
-    "ro": "VIC 2.0 a apărut",
-    "en": "VIC 2.0 is out"
-  },
-  "message": {
-    "ro": "Instalează versiunea nouă din magazin ca să folosești VIC în continuare.",
-    "en": "Install the new version from the store to keep using VIC."
-  },
-  "button": {
-    "ro": "Actualizează",
-    "en": "Update"
-  },
-  "showBelow": "2.0.0",
   "blockBelow": "2.0.0"
 }
