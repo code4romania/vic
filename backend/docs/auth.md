@@ -127,6 +127,22 @@ Organizations: `POST /organizations/register` (public, multipart with `logo` and
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_WEB_REDIRECT_URI` | optional; App Store 5.1.1(v): the Sign in with Apple key (the .p8, base64 on one line) that exchanges the `authorizationCode` sent with an Apple sign-in for a refresh token (kept AES-GCM encrypted in `auth_identity.apple_refresh_token`, key derived from `AUTH_TOKEN_KEY`) and revokes it when the account (or the NGO, for admins) is deleted. Without the first three nothing is exchanged or revoked |
 | `MAIL_CONTACT` | the address shown in emails and policy pages |
 | `LEGACY_MOBILE_UNTIL`, `LEGACY_COGNITO_MOBILE_ISSUER`, `LEGACY_COGNITO_MOBILE_CLIENT_ID` | optional; the transition period for the old store app, see below |
+| `REVIEW_LOGIN_EMAIL`, `REVIEW_LOGIN_CODE` | optional; the store reviewers' login, see below. Off unless both are set; the code must be 6 digits |
+
+### Store review login
+
+Apple and Google review the app with a login we give them in App Store Connect / Play Console, but they
+cannot read the emails with the login code. With `REVIEW_LOGIN_EMAIL` and `REVIEW_LOGIN_CODE` set:
+
+- asking for a code with that email (app only, `POST /mobile/auth/login/request`) stores the fixed code
+  instead of a random one, sends no email and skips both rate limits; the answer is the usual one
+- the reviewer then logs in with the fixed code as with any code: a wrong one counts an attempt, the fifth
+  ends it (ask again), and the login is created on first use like any sign-up
+- every other email, and the web, are unchanged; the fixed code works for nobody else
+- each time the code is issued the API logs `Store review login code issued (identity <id>)`, never the code
+
+Give the reviewers the email and the code in the review notes. Keep the account in a demo organization, and
+unset both settings (or change the code) when no review is pending.
 
 ### Old store app (1.0.x) during the transition
 

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { AuthConfigService } from 'src/infrastructure/config/auth.config';
 import { Language } from 'src/modules/user/enums/user.enum';
 import { IUseCaseService } from 'src/common/interfaces/use-case-service.interface';
 import { AUTH_EMAILS } from 'src/modules/auth/constants/auth-emails';
@@ -33,6 +34,8 @@ export interface RequestLoginResult {
 export class RequestLoginUseCase
   implements IUseCaseService<RequestLoginResult>
 {
+  private readonly logger = new Logger(RequestLoginUseCase.name);
+
   constructor(
     private readonly authIdentityFacade: AuthIdentityFacade,
     private readonly oneTimeTokenService: OneTimeTokenService,
@@ -40,6 +43,7 @@ export class RequestLoginUseCase
     private readonly authMailer: AuthMailerService,
     private readonly resendVerification: ResendVerificationUseCase,
     private readonly adminContext: AdminContextHelper,
+    private readonly authConfig: AuthConfigService,
   ) {}
 
   // ip: the client's address, for the app's per-client limit (the web sends links to known admins only).
@@ -112,8 +116,13 @@ export class RequestLoginUseCase
     ip?: string,
     language?: Language | null,
   ): Promise<RequestLoginResult> {
+    // App Store / Google Play review: the reviewer's email gets the fixed code from the settings,
+    // with no email and no rate limit (reviewers retry, often from shared addresses).
+    const review = this.authConfig.reviewLogin;
+    const isReview = !!review && email.trim().toLowerCase() === review.email;
+
     // Before anything is created: a client sending codes to many addresses stops here (AUTH_010)
-    await this.rateLimit.assertCanRequestMobileCode(ip);
+    if (!isReview) await this.rateLimit.assertCanRequestMobileCode(ip);
 
     let identity = await this.authIdentityFacade.findIdentity({
       realm: AuthRealm.MOBILE,
@@ -128,6 +137,19 @@ export class RequestLoginUseCase
         email,
         status: AuthIdentityStatus.PENDING,
       });
+    }
+
+    if (isReview) {
+      await this.oneTimeTokenService.issue({
+        identity,
+        type: AuthTokenType.LOGIN,
+        form: AuthTokenForm.CODE,
+        fixedCode: review.code,
+      });
+      this.logger.log(
+        `Store review login code issued (identity ${identity.id})`,
+      );
+      return { maskedEmail };
     }
 
     // Shown in the app ("wait a minute"): the sign-up is open, so it tells nobody anything new.

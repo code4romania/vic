@@ -11,6 +11,8 @@ import {
   IsInt,
   Min,
   ValidateIf,
+  Matches,
+  IsEmail,
   ValidationError,
   ValidateBy,
   ValidationArguments,
@@ -160,6 +162,14 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   LEGACY_COGNITO_MOBILE_CLIENT_ID: string;
+  // App Store / Google Play review: this one email logs in to the app with REVIEW_LOGIN_CODE instead of
+  // an emailed code. Both empty (or unset): off.
+  @ValidateIf((env: EnvironmentVariables) => !!env.REVIEW_LOGIN_EMAIL)
+  @IsEmail()
+  REVIEW_LOGIN_EMAIL: string;
+  @ValidateIf((env: EnvironmentVariables) => !!env.REVIEW_LOGIN_CODE)
+  @Matches(/^\d{6}$/, { message: 'REVIEW_LOGIN_CODE must be 6 digits' })
+  REVIEW_LOGIN_CODE: string;
   @IsBooleanString()
   MAINTENANCE_MODE: string;
   @IsOptional()
