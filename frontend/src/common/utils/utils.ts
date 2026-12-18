@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { endOfDay, format, formatISO9075, isSameDay } from 'date-fns';
 import { SelectItem } from '../../components/Select';
-import { ActivityLogStatus } from '../enums/activity-log.status.enum';
 import { ICity } from '../interfaces/city.interface';
 import { IDivisionListItem } from '../interfaces/division.interface';
 import { AnnouncementStatus } from '../enums/announcement-status.enum';
@@ -33,59 +32,62 @@ export const debouncePromise = (fn: any, delay: number) => {
  * FORMATTERS
  */
 
+// What a cell shows when there is no value: always the same dash
+export const EMPTY_VALUE = '–';
+
+// One date format everywhere: 14.11.2026
 export const formatDate = (value?: Date | string | null, dateFormat?: string): string =>
-  value ? format(new Date(value), dateFormat || 'dd.LL.y') : '-';
+  value ? format(new Date(value), dateFormat || 'dd.LL.y') : EMPTY_VALUE;
 
 export const formatDateWithTime = (value?: Date | string | null): string =>
-  value ? format(new Date(value), 'dd.LL.y HH:mm') : '-';
+  value ? format(new Date(value), 'dd.LL.y, HH:mm') : EMPTY_VALUE;
+
+// "04.05.2026 – 24.08.2026": an en dash, and a line can only break after it, never inside a date
+export const formatDateRange = (start?: Date | string | null, end?: Date | string | null): string =>
+  `${formatDate(start)}\u00a0– ${formatDate(end)}`;
 
 export const arrayOfNamesToString = (array: { name: string }[], separator: string): string => {
   return array.map((item) => item.name).join(separator);
 };
 
-export const formatLocation = (location: ICity): string =>
-  location ? `${location.name}, ${location.county?.abbreviation}` : '-';
+// "-" when there is no city; never the text "null" or "undefined"
+export const formatLocation = (location?: ICity | null): string =>
+  [location?.name, location?.county?.abbreviation].filter(Boolean).join(', ') || EMPTY_VALUE;
 
 export const getHoursAndMinutes = (value: Date | string): string =>
   format(new Date(value), 'HH:mm');
 
-export const formatEventDate = (startDate: Date, endDate?: Date): string => {
-  let eventDate = '';
-  if (!endDate) {
-    eventDate = `${formatDate(startDate)}, ${getHoursAndMinutes(startDate)}`;
-  } else {
-    if (isSameDay(new Date(startDate), new Date(endDate))) {
-      eventDate = `${formatDate(startDate)}, ${getHoursAndMinutes(
-        startDate,
-      )}-\n${getHoursAndMinutes(endDate)}`;
-    } else {
-      eventDate = `${formatDate(startDate)}, ${getHoursAndMinutes(startDate)}-\n${formatDate(
-        endDate,
-      )}, ${getHoursAndMinutes(endDate)}`;
-    }
-  }
-
-  return eventDate;
+// "14.11.2026, 18:04 – 23:04" on one day, "14.11.2026, 18:04 – 15.11.2026, 10:00" otherwise.
+// Non-breaking spaces keep each date with its hour.
+export const formatEventDate = (
+  startDate: Date | string,
+  endDate?: Date | string | null,
+): string => {
+  const start = `${formatDate(startDate)},\u00a0${getHoursAndMinutes(startDate)}`;
+  if (!endDate) return start;
+  const end = isSameDay(new Date(startDate), new Date(endDate))
+    ? getHoursAndMinutes(endDate)
+    : `${formatDate(endDate)},\u00a0${getHoursAndMinutes(endDate)}`;
+  return `${start}\u00a0– ${end}`;
 };
 
-export const downloadExcel = (data: BlobPart, name: string): void => {
-  const url = URL.createObjectURL(new Blob([data]));
+// Saves data under the given name. The object URL is revoked once the click has started the save.
+export const downloadBlob = (data: BlobPart, name: string, type?: string): void => {
+  const blob = data instanceof Blob && !type ? data : new Blob([data], type ? { type } : {});
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.setAttribute('download', name);
   document.body.appendChild(link);
   link.click();
   link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 };
 
-export const downloadFile = (uri: string, name: string) => {
-  const link = document.createElement('a');
-  link.href = uri;
-  link.setAttribute('download', name);
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-};
+export const downloadExcel = (data: BlobPart, name: string): void => downloadBlob(data, name);
+
+// #726: only PDFs open in the in-app viewer; older Word contracts (#688) are download-only
+export const isPdfFile = (fileName?: string): boolean => /\.pdf$/i.test(fileName ?? '');
 
 export const formatStartDateISO9075 = (startDate: Date) => formatISO9075(startDate);
 
@@ -96,34 +98,36 @@ export const formatEndDateISO9075 = (endDate: Date) => formatISO9075(endOfDay(en
  */
 export const VolunteerProfileStatusTextColorMapper = {
   [VolunteerStatus.ACTIVE]: '',
-  [VolunteerStatus.ARCHIVED]: 'text-yellow-600',
+  [VolunteerStatus.INACTIVE]: 'text-yellow-600',
+  [VolunteerStatus.CANDIDATE]: 'text-cool-gray-500',
   [VolunteerStatus.BLOCKED]: 'text-red-600',
 };
 
 export const AnouncementStatusMarkerColorMapper = {
-  [AnnouncementStatus.PUBLISHED]: 'bg-green-500',
-  [AnnouncementStatus.DRAFT]: 'bg-yellow-500',
+  [AnnouncementStatus.ACTIVE]: 'bg-green-500',
+  [AnnouncementStatus.INACTIVE]: 'bg-yellow-500',
+  [AnnouncementStatus.ARCHIVED]: 'bg-cool-gray-500',
 };
 
 export const EventStatusMarkerColorMapper = {
   [EventStatus.DRAFT]: 'bg-yellow-500',
   [EventStatus.PUBLISHED]: 'bg-green-500',
   [EventStatus.ARCHIVED]: 'bg-red-500',
-};
+  // computed: a published event past its end date (VIC 2.0)
+  finished: 'bg-cool-gray-500',
+} as Record<string, string>;
 
 export const ContractStatusMarkerColorMapper = {
-  [ContractStatus.ACTIVE]: 'bg-green-500',
-  [ContractStatus.CLOSED]: 'bg-cool-gray-800',
-  [ContractStatus.NOT_STARTED]: 'bg-blue-500',
-  [ContractStatus.PENDING_ADMIN]: 'bg-yellow-500',
-  [ContractStatus.PENDING_VOLUNTEER]: 'bg-yellow-500',
-  [ContractStatus.REJECTED]: 'bg-red-500',
+  [ContractStatus.SIGNED]: 'bg-green-500',
+  [ContractStatus.EXPIRED]: 'bg-cool-gray-800',
 };
 
-export const ActivityLogStatusMarkerColorMapper = {
-  [ActivityLogStatus.APPROVED]: 'bg-green-500',
-  [ActivityLogStatus.REJECTED]: 'bg-red-500',
-  [ActivityLogStatus.PENDING]: 'bg-yellow-500',
+// Volunteers table (#475)
+export const VolunteerStatusMarkerColorMapper: Record<string, string> = {
+  active: 'bg-green-500',
+  inactive: 'bg-yellow-500',
+  candidate: 'bg-navy',
+  blocked: 'bg-red-500',
 };
 
 export const mapDivisionListItemToSelectItem = (item: IDivisionListItem): SelectItem<string> => ({

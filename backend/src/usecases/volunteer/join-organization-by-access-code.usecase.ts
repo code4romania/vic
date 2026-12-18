@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { OrganizationGateService } from '../organization/organization-gate.service';
 import { IUseCaseService } from 'src/common/interfaces/use-case-service.interface';
 import { ExceptionsService } from 'src/infrastructure/exceptions/exceptions.service';
 import { UserExceptionMessages } from 'src/modules/user/exceptions/exceptions';
@@ -9,13 +10,7 @@ import {
 } from 'src/modules/volunteer/model/volunteer.model';
 import { CreateVolunteerUseCase } from './create-volunteer.usecase';
 import { AccessCodeFacade } from 'src/modules/organization/services/access-code.facade';
-import {
-  endOfDay,
-  endOfToday,
-  endOfTomorrow,
-  isWithinInterval,
-  startOfDay,
-} from 'date-fns';
+import { bucharestDay } from 'src/common/helpers/bucharest-time';
 import { AccessCodeExceptionMessages } from 'src/modules/organization/exceptions/access-codes.exceptions';
 
 @Injectable()
@@ -23,6 +18,7 @@ export class JoinOrganizationByAccessCodeUsecase
   implements IUseCaseService<IVolunteerModel>
 {
   constructor(
+    private readonly organizationGate: OrganizationGateService,
     private readonly userFacade: UserFacadeService,
     private readonly exceptionService: ExceptionsService,
     private readonly accessCodeFacade: AccessCodeFacade,
@@ -32,14 +28,20 @@ export class JoinOrganizationByAccessCodeUsecase
   public async execute(
     joinByAccessCode: JoinOrganizationByAccessCodeModel,
   ): Promise<IVolunteerModel> {
+    // 0. An NGO that is not validated (or is suspended) cannot be joined, run events or log hours (decision 1)
+    await this.organizationGate.assertValidated(
+      joinByAccessCode.organizationId,
+    );
+
     // ========================================================================
-    // 1: check if the user has the identity data completed, otherwise throw
+    // 1: check if the user has a date of birth (VIC 2.0, no ID card data)
     // ========================================================================
     const user = await this.userFacade.findRegularUser({
       id: joinByAccessCode.requestedById,
     });
 
-    if (!user.userPersonalData) {
+    // VIC 2.0: no ID card data; a volunteer needs a date of birth to join
+    if (!user.birthday) {
       this.exceptionService.badRequestException(UserExceptionMessages.USER_005);
     }
 
@@ -56,19 +58,12 @@ export class JoinOrganizationByAccessCodeUsecase
       );
     }
 
-    // Added this to have more control over the time.
-    const today = endOfToday();
-    // start of the day to have the full interval
-    const startDate = startOfDay(accessCode.startDate);
-    // end of the day to have the full interval, and also in case the interval is open ended end of tomorrow will always include today
-    const endDate = endOfDay(accessCode.endDate || endOfTomorrow());
-
-    // check fi the access code is valid
+    // Valid from its first day to its last day (none: no end), as calendar days in Romania whatever
+    // the server's zone; YYYY-MM-DD strings compare in date order.
+    const today = bucharestDay();
     if (
-      !isWithinInterval(today, {
-        start: startDate,
-        end: endDate,
-      })
+      today < bucharestDay(new Date(accessCode.startDate)) ||
+      (accessCode.endDate && today > bucharestDay(new Date(accessCode.endDate)))
     ) {
       this.exceptionService.badRequestException(
         AccessCodeExceptionMessages.ACCESS_CODE_001,

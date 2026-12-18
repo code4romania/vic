@@ -1,67 +1,102 @@
-import React, { useEffect } from 'react';
-import PageLayout from '../layouts/PageLayout';
-import Tabs from '../components/Tabs';
-import i18n from '../common/config/i18n';
-import { SelectItem } from '../components/Select';
-import PageHeader from '../components/PageHeader';
-import { ContractType } from '../common/enums/contract-type.enum';
-import TemplatesTableWithQueryParams from '../containers/query/TemplatesTableWithQueryParams';
-import { ContractsProps } from '../containers/query/ContractsWithQueryParams';
-import ContractsTableWithQueryParams from '../containers/query/ContractsTableWithQueryParams';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  CheckCircleIcon,
+  ClockIcon,
+  DocumentCheckIcon,
+  DocumentMinusIcon,
+  InformationCircleIcon,
+  RectangleStackIcon,
+} from '@heroicons/react/24/outline';
+import PageHeader from '../components/PageHeader';
 import StatisticsCard from '../components/StatisticsCard';
-import { useActiveContractsCountQuery } from '../services/contracts/contracts.service';
-import { useErrorToast } from '../hooks/useToast';
-import { InternalErrors } from '../common/errors/internal-errors.class';
+import ContractsTableWithQueryParams from '../containers/query/ContractsTableWithQueryParams';
+import PageLayout from '../layouts/PageLayout';
+import Card from '../layouts/CardLayout';
+import { ContractStatus, EXPIRING_SOON } from '../common/enums/contract-status.enum';
+import { useContractCountersQuery } from '../services/contracts/contracts.service';
+import Button from '../components/Button';
+import ContractModelsModal from '../components/ContractModelsModal';
 
-const DocumentsTabsOptions: SelectItem<ContractType>[] = [
-  { key: ContractType.CONTRACT, value: i18n.t('general:contracts') },
-  { key: ContractType.TEMPLATE, value: i18n.t('general:templates') },
-];
+const COUNTERS = [
+  { status: ContractStatus.SIGNED, Icon: DocumentCheckIcon, color: 'text-navy' },
+  { status: EXPIRING_SOON, Icon: ClockIcon, color: 'text-figure-amber' },
+  { status: ContractStatus.EXPIRED, Icon: DocumentMinusIcon, color: 'text-cool-gray-500' },
+] as const;
 
-const Contracts = ({ query, setQuery }: ContractsProps) => {
+// VIC 2.0, #486/#489: every contract and certificate the NGO uploaded, signed, with its period.
+// Templates are blank models to download; VIC does not generate or sign contracts. Certificates are
+// generated (#490).
+const Contracts = () => {
   const { t } = useTranslation('documents');
+  const { data: counters, isError: countersFailed } = useContractCountersQuery();
+  const [showModels, setShowModels] = useState(false);
 
-  // active count
-  const { data: numberOfActiveContracts, error } = useActiveContractsCountQuery();
-
-  useEffect(() => {
-    if (error)
-      useErrorToast(InternalErrors.CONTRACT_ERRORS.getError(error.response?.data.code_error));
-  }, [error]);
-
-  const onTabClick = (tab: ContractType) => {
-    setQuery({ contractType: tab }, 'push');
-  };
-
-  const onStatisticsCardClick = () => {};
+  const list = (key: 'upload' | 'status') =>
+    (t(`page.how.${key}.items`, { returnObjects: true }) as string[]).map((item) => (
+      <li key={item}>{item}</li>
+    ));
 
   return (
     <PageLayout>
-      <PageHeader>{t('title')}</PageHeader>
-      <p className="text-cool-gray-500">{t('description')}</p>
-      <Tabs<ContractType>
-        tabs={DocumentsTabsOptions}
-        onClick={onTabClick}
-        defaultTab={DocumentsTabsOptions.find((tab) => tab.key === query?.contractType)}
-      >
-        {query?.contractType === ContractType.CONTRACT && (
+      <ContractsTableWithQueryParams
+        renderHeader={(actions) => (
           <>
-            <div className="max-w-[350px]">
-              <StatisticsCard
-                label={t('contracts.statistics.title')}
-                value={numberOfActiveContracts?.toString() || '0'}
-                action={{
-                  label: t('contracts.statistics.action'),
-                  onClick: onStatisticsCardClick,
-                }}
-              />
+            <PageHeader
+              subtitle={t('page.subtitle')}
+              actions={
+                <>
+                  <Button
+                    label={t('models.button')}
+                    className="btn-outline-secondary"
+                    icon={<RectangleStackIcon className="h-5 w-5" />}
+                    onClick={() => setShowModels(true)}
+                  />
+                  {actions}
+                </>
+              }
+            >
+              {t('page.title')}
+            </PageHeader>
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 xl:gap-6">
+              {COUNTERS.map(({ status, Icon, color }) => (
+                <StatisticsCard
+                  key={status}
+                  label={t(`page.counters.${status}.label`)}
+                  value={counters ? `${counters[status] ?? '–'}` : countersFailed ? '–' : undefined}
+                  icon={<Icon className={`w-5 h-5 ${color}`} aria-hidden="true" />}
+                  subtitle={t(`page.counters.${status}.info`)}
+                />
+              ))}
             </div>
-            <ContractsTableWithQueryParams />
           </>
         )}
-        {query?.contractType === ContractType.TEMPLATE && <TemplatesTableWithQueryParams />}
-      </Tabs>
+      />
+      <Card>
+        <div className="p-5 sm:p-6 flex flex-col gap-4">
+          <h2 className="flex items-center gap-2">
+            <InformationCircleIcon className="w-5 h-5 text-navy" aria-hidden="true" />
+            {t('page.how.title')}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 className="flex items-center gap-2 mb-2">
+                <ClockIcon className="w-5 h-5 text-navy" aria-hidden="true" />
+                {t('page.how.upload.title')}
+              </h3>
+              <ul className="list-disc pl-6 space-y-1 text-cool-gray-600">{list('upload')}</ul>
+            </div>
+            <div>
+              <h3 className="flex items-center gap-2 mb-2">
+                <CheckCircleIcon className="w-5 h-5 text-navy" aria-hidden="true" />
+                {t('page.how.status.title')}
+              </h3>
+              <ul className="list-disc pl-6 space-y-1 text-cool-gray-600">{list('status')}</ul>
+            </div>
+          </div>
+        </div>
+      </Card>
+      {showModels && <ContractModelsModal onClose={() => setShowModels(false)} />}
     </PageLayout>
   );
 };

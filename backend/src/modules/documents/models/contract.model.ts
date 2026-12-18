@@ -12,7 +12,10 @@ import {
   AdminUserTransformer,
   IAdminUserModel,
 } from 'src/modules/user/models/admin-user.model';
-import { compareAsc } from 'date-fns';
+import { addDays } from 'date-fns';
+import { bucharestDay } from 'src/common/helpers/bucharest-time';
+import { DocumentType } from '../enums/document-type.enum';
+import { sanitizeFileNamePart } from 'src/common/helpers/sanitize-file-name-part';
 
 export interface IContractDownloadModel {
   'Numar contract': string;
@@ -27,8 +30,9 @@ export interface IContractModel extends IBaseModel {
   contractNumber: string;
   path: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   status: ContractStatus;
+  type: DocumentType;
   organizationId: string;
   templateId?: string;
   volunteerId: string;
@@ -52,7 +56,11 @@ export type CreateContractOptions = Pick<
   | 'endDate'
   | 'templateId'
   | 'volunteerId'
-> & { createdByAdminId: string };
+> & {
+  createdByAdminId: string;
+  status?: ContractStatus;
+  type?: DocumentType;
+};
 
 export type FindManyContractOptions = IBasePaginationFilterModel &
   Partial<
@@ -62,9 +70,8 @@ export type FindManyContractOptions = IBasePaginationFilterModel &
     > & {
       volunteerName?: string;
       status?: ClientContractStatus;
-      pending?: boolean;
+      type?: DocumentType;
       userId: string;
-      contractStatus?: ContractStatus;
     }
   >;
 
@@ -77,10 +84,8 @@ export type FindContractOptions = Partial<
     | 'contractNumber'
     | 'volunteerId'
     | 'templateId'
-  > & {
-    statuses?: ContractStatus[];
-    startDate?: Date;
-  }
+    | 'type'
+  >
 >;
 
 export type UpdateContractOptions = Partial<
@@ -111,10 +116,14 @@ export class ContractTransformer {
       startDate: entity.startDate,
       endDate: entity.endDate,
       status: entity.status,
+      type: entity.type ?? DocumentType.CONTRACT,
       approvedOn: entity.approvedOn,
       rejectedOn: entity.rejectedOn,
-      fileName:
-        'Contract_' + entity.contractNumber + `.${entity.path.split('.')[1]}`,
+      fileName: `${
+        entity.type === DocumentType.CERTIFICATE ? 'Adeverinta' : 'Contract'
+      }_${sanitizeFileNamePart(entity.contractNumber ?? entity.id.slice(0, 8))}.${
+        entity.path.split('.').pop() || 'pdf'
+      }`,
       volunteer: VolunteerModelTransformer.fromEntity(entity.volunteer),
       template: TemplateTransformer.fromEntity(entity.template),
       createdByAdmin: AdminUserTransformer.fromEntity(entity.createdByAdmin),
@@ -135,43 +144,40 @@ export class ContractTransformer {
     entity.templateId = model.templateId;
     entity.volunteerId = model.volunteerId;
     entity.createdByAdminId = model.createdByAdminId;
+    entity.status = model.status ?? ContractStatus.ACTIVE;
+    entity.type = model.type ?? DocumentType.CONTRACT;
 
     return entity;
   }
 }
 
+// #488: within a month of its end date a signed contract is tagged "Expiră în curând".
+export const EXPIRING_SOON_DAYS = 30;
+
+// A contract is valid through its whole last day in Bucharest (see contractStatusCondition)
+const isPastEnd = (
+  contract: Pick<IContractModel, 'endDate'>,
+  now: Date,
+): boolean =>
+  !!contract.endDate &&
+  bucharestDay(new Date(contract.endDate)) < bucharestDay(now);
+
 export const mapContractStatusToClientContractStatus = (
-  contract: IContractModel,
+  contract: Pick<IContractModel, 'status' | 'endDate'>,
+  now: Date = new Date(),
 ): ClientContractStatus => {
-  if (contract.status === ContractStatus.APPROVED) {
-    // not started
-    if (compareAsc(contract.startDate, new Date()) > 0) {
-      return ClientContractStatus.NOT_STARTED;
-    }
-
-    // active
-    if (
-      compareAsc(contract.startDate, new Date()) <= 0 &&
-      compareAsc(contract.endDate, new Date()) > 0
-    ) {
-      return ClientContractStatus.ACTIVE;
-    }
-
-    // closed
-    if (compareAsc(contract.endDate, new Date()) <= 0) {
-      return ClientContractStatus.CLOSED;
-    }
-  }
-
-  if (contract.status === ContractStatus.PENDING_ADMIN) {
-    return ClientContractStatus.PENDING_ADMIN;
-  }
-
-  if (contract.status === ContractStatus.PENDING_VOLUNTEER) {
-    return ClientContractStatus.PENDING_VOLUNTEER;
-  }
-
-  if (contract.status === ContractStatus.REJECTED) {
-    return ClientContractStatus.REJECTED;
-  }
+  // an unsigned contract from VIC 1 is never listed; if one is ever shown, it is not valid
+  if (isPastEnd(contract, now) || contract.status !== ContractStatus.ACTIVE)
+    return ClientContractStatus.EXPIRED;
+  return ClientContractStatus.SIGNED;
 };
+
+export const isContractExpiringSoon = (
+  contract: Pick<IContractModel, 'status' | 'endDate'>,
+  now: Date = new Date(),
+): boolean =>
+  mapContractStatusToClientContractStatus(contract, now) ===
+    ClientContractStatus.SIGNED &&
+  !!contract.endDate &&
+  bucharestDay(new Date(contract.endDate)) <=
+    bucharestDay(addDays(now, EXPIRING_SOON_DAYS));

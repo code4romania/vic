@@ -17,37 +17,39 @@ import { InternalErrors } from '../common/errors/internal-errors.class';
 import LoadingContent from '../components/LoadingContent';
 import PageHeader from '../components/PageHeader';
 import { CloudArrowUpIcon } from '@heroicons/react/24/outline';
+import { useValidationGate } from '../hooks/useValidationGate';
 
 export const AddAccessCodeValidationSchema = yup.object({
   code: yup
     .string()
-    .required(`${i18n.t('access_code:form.code.required')}`)
-    .min(
-      4,
-      `${i18n.t('access_code:form.code.min', {
+    .required(() => i18n.t('access_code:form.code.required'))
+    .min(4, () =>
+      i18n.t('access_code:form.code.min', {
         value: '4',
-      })}`,
+      }),
     )
-    .max(
-      10,
-      `${i18n.t('access_code:form.code.max', {
+    .max(10, () =>
+      i18n.t('access_code:form.code.max', {
         value: '10',
-      })}`,
+      }),
     )
-    .matches(REGEX.NAME_REGEX, `${i18n.t('access_code:form.code.pattern')}`),
+    .matches(REGEX.NAME_REGEX, () => i18n.t('access_code:form.code.pattern')),
   startDate: yup
     .date()
-    .typeError(`${i18n.t('general:invalid_date')}`)
-    .required(`${i18n.t('access_code:form.start_date.required')}`),
+    .typeError(() => i18n.t('general:invalid_date'))
+    .required(() => i18n.t('access_code:form.start_date.required')),
   endDate: yup
     .date()
-    .typeError(`${i18n.t('general:invalid_date')}`)
+    .typeError(() => i18n.t('general:invalid_date'))
     .nullable()
-    .optional(),
+    .optional()
+    // #593: a code cannot end before it starts
+    .min(yup.ref('startDate'), () => i18n.t('access_code:form.end_date.min')),
 });
 
 const AddAccessCode = () => {
   const navigate = useNavigate();
+  const { gate } = useValidationGate();
 
   const { mutateAsync: createAccessCode, isLoading } = useCreateAccessCodesMutation();
 
@@ -81,19 +83,28 @@ const AddAccessCode = () => {
 
   return (
     <PageLayout>
-      <PageHeader onBackButtonPress={onNavigateBack}>
-        {i18n.t('general:add', { item: i18n.t('access_code:name').toLocaleLowerCase() })}
+      <PageHeader
+        onBackButtonPress={onNavigateBack}
+        subtitle={i18n.t('access_code:page.add_subtitle')}
+      >
+        {i18n.t('access_code:page.add_title')}
       </PageHeader>
       {isLoading && <LoadingContent />}
       {!isLoading && (
         <Card>
           <CardHeader>
-            <h4 className="text-sm sm:text-xl">{i18n.t('access_code:name')}</h4>
+            <div>
+              <h2>{i18n.t('access_code:page.form_title')}</h2>
+              <p className="text-sm text-cool-gray-500">
+                {i18n.t('access_code:page.form_subtitle')}
+              </p>
+            </div>
             <Button
               label={i18n.t('general:save_changes')}
               className="btn-primary"
               icon={<CloudArrowUpIcon className="h-5 w-5 md:hidden" />}
               onClick={handleSubmit(onSubmit)}
+              {...gate}
             />
           </CardHeader>
           <CardBody>

@@ -4,7 +4,7 @@ import {
   Pagination,
   RepositoryWithPagination,
 } from 'src/infrastructure/base/repository-with-pagination.class';
-import { In, LessThanOrEqual, MoreThanOrEqual, Not, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { ContractEntity } from '../entities/contract.entity';
 import { IContractRepository } from '../interfaces/contract-repository.interface';
 import {
@@ -19,6 +19,8 @@ import { OrderDirection } from 'src/common/enums/order-direction.enum';
 import { ClientContractStatus } from '../enums/client-contract-status.enum';
 import { ContractStatus } from '../enums/contract-status.enum';
 import { VolunteerStatus } from 'src/modules/volunteer/enums/volunteer-status.enum';
+import { APP_TIME_ZONE } from 'src/common/helpers/bucharest-time';
+import { EXPIRING_SOON_DAYS } from '../models/contract.model';
 
 @Injectable()
 export class ContractRepositoryService
@@ -53,8 +55,7 @@ export class ContractRepositoryService
       endDate,
       volunteerName,
       volunteerId,
-      pending,
-      contractStatus,
+      type,
     } = findOptions;
 
     const query = this.contractRepository
@@ -73,23 +74,32 @@ export class ContractRepositoryService
       )
       .leftJoinAndMapOne('volunteer.user', 'volunteer.user', 'user')
       .select()
-      .where(
-        'contract.organizationId = :organizationId and volunteer.status = :volunteerStatus',
-        {
-          organizationId,
-          volunteerStatus: VolunteerStatus.ACTIVE,
-        },
-      )
+      .where('contract.organizationId = :organizationId', { organizationId })
+      // Only signed contracts are documents (#486: uploaded already signed). The unsigned ones
+      // carried over from VIC 1 (pending or rejected there) are no longer shown anywhere.
+      .andWhere('contract.status = :signedStatus', {
+        signedStatus: ContractStatus.ACTIVE,
+      })
+      // newest first unless asked otherwise: an uploaded contract shows at the top (#681)
       .orderBy(
         this.buildOrderByQuery(orderBy || 'createdOn', 'contract'),
-        orderDirection || OrderDirection.ASC,
+        orderDirection || (orderBy ? OrderDirection.ASC : OrderDirection.DESC),
       );
 
-    // map search query
+    // B9: a volunteer's own contracts (their tab on the web, their history in the app) whatever
+    // their status; the organization's list shows the active and the inactive volunteers' ones
+    // (inactive keeps read-only access, #589), like the counters.
+    if (!volunteerId) {
+      query.andWhere('volunteer.status IN (:...listedVolunteerStatuses)', {
+        listedVolunteerStatuses: CONTRACT_LIST_VOLUNTEER_STATUSES,
+      });
+    }
+
+    // map search query; case and diacritics insensitive
     if (search) {
       query.andWhere(
-        this.buildBracketSearchQuery(
-          ['contract.contractNumber', 'user.name'],
+        this.buildAccentInsensitiveSearchQuery(
+          ['contract.contractNumber', 'user.name', 'user.email'],
           search,
         ),
       );
@@ -104,47 +114,10 @@ export class ContractRepositoryService
     }
 
     if (status) {
-      if (status === ClientContractStatus.NOT_STARTED) {
-        query.andWhere(
-          'contract.startDate > :date AND contract.status = :status',
-          {
-            date: new Date(),
-            status: ContractStatus.APPROVED,
-          },
-        );
-      } else if (status === ClientContractStatus.ACTIVE) {
-        query.andWhere(
-          'contract.startDate <= :date AND contract.endDate >= :date AND contract.status = :status',
-          { date: new Date(), status: ContractStatus.APPROVED },
-        );
-      } else if (status === ClientContractStatus.CLOSED) {
-        query.andWhere(
-          'contract.endDate <= :date AND contract.status = :status',
-          {
-            date: new Date(),
-            status: ContractStatus.APPROVED,
-          },
-        );
-      } else {
-        query.andWhere('contract.status = :status', { status });
-      }
-    }
-
-    if (contractStatus) {
-      query.andWhere('contract.status = :contractStatus', {
-        contractStatus,
+      query.andWhere(contractStatusCondition(status, 'contract'), {
+        statusNow: new Date(),
+        activeStatus: ContractStatus.ACTIVE,
       });
-    }
-
-    // get all pending
-    if (pending) {
-      query.andWhere(
-        '(contract.status = :pendingVolunteer OR contract.status = :pendingAdmin)',
-        {
-          pendingVolunteer: ContractStatus.PENDING_VOLUNTEER,
-          pendingAdmin: ContractStatus.PENDING_ADMIN,
-        },
-      );
     }
 
     if (volunteerName) {
@@ -157,6 +130,10 @@ export class ContractRepositoryService
       query.andWhere('contract.volunteerId = :volunteerId', { volunteerId });
     }
 
+    if (type) {
+      query.andWhere('contract.type = :type', { type });
+    }
+
     return this.paginateQuery(
       query,
       findOptions.limit,
@@ -166,19 +143,8 @@ export class ContractRepositoryService
   }
 
   async find(findOptions: FindContractOptions): Promise<IContractModel> {
-    const { startDate, ...options } = findOptions;
-
     const contract = await this.contractRepository.findOne({
-      where: {
-        ...options,
-        ...(startDate
-          ? {
-              startDate: LessThanOrEqual(startDate),
-              endDate: MoreThanOrEqual(startDate),
-              status: Not(ContractStatus.REJECTED),
-            }
-          : {}),
-      },
+      where: findOptions,
       relations: {
         volunteer: {
           user: {
@@ -219,11 +185,59 @@ export class ContractRepositoryService
     return null;
   }
 
-  async count(findOptions: FindContractOptions): Promise<number> {
-    const { statuses, ...options } = findOptions;
-    const count = await this.contractRepository.count({
-      where: { ...options, status: In(statuses) },
-    });
-    return count;
+  // #488: how many contracts of an organization show the given status (the counters, the dashboard)
+  async countByStatus(
+    organizationId: string,
+    status: ClientContractStatus,
+  ): Promise<number> {
+    return (
+      this.contractRepository
+        .createQueryBuilder('contract')
+        .innerJoin('contract.volunteer', 'volunteer')
+        .where('contract.organizationId = :organizationId', { organizationId })
+        .andWhere('contract.status = :signedStatus', {
+          signedStatus: ContractStatus.ACTIVE,
+        })
+        // B9: the same contracts as the list
+        .andWhere('volunteer.status IN (:...listedVolunteerStatuses)', {
+          listedVolunteerStatuses: CONTRACT_LIST_VOLUNTEER_STATUSES,
+        })
+        .andWhere(contractStatusCondition(status, 'contract'), {
+          statusNow: new Date(),
+          activeStatus: ContractStatus.ACTIVE,
+        })
+        .getCount()
+    );
   }
 }
+
+// B9: whose contracts the organization's list and its counters show
+export const CONTRACT_LIST_VOLUNTEER_STATUSES = [
+  VolunteerStatus.ACTIVE,
+  VolunteerStatus.INACTIVE,
+];
+
+// #488: the SQL behind each shown status. Uses :statusNow and :activeStatus.
+// A contract is valid through its whole last day in Bucharest: it expires the day after its end
+// date there, not at the stored instant (which is that day's midnight, UTC or local).
+export const contractStatusCondition = (
+  status: ClientContractStatus,
+  alias: string,
+): string => {
+  // CAST, not "::": the query builder would read "::date" as a :date parameter
+  const day = (expression: string): string =>
+    `CAST((${expression}) AT TIME ZONE '${APP_TIME_ZONE}' AS date)`;
+  const today = day('CAST(:statusNow AS timestamptz)');
+  const pastEnd = `(${alias}.endDate IS NOT NULL AND ${day(`${alias}.endDate`)} < ${today})`;
+  switch (status) {
+    case ClientContractStatus.EXPIRED:
+      return pastEnd;
+    case ClientContractStatus.SIGNED:
+      return `(${alias}.status = :activeStatus AND NOT ${pastEnd})`;
+    case ClientContractStatus.EXPIRING_SOON:
+      // #489: signed, and its last day within the next EXPIRING_SOON_DAYS days
+      return `(${alias}.status = :activeStatus AND NOT ${pastEnd} AND ${alias}.endDate IS NOT NULL AND ${day(`${alias}.endDate`)} <= ${today} + ${EXPIRING_SOON_DAYS})`;
+    default:
+      return 'FALSE';
+  }
+};

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import OrganizationStructureSelect from '../containers/OrganizationStructureSelect';
-import { downloadExcel } from '../common/utils/utils';
+import { downloadExcel, formatDate } from '../common/utils/utils';
 import Card from '../layouts/CardLayout';
 import Button from './Button';
+import ExportRegistrationsModal from './ExportRegistrationsModal';
 import CardHeader from './CardHeader';
 import { DivisionType } from '../common/enums/division-type.enum';
 import { RSVPGoingEnum } from '../common/enums/rsvp.enum';
+import { EventRegistrationStatus } from '../common/enums/event-registration-status.enum';
 import { getEventRSVPsForDownload } from '../services/event/event.api';
 import DataTableComponent from './DataTableComponent';
 import DataTableFilters from './DataTableFilters';
@@ -13,9 +15,10 @@ import { SelectItem } from './Select';
 import { InternalErrors } from '../common/errors/internal-errors.class';
 import MediaCell from '../components/MediaCell';
 import CellLayout from '../layouts/CellLayout';
+import StatusBadge, { BadgeTone } from './StatusBadge';
 import { useErrorToast } from '../hooks/useToast';
 import { OrderDirection } from '../common/enums/order-direction.enum';
-import { SortOrder, TableColumn } from 'react-data-table-component';
+import { Media, SortOrder, TableColumn } from 'react-data-table-component';
 import { IRsvp } from '../common/interfaces/rsvp.interface';
 import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import i18n from '../common/config/i18n';
@@ -24,10 +27,30 @@ import CardBody from './CardBody';
 import { RsvpTableBasicProps } from '../containers/query/RsvpTableWithQueryParams';
 import SelectFilter from '../containers/SelectFilter';
 
+type RsvpAnswer = 'approved' | 'pending' | 'rejected' | 'not_going';
+
+const rsvpAnswer = (row: IRsvp): RsvpAnswer =>
+  !row.going
+    ? 'not_going'
+    : row.status === EventRegistrationStatus.PENDING
+      ? 'pending'
+      : row.status === EventRegistrationStatus.REJECTED
+        ? 'rejected'
+        : 'approved';
+
+const ANSWER_TONE: Record<RsvpAnswer, BadgeTone> = {
+  approved: 'green',
+  pending: 'amber',
+  rejected: 'red',
+  not_going: 'gray',
+};
+
 const TableHeader = [
   {
     id: 'user.name',
-    name: i18n.t('general:name'),
+    get name() {
+      return i18n.t('general:name');
+    },
     sortable: true,
     minWidth: '10rem',
     grow: 2,
@@ -35,30 +58,55 @@ const TableHeader = [
   },
   {
     id: 'going',
-    name: i18n.t('general:answer'),
-    minWidth: '11rem',
+    get name() {
+      return i18n.t('general:answer');
+    },
+    minWidth: '9rem',
     grow: 1,
     sortable: true,
-    selector: (row: IRsvp) =>
-      row.going ? i18n.t('events:participate') : i18n.t('events:not_participate'),
+    // #501: a "going" answer shows the NGO's decision too
+    cell: (row: IRsvp) => {
+      const answer = rsvpAnswer(row);
+      return (
+        <StatusBadge tone={ANSWER_TONE[answer]}>
+          {i18n.t(`events:rsvp_status.${answer}`)}
+        </StatusBadge>
+      );
+    },
+  },
+  {
+    id: 'createdOn',
+    hide: Media.SM,
+    get name() {
+      return i18n.t('events:registrations.header.registered_on');
+    },
+    minWidth: '8rem',
+    grow: 1,
+    selector: (row: IRsvp) => formatDate(row.createdOn),
   },
   {
     id: 'volunteerId',
-    name: i18n.t('events:volunteer'),
-    minWidth: '10rem',
+    hide: Media.SM,
+    get name() {
+      return i18n.t('events:volunteer');
+    },
+    minWidth: '8rem',
     grow: 1,
     selector: (row: IRsvp) => (row.volunteerId ? i18n.t('general:yes') : i18n.t('general:no')),
   },
   {
     id: 'mention',
-    name: i18n.t('events:form.mention.label'),
+    hide: Media.MD,
+    get name() {
+      return i18n.t('events:form.mention.label');
+    },
     minWidth: '9rem',
     grow: 1,
     sortable: true,
     cell: (row: IRsvp) => (
       <CellLayout>
         <small title={row.mention} className="text-overflow">
-          {row.mention ? row.mention : '-'}
+          {row.mention ? row.mention : '–'}
         </small>
       </CellLayout>
     ),
@@ -66,15 +114,29 @@ const TableHeader = [
 ];
 
 const ResponseSelectOptions: SelectItem<RSVPGoingEnum>[] = [
-  { key: RSVPGoingEnum.YES, value: i18n.t('events:participate') },
-  { key: RSVPGoingEnum.NO, value: i18n.t('events:not_participate') },
+  {
+    key: RSVPGoingEnum.YES,
+    get value() {
+      return i18n.t('events:participate');
+    },
+  },
+  {
+    key: RSVPGoingEnum.NO,
+    get value() {
+      return i18n.t('events:not_participate');
+    },
+  },
 ];
 
 interface RsvpTableProps extends RsvpTableBasicProps {
   eventId: string;
+  // names the exported file: "Înscrieri <event>.xlsx"
+  eventName?: string;
 }
 
-const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
+const RsvpTable = ({ eventId, eventName, query, setQuery }: RsvpTableProps) => {
+  // #497
+  const [showExport, setShowExport] = useState<boolean>(false);
   // filters
   const [branch, setBranch] = useState<SelectItem<string>>();
   const [department, setDepartment] = useState<SelectItem<string>>();
@@ -84,6 +146,7 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
     data: rsvps,
     isLoading: isRsvpsLoading,
     error: rsvpsError,
+    refetch: refetchRsvps,
   } = useRsvpsQuery(
     eventId,
     query.limit,
@@ -111,20 +174,31 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
           direction.toLocaleUpperCase() === OrderDirection.ASC
             ? OrderDirection.ASC
             : OrderDirection.DESC,
+        page: 1,
       },
       'replaceIn',
     );
   };
 
   const onResponseChange = (response: SelectItem<string> | undefined) => {
-    setQuery({ going: response?.key as RSVPGoingEnum }, 'replaceIn');
+    setQuery({ going: response?.key as RSVPGoingEnum, page: 1 }, 'replaceIn');
   };
 
   const onResetFilters = () => {
     setBranch(undefined);
     setDepartment(undefined);
     setRole(undefined);
-    setQuery({ activeTab: query.activeTab }, 'replaceIn');
+    setQuery(
+      {
+        search: undefined,
+        branch: undefined,
+        department: undefined,
+        role: undefined,
+        going: undefined,
+        page: 1,
+      },
+      'replaceIn',
+    );
   };
 
   const onExportRSVPs = async () => {
@@ -147,6 +221,7 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
     setQuery(
       {
         branch: branch?.value,
+        page: 1,
       },
       'replaceIn',
     );
@@ -157,6 +232,7 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
     setQuery(
       {
         department: department?.value,
+        page: 1,
       },
       'replaceIn',
     );
@@ -167,6 +243,7 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
     setQuery(
       {
         role: role?.value,
+        page: 1,
       },
       'replaceIn',
     );
@@ -196,6 +273,7 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
     setQuery(
       {
         search,
+        page: 1,
       },
       'replaceIn',
     );
@@ -206,7 +284,15 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
       <DataTableFilters
         onSearch={onSearch}
         searchValue={query?.search}
+        searchPlaceholder={`${i18n.t('events:detail.search')}`}
         onResetFilters={onResetFilters}
+        results={
+          <>
+            <span>
+              {i18n.t('events:detail.responses_found', { count: rsvps?.meta?.totalItems ?? 0 })}
+            </span>
+          </>
+        }
       >
         <OrganizationStructureSelect
           label={`${i18n.t('division:entity.branch')}`}
@@ -243,12 +329,14 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
       </DataTableFilters>
       <Card>
         <CardHeader>
-          <h2>{i18n.t('events:responses_list')}</h2>
+          <h2>
+            {i18n.t('events:detail.responses_title', { count: rsvps?.meta?.totalItems ?? 0 })}
+          </h2>
           <Button
-            label={i18n.t('general:download_table')}
+            label={i18n.t('events:export_registrations.export')}
             icon={<ArrowDownTrayIcon className="h-5 w-5 text-cool-gray-600" />}
             className="btn-outline-secondary ml-auto"
-            onClick={onExportRSVPs}
+            onClick={() => setShowExport(true)}
           />
         </CardHeader>
         <CardBody>
@@ -256,6 +344,8 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
             columns={TableHeader}
             data={rsvps?.items}
             loading={isRsvpsLoading}
+            error={rsvpsError}
+            onRetry={refetchRsvps}
             pagination
             paginationPerPage={query.limit}
             paginationTotalRows={rsvps?.meta?.totalItems}
@@ -266,6 +356,14 @@ const RsvpTable = ({ eventId, query, setQuery }: RsvpTableProps) => {
           />
         </CardBody>
       </Card>
+      {showExport && (
+        <ExportRegistrationsModal
+          eventId={eventId}
+          eventName={eventName}
+          onClose={() => setShowExport(false)}
+          onExportAnswers={onExportRSVPs}
+        />
+      )}
     </>
   );
 };

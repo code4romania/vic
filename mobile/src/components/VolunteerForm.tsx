@@ -1,7 +1,9 @@
 import React from 'react';
+import { endOfToday } from '../common/utils/date-bounds';
 import FormLayout from '../layouts/FormLayout';
 import OrganizationIdentity from './OrganizationIdentity';
-import { Text } from '@ui-kitten/components';
+import { AppText } from '../design/components/Text';
+import { palette } from '../design/tokens';
 import FormInput from './FormInput';
 import { useTranslation } from 'react-i18next';
 import * as yup from 'yup';
@@ -12,7 +14,6 @@ import { OrganizationStructureType } from '../common/enums/organization-structur
 import FormDatePicker from './FormDatePicker';
 import { Control, FieldErrors } from 'react-hook-form';
 import { useUserProfile } from '../store/profile/profile.selector';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
 
 export type VolunteerFormTypes = {
   email: string;
@@ -26,9 +27,10 @@ export type VolunteerFormTypes = {
 export const volunteerSchema = yup.object({
   email: yup
     .string()
-    .email(`${i18n.t('login:form.email.pattern')}`)
-    .required(`${i18n.t('login:form.email.required')}`),
-  phone: yup.string().required(`${i18n.t('register:create_account.form.phone.required')}`),
+    .trim()
+    .email(() => i18n.t('login:form.email.pattern'))
+    .required(() => i18n.t('login:form.email.required')),
+  phone: yup.string().required(() => i18n.t('register:create_account.form.phone.required')),
 });
 
 interface VolunteerFormProps {
@@ -45,7 +47,7 @@ const VolunteerForm = ({ paragraph, isLoading, control, errors }: VolunteerFormP
 
   return (
     <FormLayout>
-      <Text allowFontScaling={ALLOW_FONT_SCALLING} appearance="hint">{`${paragraph || ''}`}</Text>
+      {!!paragraph && <AppText color={palette.ink2}>{paragraph}</AppText>}
       <OrganizationIdentity
         name={userProfile?.activeOrganization?.name || ''}
         uri={userProfile?.activeOrganization?.logo || ''}
@@ -104,7 +106,8 @@ const VolunteerForm = ({ paragraph, isLoading, control, errors }: VolunteerFormP
         error={errors.activeSince}
         label={t('form.active_since.label')}
         placeholder={t('general:select')}
-        min={new Date(1920, 1, 1)}
+        min={new Date(1920, 0, 1)}
+        max={endOfToday()}
         disabled={isLoading}
       />
     </FormLayout>

@@ -12,6 +12,7 @@ import { TemplateEntity } from './template.entity';
 import { VolunteerEntity } from 'src/modules/volunteer/entities/volunteer.entity';
 import { ContractStatus } from '../enums/contract-status.enum';
 import { AdminUserEntity } from 'src/modules/user/entities/user.entity';
+import { DocumentType } from '../enums/document-type.enum';
 
 export const CONTRACT_CONSTRAINTS = {
   CONTRACT_NUMBER_ORGANIZATION: 'organization-contract-number',
@@ -20,13 +21,14 @@ export const CONTRACT_CONSTRAINTS = {
 @Unique(CONTRACT_CONSTRAINTS.CONTRACT_NUMBER_ORGANIZATION, [
   'contractNumber',
   'organizationId',
+  'type',
 ])
 @Entity({ name: 'contract' })
 export class ContractEntity extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'text', name: 'contract_number' })
+  @Column({ type: 'text', name: 'contract_number', nullable: true })
   contractNumber: string;
 
   @Column({ type: 'text', name: 'path' })
@@ -35,16 +37,26 @@ export class ContractEntity extends BaseEntity {
   @Column({ type: 'timestamptz', name: 'start_date' })
   startDate: Date;
 
-  @Column({ type: 'timestamptz', name: 'end_date' })
-  endDate: Date;
+  // #486: optional, a contract without an end date never expires
+  @Column({ type: 'timestamptz', name: 'end_date', nullable: true })
+  endDate: Date | null;
 
   @Column({
     type: 'enum',
     enum: ContractStatus,
     name: 'status',
-    default: ContractStatus.PENDING_VOLUNTEER,
+    default: ContractStatus.ACTIVE,
   })
   status: ContractStatus;
+
+  // #490: a contract or a certificate ("adeverință")
+  @Column({
+    type: 'enum',
+    enum: DocumentType,
+    name: 'type',
+    default: DocumentType.CONTRACT,
+  })
+  type: DocumentType;
 
   @Column({
     type: 'varchar',

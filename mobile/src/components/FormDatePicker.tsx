@@ -1,35 +1,31 @@
 import React from 'react';
-import {
-  Datepicker,
-  DatepickerProps,
-  Icon,
-  IconElement,
-  StyleService,
-  Text,
-  useStyleSheet,
-} from '@ui-kitten/components';
 import { Control, Controller } from 'react-hook-form';
-import { View } from 'react-native';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
+import { useTranslation } from 'react-i18next';
+import { DateField } from '../design/components/DateField';
 
-interface FormDatepickerProps extends DatepickerProps {
+interface FormDatepickerProps {
   control: Control<Record<string, any>>;
   name: string;
   label: string;
   placeholder: string;
   error: any;
   required?: boolean;
+  /** quick options „Azi” / „Ieri” under the field (for days of activity, not for birthdays) */
+  quickOptions?: boolean;
+  disabled?: boolean;
+  min?: Date;
+  max?: Date;
+  /** month the calendar opens on when there is no value */
+  initialVisibleDate?: Date;
+  /** open the calendar on the year grid (e.g. for a birthday) */
+  startView?: 'day' | 'year';
+  testID?: string;
 }
 
-const CalendarIcon = (props: any): IconElement => <Icon {...props} name="calendar" />;
-const renderPlaceholder = (placeholder: string, styles: any) => () =>
-  (
-    <Text allowFontScaling={ALLOW_FONT_SCALLING} appearance="hint" style={styles.marginHorizontal}>
-      {placeholder}
-    </Text>
-  );
-
-//Add min or max props to date picker in order to let user select year
+/**
+ * react-hook-form date on the „Îndrăzneț” DateField: label above, the date written out, a calendar
+ * that unfolds under the field. Pass min / max so the user can also pick the year.
+ */
 const FormDatePicker: React.FC<FormDatepickerProps> = ({
   control,
   name,
@@ -38,65 +34,41 @@ const FormDatePicker: React.FC<FormDatepickerProps> = ({
   error,
   required,
   disabled,
-  ...rest
+  quickOptions = false,
+  min,
+  max,
+  initialVisibleDate,
+  testID,
+  startView,
 }: FormDatepickerProps) => {
-  const styles = useStyleSheet(themedStyles);
+  const { i18n } = useTranslation();
 
   return (
-    <View style={styles.container}>
-      <Text allowFontScaling={ALLOW_FONT_SCALLING} category="p1">
-        {label}
-        {required ? <Text status="danger">*</Text> : ''}
-      </Text>
-      <Controller
-        control={control}
-        name={name}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <Datepicker
-            placeholder={renderPlaceholder(placeholder, styles)}
-            date={value}
-            onSelect={onChange}
-            onBlur={onBlur}
-            status={error ? 'danger' : 'basic'}
-            disabled={disabled}
-            style={styles.input}
-            controlStyle={disabled ? styles.disabled : {}}
-            accessoryRight={CalendarIcon}
-            {...rest}
-          />
-        )}
-      />
-      {error && (
-        <Text
-          allowFontScaling={ALLOW_FONT_SCALLING}
-          category="c1"
-          status={error ? 'danger' : 'basic'}
-        >
-          {error.message}
-        </Text>
+    <Controller
+      control={control}
+      name={name}
+      render={({ field: { onChange, onBlur, value } }) => (
+        <DateField
+          label={label}
+          required={required}
+          placeholder={placeholder}
+          value={value ?? null}
+          onChange={onChange}
+          onBlur={onBlur}
+          error={error?.message}
+          disabled={!!disabled}
+          minimumDate={min}
+          maximumDate={max}
+          // open on the chosen date when there is one, else on the hint (e.g. a plausible year)
+          initialVisibleDate={initialVisibleDate}
+          language={i18n.language === 'en' ? 'en' : 'ro'}
+          quickOptions={quickOptions}
+          startView={startView}
+          testID={testID ?? `date-${name}`}
+        />
       )}
-    </View>
+    />
   );
 };
 
 export default FormDatePicker;
-
-const themedStyles = StyleService.create({
-  container: {
-    gap: 4,
-  },
-  marginHorizontal: {
-    marginHorizontal: 8,
-  },
-  input: {
-    shadowColor: '$input-shadow-color',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 1,
-    elevation: 1,
-    borderRadius: 6,
-  },
-  disabled: {
-    backgroundColor: '$cool-gray-100',
-  },
-});

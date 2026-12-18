@@ -1,111 +1,59 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BottomNavigation, BottomNavigationTab, Icon, Text, useTheme } from '@ui-kitten/components';
+import React, { useCallback } from 'react';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Home from '../screens/Home';
 import Events from '../screens/Events';
-import Organizations from '../screens/Organizations';
+import ActivityLogs from '../screens/ActivityLogs';
+import Documents from '../screens/Documents';
 import Settings from '../screens/Settings';
 import Volunteer from '../screens/Volunteer';
-import i18n from '../common/config/i18n';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Organizations from '../screens/Organizations';
+import { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import GlassTabBar, { GlassTabBarItem } from '../components/navigation/GlassTabBar';
+import { TabBarScrollProvider } from '../components/navigation/TabBarScroll';
+import { HIDDEN_TAB_ROUTES, TAB_ROUTES } from './tab-routes';
 
 const { Navigator, Screen } = createBottomTabNavigator();
 
-const Title = ({ title, active }: { title: string; active?: boolean }) => {
-  const theme = useTheme();
-  return (
-    <Text
-      category="c1"
-      style={[active ? { color: theme['color-primary-500'] } : {}, styles.title]}
-      allowFontScaling={ALLOW_FONT_SCALLING}
-    >
-      {title}
-    </Text>
+// VIC 2.0 tabs (approved redesign): Acasă, Evenimente, Ore, Organizații, Documente, Profil.
+// Organizații came back to the bar (Maria, 27 Nov 2026): next to the short „Ore”, so the long
+// labels never touch. "Voluntar" (the volunteer's page at an organization) stays a route of this
+// navigator, so navigate('volunteer') keeps working, but it has no button: it opens from Profil.
+const items = (t: TFunction): Record<string, GlassTabBarItem> => ({
+  [TAB_ROUTES.HOME]: { icon: 'home', label: t('tabs:home') },
+  [TAB_ROUTES.EVENTS]: { icon: 'events', label: t('tabs:events') },
+  [TAB_ROUTES.HOURS]: { icon: 'hours', label: t('tabs:hours') },
+  [TAB_ROUTES.ORGANIZATIONS]: { icon: 'organizations', label: t('tabs:organizations') },
+  [TAB_ROUTES.DOCUMENTS]: { icon: 'documents', label: t('tabs:documents') },
+  [TAB_ROUTES.PROFILE]: { icon: 'profile', label: t('tabs:profile') },
+});
+
+const Tabs = () => {
+  // `t` changes with the language, so the bar is drawn again with the new labels
+  const { t } = useTranslation();
+  // Every tab screen is VIC 2.0: it scrolls under the glass bar and adds the bar inset itself.
+  const renderTabBar = useCallback(
+    (props: BottomTabBarProps) => <GlassTabBar {...props} items={items(t)} />,
+    [t],
   );
-};
-
-const HomeIcon = (props: any) => <Icon {...props} style={[props.style, styles.icon]} name="home" />;
-const SunIcon = (props: any) => <Icon {...props} style={[props.style, styles.icon]} name="sun" />;
-const CalendarIcon = (props: any) => (
-  <Icon {...props} style={[props.style, styles.icon]} name="calendar" />
-);
-const SearchIcon = (props: any) => (
-  <Icon {...props} style={[props.style, styles.icon]} name="search" />
-);
-const SettingsIcon = (props: any) => (
-  <Icon {...props} style={[props.style, styles.icon]} name="settings" />
-);
-
-const BottomTabBar = ({ navigation, state }: any) => {
-  const onSelect = (index: number) => navigation.navigate(state.routeNames[index]);
 
   return (
-    <BottomNavigation
-      selectedIndex={state.index}
-      onSelect={onSelect}
-      appearance="noIndicator"
-      style={[styles.tabs, { paddingBottom: useSafeAreaInsets().bottom }]}
-    >
-      <BottomNavigationTab
-        title={<Title title={`${i18n.t('tabs:home')}`} active={state.index === 0} />}
-        icon={HomeIcon}
-        style={styles.tab}
-      />
-      <BottomNavigationTab
-        title={<Title title={`${i18n.t('tabs:volunteer')}`} active={state.index === 1} />}
-        icon={SunIcon}
-        style={styles.tab}
-      />
-      <BottomNavigationTab
-        title={<Title title={`${i18n.t('tabs:events')}`} active={state.index === 2} />}
-        icon={CalendarIcon}
-        style={styles.tab}
-      />
-      <BottomNavigationTab
-        title={<Title title={`${i18n.t('tabs:search')}`} active={state.index === 3} />}
-        icon={SearchIcon}
-        style={styles.tab}
-      />
-      <BottomNavigationTab
-        title={<Title title={`${i18n.t('tabs:account_settings')}`} active={state.index === 4} />}
-        icon={SettingsIcon}
-        style={styles.tab}
-      />
-    </BottomNavigation>
+    <TabBarScrollProvider>
+      <Navigator
+        screenOptions={{ headerShown: false, lazy: true }}
+        backBehavior="history"
+        tabBar={renderTabBar}
+      >
+        <Screen name={TAB_ROUTES.HOME} component={Home} />
+        <Screen name={TAB_ROUTES.EVENTS} component={Events} />
+        <Screen name={TAB_ROUTES.HOURS} component={ActivityLogs} />
+        <Screen name={TAB_ROUTES.ORGANIZATIONS} component={Organizations} />
+        <Screen name={TAB_ROUTES.DOCUMENTS} component={Documents} />
+        <Screen name={TAB_ROUTES.PROFILE} component={Settings} />
+        <Screen name={HIDDEN_TAB_ROUTES.VOLUNTEER} component={Volunteer} />
+      </Navigator>
+    </TabBarScrollProvider>
   );
 };
-
-const HomeComponent = (props: any) => <Home {...props} name="Acasa" />;
-const VolunteerComponent = (props: any) => <Volunteer {...props} name="Voluntar" />;
-const EventsComponent = (props: any) => <Events {...props} name="Evenimente" />;
-const SearchComponent = (props: any) => <Organizations {...props} name="Cauta" />;
-const SettingsComponent = (props: any) => <Settings {...props} name="Setari cont" />;
-
-const Tabs = () => (
-  <Navigator
-    screenOptions={{ headerShown: false, lazy: true }}
-    tabBar={(props) => <BottomTabBar {...props} />}
-  >
-    <Screen name="dashboard" component={HomeComponent} />
-    <Screen name="volunteer" component={VolunteerComponent} />
-    <Screen name="events" component={EventsComponent} />
-    <Screen name="search" component={SearchComponent} />
-    <Screen name="settings" component={SettingsComponent} />
-  </Navigator>
-);
 
 export default Tabs;
-
-const styles = StyleSheet.create({
-  screenContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  tabs: {
-    borderTopColor: '#EDF1F7',
-    borderTopWidth: 1,
-    backgroundColor: 'white',
-  },
-  tab: { paddingVertical: 5 },
-  title: { paddingTop: 4 },
-  icon: { height: 24, width: 24 },
-});

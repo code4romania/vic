@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
+import { emailIgnoringCase } from './email-where';
 import { RegularUserEntity } from '../entities/user.entity';
 import { IRegularUserRepository } from '../interfaces/regular-user-repository.interface';
 import {
@@ -44,12 +45,11 @@ export class RegularUserRepositoryService implements IRegularUserRepository {
 
   async find(options: FindRegularUserOptions): Promise<IRegularUserModel> {
     const userEntity = await this.regularUserRepository.findOne({
-      where: options,
+      where: emailIgnoringCase(options) as FindOptionsWhere<RegularUserEntity>,
       relations: {
         location: {
           county: true,
         },
-        userPersonalData: true,
         activeOrganization: {
           volunteers: true,
         },
@@ -60,22 +60,10 @@ export class RegularUserRepositoryService implements IRegularUserRepository {
     return userEntity ? RegularUserTransformer.fromEntity(userEntity) : null;
   }
 
-  async softDeleteAndAnonimize(id: string): Promise<IRegularUserModel> {
-    const userToUpdate = await this.regularUserRepository.preload({
-      id,
-      firstName: 'Deleted',
-      lastName: 'Deleted',
-      email: `account-deleted@${new Date().getTime()}.ro`,
-      phone: 'Deleted',
-      name: 'Deleted',
-      birthday: new Date(),
-      userPersonalDataId: null,
+  async markNewsSeen(id: string): Promise<void> {
+    // the database clock, the one that stamps the news (created_on)
+    await this.regularUserRepository.update(id, {
+      newsLastSeenAt: () => 'now()',
     });
-
-    const updated = await this.regularUserRepository.save(userToUpdate);
-
-    await this.regularUserRepository.softDelete({ id: userToUpdate.id });
-
-    return updated ? RegularUserTransformer.fromEntity(updated) : null;
   }
 }

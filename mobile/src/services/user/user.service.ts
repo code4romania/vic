@@ -1,18 +1,13 @@
 import { useMutation, useQuery } from 'react-query';
-import {
-  createUserProfile,
-  deleteAccount,
-  getUserProfile,
-  updateUserPersonalData,
-  updateUserProfile,
-} from './user.api';
+import { createUserProfile, deleteAccount, getUserProfile, updateUserProfile } from './user.api';
 import { ICreateUserPayload } from '../../common/interfaces/create-user-payload.interface';
-import { IdentityDataFormTypes } from '../../screens/IdentityData';
 import { AccountDataFormTypes } from '../../screens/AccountData';
 import { ImageAttachement } from '../../common/interfaces/image-attachement.interface';
 import { IUserProfile } from '../../common/interfaces/user-profile.interface';
 import useStore from '../../store/store';
 import { useUserProfile } from '../../store/profile/profile.selector';
+import { hasProfileChanged } from './profile-changes';
+import { syncLanguageWithAccount } from '../language/language.service';
 
 export const useCreateUserProfileMutation = () => {
   const { setUserProfile } = useStore();
@@ -21,7 +16,9 @@ export const useCreateUserProfileMutation = () => {
     (userProfile: ICreateUserPayload) => createUserProfile(userProfile),
     {
       onSuccess: (data: IUserProfile) => {
-        setUserProfile({ ...data, myOrganizations: [] });
+        // a new account takes the language the app is in
+        syncLanguageWithAccount(data.language);
+        setUserProfile({ ...data, myOrganizations: data.myOrganizations ?? [] });
       },
     },
   );
@@ -32,25 +29,13 @@ export const useGetUserProfileQuery = () => {
   const { userProfile } = useUserProfile();
   return useQuery(['user-profile'], () => getUserProfile(), {
     onSuccess: (data: IUserProfile) => {
-      if (
-        data.activeOrganization?.id !== userProfile?.activeOrganization?.id ||
-        data.myOrganizations.length !== userProfile?.myOrganizations.length ||
-        data.activeOrganization?.volunteerProfileId !==
-          userProfile.activeOrganization?.volunteerProfileId
-      ) {
+      // a language chosen on another device arrives with the profile
+      syncLanguageWithAccount(data.language);
+      if (hasProfileChanged(userProfile, data)) {
         setUserProfile({ ...data });
       }
     },
   });
-};
-
-export const useUpdateUserPersonalDataMutation = () => {
-  const { setIdentityData } = useStore();
-  return useMutation(
-    ['personal-data'],
-    (personalData: IdentityDataFormTypes) => updateUserPersonalData(personalData),
-    { onSuccess: (data: IUserProfile) => setIdentityData(data.userPersonalData) },
-  );
 };
 
 export const useUpdateUserProfileMutation = () => {

@@ -1,55 +1,40 @@
-import { useInfiniteQuery, useMutation, useQuery } from 'react-query';
-import {
-  cancelContract,
-  getContract,
-  getContractsHistory,
-  getPendingContracts,
-  signContract,
-} from './contract.api';
-import { DocumentPickerResult } from 'expo-document-picker';
+import { useCallback } from 'react';
+import { InfiniteData, useInfiniteQuery, useQueryClient } from 'react-query';
+import { getContractsHistory } from './contract.api';
+import { queryKeys, useRefetchWhen } from '../query-keys';
 
-export const useContractHistoryInfiniteQuery = (volunteerId: string) => {
-  return useInfiniteQuery(
-    ['contract-history', volunteerId],
-    ({ pageParam }) => getContractsHistory({ pageParam, volunteerId }),
+// #486: every contract the NGO uploaded for the volunteer: signed, pending or expired
+// Without an active organization (no volunteerId) nothing is asked (audit #7).
+export const useContractHistoryInfiniteQuery = (volunteerId: string | undefined) => {
+  const queryClient = useQueryClient();
+  const enabled = !!volunteerId;
+  const query = useInfiniteQuery(
+    queryKeys.contractHistory(volunteerId),
+    ({ pageParam }) => getContractsHistory({ pageParam, volunteerId: volunteerId as string }),
     {
       getNextPageParam: (lastPage) => {
         return lastPage?.meta.totalPages > lastPage?.meta.currentPage
           ? lastPage?.meta.currentPage + 1
           : undefined;
       },
-      enabled: !!volunteerId,
+      enabled,
     },
   );
-};
-
-export const usePendingContractsInfiniteQuery = (volunteerId: string) => {
-  return useInfiniteQuery(
-    ['contracts-pending', volunteerId],
-    ({ pageParam }) => getPendingContracts({ pageParam, volunteerId }),
-    {
-      getNextPageParam: (lastPage) => {
-        return lastPage?.meta.totalPages > lastPage?.meta.currentPage
-          ? lastPage?.meta.currentPage + 1
-          : undefined;
-      },
-      enabled: !!volunteerId,
-    },
-  );
-};
-
-export const useContractQuery = (contractId: string) => {
-  return useQuery(['contract', contractId], () => getContract(contractId), {
-    enabled: !!contractId,
-  });
-};
-
-export const useSignContractMutation = () => {
-  return useMutation((payload: { contractId: string; contract: DocumentPickerResult }) =>
-    signContract(payload),
-  );
-};
-
-export const useCancelContractMutation = () => {
-  return useMutation((payload: { contractId: string }) => cancelContract(payload));
+  const refetch = useRefetchWhen(enabled, query.refetch);
+  const reloadFirstPage = useCallback(async () => {
+    if (!enabled) {
+      return undefined;
+    }
+    const key = queryKeys.contractHistory(volunteerId);
+    // A next batch still loading would land back in the trimmed cache: cancel it first.
+    await queryClient.cancelQueries(key);
+    // Drop later pages so refresh only requests the first batch.
+    queryClient.setQueryData<
+      InfiniteData<Awaited<ReturnType<typeof getContractsHistory>>> | undefined
+    >(key, (data) =>
+      data ? { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) } : data,
+    );
+    return refetch();
+  }, [enabled, queryClient, volunteerId, refetch]);
+  return { ...query, refetch, reloadFirstPage };
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useConfirmDiscard } from '../hooks/useConfirmDiscard';
 import ModalLayout from '../layouts/ModalLayout';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -11,6 +12,7 @@ import ActivityLogForm, {
 import Toast from 'react-native-toast-message';
 import { InternalErrors } from '../common/errors/internal-errors.class';
 import { useUserProfile } from '../store/profile/profile.selector';
+import { useRevalidateOnLanguageChange } from '../hooks/useRevalidateOnLanguageChange';
 
 const AddActivityLog = ({ navigation }: any) => {
   // translations
@@ -23,12 +25,18 @@ const AddActivityLog = ({ navigation }: any) => {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
+    trigger,
   } = useForm<ActivityLogFormTypes>({
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     resolver: yupResolver(activityLogSchema) as any,
+    // the canvas starts from today and one hour
+    defaultValues: { date: new Date(), hours: '1' },
   });
+  useRevalidateOnLanguageChange(trigger, errors);
+
+  const allowLeave = useConfirmDiscard(navigation, isDirty);
 
   const onSubmit = (activityLog: ActivityLogFormTypes) => {
     logHours(
@@ -39,7 +47,10 @@ const AddActivityLog = ({ navigation }: any) => {
         },
       },
       {
-        onSuccess: () => navigation.goBack(),
+        onSuccess: () => {
+          allowLeave();
+          navigation.goBack();
+        },
         onError: (error: any) => {
           Toast.show({
             type: 'error',
@@ -57,7 +68,7 @@ const AddActivityLog = ({ navigation }: any) => {
       title={t('add_title')}
       onDismiss={navigation.goBack}
       actionsOptions={{
-        actionLabel: t('general:add', { item: '' }),
+        actionLabel: t('general:add', { item: '' }).trim(),
         onActionButtonClick: handleSubmit(onSubmit),
         loading: isLoggingHours,
       }}

@@ -18,28 +18,72 @@ import { ActionsArchiveProps } from '../containers/query/ActionsArchiveWithQuery
 import CellLayout from '../layouts/CellLayout';
 import { mapEventDataToActionDescription } from '../common/utils/actions-archive.mappings';
 import { formatDateWithTime } from '../common/utils/utils';
+import StatusBadge from './StatusBadge';
+import InitialsAvatar from './InitialsAvatar';
+
+// The part of VIC an action belongs to, shown as a tag under its name.
+const AREAS: [string, string][] = [
+  ['ACTIVITY_LOG', 'hours'],
+  ['ACTIVITY_TYPE', 'activity_types'],
+  ['ACCESS_REQUEST', 'volunteers'],
+  ['ACCESS_CODE', 'volunteers'],
+  ['VOLUNTEER', 'volunteers'],
+  ['ORGANIZATION', 'organization'],
+  ['ANNOUNCEMENT', 'announcements'],
+  ['EVENT', 'events'],
+  ['CONTRACT', 'documents'],
+  ['ADMIN', 'team'],
+];
+
+export const actionArea = (eventName: string): string | undefined =>
+  AREAS.find(([needle]) => eventName.includes(needle))?.[1];
 
 const TableHeader = [
   {
     id: 'eventName',
-    name: i18n.t('actions_archive:area'),
+    get name() {
+      return i18n.t('actions_archive:area');
+    },
     sortable: true,
     grow: 2,
-    minWidth: '10rem',
-    selector: (row: IAction) => i18n.t(`actions_archive:${row.eventName}.label`),
+    minWidth: '12rem',
+    cell: (row: IAction) => {
+      const area = actionArea(row.eventName);
+      return (
+        <CellLayout>
+          <div className="flex flex-col items-start gap-1">
+            <span className="font-robotoMedium text-cool-gray-900">
+              {i18n.t(`actions_archive:${row.eventName}.label`)}
+            </span>
+            {area && (
+              <StatusBadge tone="gray">{i18n.t(`actions_archive:areas.${area}`)}</StatusBadge>
+            )}
+          </div>
+        </CellLayout>
+      );
+    },
   },
 
   {
     id: 'author.name',
-    name: i18n.t('actions_archive:author'),
+    get name() {
+      return i18n.t('actions_archive:author');
+    },
     sortable: true,
     grow: 1,
-    minWidth: '5rem',
-    selector: (row: IAction) => row.author.name,
+    minWidth: '11rem',
+    cell: (row: IAction) => (
+      <div className="flex items-center gap-3 min-w-0">
+        <InitialsAvatar name={row.author.name} size="sm" />
+        <span className="text-sm truncate">{row.author.name}</span>
+      </div>
+    ),
   },
   {
     id: 'eventData',
-    name: i18n.t('general:description'),
+    get name() {
+      return i18n.t('general:description');
+    },
     sortable: false,
     grow: 2,
     minWidth: '15rem',
@@ -53,7 +97,9 @@ const TableHeader = [
   },
   {
     id: 'createdOn',
-    name: i18n.t('general:date'),
+    get name() {
+      return i18n.t('general:date');
+    },
     sortable: true,
     grow: 1,
     minWidth: '10rem',
@@ -71,6 +117,7 @@ const ActionsArchiveTable = ({ query, setQuery, volunteerId }: ActionsArchiveTab
     data: actions,
     isLoading: isActionsLoading,
     error: actionsError,
+    refetch: refetchActions,
   } = useActionsQuery({
     orderBy: query?.orderBy,
     orderDirection: query.orderDirection as OrderDirection,
@@ -89,13 +136,17 @@ const ActionsArchiveTable = ({ query, setQuery, volunteerId }: ActionsArchiveTab
   }, [actionsError]);
 
   const onSort = (column: TableColumn<IAction>, direction: SortOrder) => {
-    setQuery({
-      orderBy: column.id as string,
-      orderDirection:
-        direction.toLocaleUpperCase() === OrderDirection.ASC
-          ? OrderDirection.ASC
-          : OrderDirection.DESC,
-    });
+    setQuery(
+      {
+        orderBy: column.id as string,
+        orderDirection:
+          direction.toLocaleUpperCase() === OrderDirection.ASC
+            ? OrderDirection.ASC
+            : OrderDirection.DESC,
+        page: 1,
+      },
+      'replaceIn',
+    );
   };
 
   const onChangePage = (page: number) => {
@@ -105,33 +156,44 @@ const ActionsArchiveTable = ({ query, setQuery, volunteerId }: ActionsArchiveTab
   };
 
   const onRowsPerPageChange = (limit: number) => {
-    setQuery({
-      limit,
-      page: 1,
-    });
+    setQuery(
+      {
+        limit,
+        page: 1,
+      },
+      'replaceIn',
+    );
   };
 
   const onSearch = (search: string) => {
-    setQuery({
-      search,
-    });
+    setQuery(
+      {
+        search,
+        page: 1,
+      },
+      'replaceIn',
+    );
   };
 
   const onActionDateRangeChange = ([actionStartDate, actionEndDate]: Date[]) => {
-    setQuery({
-      actionStartDate,
-      actionEndDate,
-    });
+    setQuery(
+      {
+        actionStartDate,
+        actionEndDate,
+        page: 1,
+      },
+      'replaceIn',
+    );
   };
 
   const onAuthorChange = (admin: ListItem) => {
     setAuthor(admin);
-    setQuery({ author: admin.label });
+    setQuery({ author: admin.label, page: 1 }, 'replaceIn');
   };
 
   const onResetFilters = () => {
     setAuthor(undefined);
-    setQuery({}, 'push');
+    setQuery({}, 'replace');
   };
 
   return (
@@ -140,6 +202,10 @@ const ActionsArchiveTable = ({ query, setQuery, volunteerId }: ActionsArchiveTab
         onSearch={onSearch}
         searchValue={query?.search}
         onResetFilters={onResetFilters}
+        searchPlaceholder={`${i18n.t('actions_archive:filters.search')}`}
+        results={i18n.t('actions_archive:filters.found', {
+          count: actions?.meta?.totalItems ?? 0,
+        })}
       >
         <DateRangePicker
           label={i18n.t('actions_archive:filters.execution')}
@@ -159,13 +225,18 @@ const ActionsArchiveTable = ({ query, setQuery, volunteerId }: ActionsArchiveTab
       </DataTableFilters>
       <Card>
         <CardHeader>
-          <h2>{i18n.t(`actions_archive:card_title`)}</h2>
+          <div>
+            <h2>{i18n.t(`actions_archive:card_title`)}</h2>
+            <p className="text-sm text-cool-gray-500">{i18n.t('actions_archive:card_subtitle')}</p>
+          </div>
         </CardHeader>
         <CardBody>
           <DataTableComponent
             columns={TableHeader}
             data={actions?.items}
             loading={isActionsLoading}
+            error={actionsError}
+            onRetry={refetchActions}
             pagination
             paginationPerPage={query.limit}
             paginationTotalRows={actions?.meta?.totalItems}

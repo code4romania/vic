@@ -24,9 +24,16 @@ import {
 export interface IVolunteerModel extends IBaseModel {
   id: string;
   status: VolunteerStatus;
+  source: string;
+  notes: string;
+  isFavorite: boolean;
 
   archivedOn: Date;
+  // Admin who made the volunteer inactive, or the volunteer's own user id when they left.
+  archivedById: string;
   blockedOn: Date;
+  // Approved hours in the organization; only set by the volunteers list (#475).
+  totalHours?: number;
 
   // Relations
   volunteerProfile: IVolunteerProfileModel;
@@ -39,13 +46,17 @@ export interface IVolunteerModel extends IBaseModel {
 export interface IVolunteerStats {
   volunteerId: string;
   activityLogCount: number;
-  contractCount: number;
+  // the signed contracts still in their period
+  signedContractCount: number;
   volunteerProfileId: string | null;
 }
 
 export type CreateVolunteerOptions = {
   userId: IVolunteerModel['user']['id'];
   organizationId: IVolunteerModel['organization']['id'];
+  status?: VolunteerStatus;
+  source?: string;
+  notes?: string;
 };
 
 export type JoinOrganizationByAccessCodeModel = {
@@ -55,7 +66,7 @@ export type JoinOrganizationByAccessCodeModel = {
 };
 
 export type ArchiveVolunteerOptions = {
-  status: VolunteerStatus.ARCHIVED;
+  status: VolunteerStatus.INACTIVE;
   archivedOn: Date;
   archivedById: string;
 };
@@ -78,6 +89,10 @@ export type UpdateVolunteerProfileIdOptions = {
   volunteerProfileId: IVolunteerProfileModel['id'];
 };
 
+export type UpdateVolunteerDetailsOptions = Partial<
+  Pick<IVolunteerModel, 'source' | 'notes' | 'isFavorite'>
+>;
+
 export type UpdateVolunteerOptions = Pick<IVolunteerModel, 'id'> &
   OneOf<
     [
@@ -85,6 +100,7 @@ export type UpdateVolunteerOptions = Pick<IVolunteerModel, 'id'> &
       BlockVolunteerOptions,
       ActivateVolunteerOptions,
       UpdateVolunteerProfileIdOptions,
+      UpdateVolunteerDetailsOptions,
     ]
   >;
 
@@ -93,9 +109,12 @@ export type FindVolunteerOptions = Partial<IVolunteerModel> & {
   organizationId?: IVolunteerModel['organization']['id'];
 };
 
-export type FindManyVolunteersOptions = Pick<IVolunteerModel, 'status'> & {
+export type FindManyVolunteersOptions = Partial<
+  Pick<IVolunteerModel, 'status'>
+> & {
   organizationId: IVolunteerModel['organization']['id'];
 } & Partial<{
+    activityTypeId: string;
     city: string;
     county: string;
     branch: string;
@@ -104,6 +123,7 @@ export type FindManyVolunteersOptions = Pick<IVolunteerModel, 'status'> & {
     age: AgeRangeEnum;
     activeSinceStart: Date;
     activeSinceEnd: Date;
+    withProfile: boolean;
   }> &
   IBasePaginationFilterModel;
 
@@ -118,8 +138,12 @@ export class VolunteerModelTransformer {
     return {
       id: volunteer.id,
       status: volunteer.status,
+      source: volunteer.source,
+      notes: volunteer.notes,
+      isFavorite: volunteer.isFavorite,
 
       archivedOn: volunteer.archivedOn,
+      archivedById: volunteer.archivedById,
       blockedOn: volunteer.blockedOn,
 
       archivedBy: AdminUserTransformer.fromEntity(volunteer.archivedBy),
@@ -142,6 +166,9 @@ export class VolunteerModelTransformer {
 
     entity.userId = volunteer.userId;
     entity.organizationId = volunteer.organizationId;
+    if (volunteer.status) entity.status = volunteer.status;
+    if (volunteer.source !== undefined) entity.source = volunteer.source;
+    if (volunteer.notes !== undefined) entity.notes = volunteer.notes;
 
     return entity;
   }

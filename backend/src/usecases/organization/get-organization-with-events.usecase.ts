@@ -1,7 +1,7 @@
+import { IVolunteerModel } from 'src/modules/volunteer/model/volunteer.model';
 import { Injectable } from '@nestjs/common';
 import { IUseCaseService } from 'src/common/interfaces/use-case-service.interface';
 import { ExceptionsService } from 'src/infrastructure/exceptions/exceptions.service';
-import { S3Service } from 'src/infrastructure/providers/s3/module/s3.service';
 import { AccessRequestStatus } from 'src/modules/access-request/enums/access-request-status.enum';
 import { AccessRequestFacade } from 'src/modules/access-request/services/access-request.facade';
 import { OrganizatinVolunteerStatus } from 'src/modules/organization/enums/organization-volunteer-status.enum';
@@ -18,7 +18,6 @@ export class GetOrganizationWithEventsUseCase
     private readonly organizationService: OrganizationFacadeService,
     private readonly exceptionService: ExceptionsService,
     private readonly accessRequestFacade: AccessRequestFacade,
-    private readonly s3Service: S3Service,
   ) {}
 
   public async execute(
@@ -50,31 +49,47 @@ export class GetOrganizationWithEventsUseCase
       status: AccessRequestStatus.PENDING,
     });
 
-    if (accessRequest) {
+    if (organization.volunteers.length > 0) {
+      organization.organizationVolunteerStatus = this.toOrganizationStatus(
+        organization.volunteers[0],
+        userId,
+      );
+    }
+
+    // A pending request wins over "left" (#500: asking to rejoin)
+    if (
+      accessRequest &&
+      (!organization.volunteers.length ||
+        organization.organizationVolunteerStatus ===
+          OrganizatinVolunteerStatus.ARCHIVED_VOLUNTEER)
+    ) {
       organization.organizationVolunteerStatus =
         OrganizatinVolunteerStatus.ACCESS_REQUEST_PENDING;
     }
 
-    if (organization.volunteers.length > 0) {
-      organization.organizationVolunteerStatus =
-        organization.volunteers[0].status === VolunteerStatus.ARCHIVED
-          ? OrganizatinVolunteerStatus.ARCHIVED_VOLUNTEER
-          : OrganizatinVolunteerStatus.ACTIVE_VOLUNTEER;
-    }
-
-    const eventsWithPaths = await Promise.all(
-      organization.events.slice(0, 2).map(async (item) => ({
-        ...item,
-        poster: item?.poster
-          ? await this.s3Service.generatePresignedURL(item.poster)
-          : null,
-      })),
-    );
-
     // 4. Send the organization back to the caller
     return {
       ...organization,
-      events: eventsWithPaths,
+      events: organization.events.slice(0, 2),
     };
+  }
+
+  private toOrganizationStatus(
+    volunteer: IVolunteerModel,
+    userId: string,
+  ): OrganizatinVolunteerStatus {
+    switch (volunteer.status) {
+      case VolunteerStatus.INACTIVE:
+        // Left by themselves (archived by their own user) vs made inactive by the NGO
+        return volunteer.archivedById === userId
+          ? OrganizatinVolunteerStatus.ARCHIVED_VOLUNTEER
+          : OrganizatinVolunteerStatus.INACTIVE_VOLUNTEER;
+      case VolunteerStatus.BLOCKED:
+        return OrganizatinVolunteerStatus.BLOCKED_VOLUNTEER;
+      case VolunteerStatus.CANDIDATE:
+        return OrganizatinVolunteerStatus.CANDIDATE_VOLUNTEER;
+      default:
+        return OrganizatinVolunteerStatus.ACTIVE_VOLUNTEER;
+    }
   }
 }

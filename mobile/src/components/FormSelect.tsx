@@ -1,23 +1,36 @@
-import React from 'react';
-import {
-  IndexPath,
-  Select,
-  SelectItem,
-  SelectProps,
-  StyleService,
-  Text,
-  useStyleSheet,
-} from '@ui-kitten/components';
+import React, { useMemo, useRef, useState } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
+import { BottomSheetFlatList, BottomSheetModal, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { useTranslation } from 'react-i18next';
 import { Control, Controller } from 'react-hook-form';
-import { View } from 'react-native';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
+import Svg, { Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors } from '../common/theme/tokens';
+import { PressableScale, Sheet, VText, VTextField } from './ui';
+import { INLINE_MAX, Select } from '../design/components/Select';
+import { EventIcon } from './events/EventIcons';
+import { AppText } from '../design/components/Text';
+import { palette } from '../design/tokens';
+
+// Longer lists (counties, cities) open in a tall sheet with a search field.
+const LONG_LIST = 12;
+
+// Case and diacritics don't matter when searching ("brasov" finds "Brașov").
+const normalize = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
 export interface ISelectItem {
   label: string;
   key: string | number;
+  /** short text on the right of the row, e.g. an event's date („13 NOV”) */
+  detail?: string;
 }
 
-export interface FormSelectProps extends SelectProps {
+export interface FormSelectProps {
   control: Control<Record<string, any>>;
   options: ISelectItem[];
   name: string;
@@ -25,26 +38,65 @@ export interface FormSelectProps extends SelectProps {
   placeholder: string;
   error: any;
   required?: boolean;
+  /** „opțional” beside the label */
+  optional?: boolean;
+  disabled?: boolean;
+  /** kept for older callers; the VIC 2.0 field has no leading icon */
+  accessoryLeft?: unknown;
+  /**
+   * up to how many options unfold under the field (INLINE_MAX by default); more open the sheet.
+   * Low for a field near a sticky bottom bar, where an unfolded list would hide under the bar.
+   */
+  inlineMax?: number;
 }
 
-const renderSelectedItem = (label: string | undefined, styles: any) => {
-  return label
-    ? () => (
-        <Text allowFontScaling={ALLOW_FONT_SCALLING} style={styles.marginHorizontal}>
-          {label}
-        </Text>
-      )
-    : label;
-};
+const Check = () => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="m5 12 5 5 9-10"
+      stroke={colors.navy}
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
 
-const renderPlaceholder = (placeholder: string, styles: any) => {
-  return () => (
-    <Text allowFontScaling={ALLOW_FONT_SCALLING} appearance="hint" style={styles.marginHorizontal}>
-      {placeholder}
-    </Text>
-  );
-};
+const Option = ({
+  option,
+  active,
+  onPress,
+  testID,
+}: {
+  option: ISelectItem;
+  active: boolean;
+  onPress: () => void;
+  testID: string;
+}) => (
+  <PressableScale
+    onPress={onPress}
+    pressedScale={0.99}
+    style={styles.option}
+    accessibilityRole="button"
+    accessibilityState={{ selected: active }}
+    testID={testID}
+  >
+    <VText variant={active ? 'bodyStrong' : 'body'} style={styles.text}>
+      {option.label}
+    </VText>
+    {!!option.detail && (
+      <AppText variant="overline" color={palette.ink2}>
+        {option.detail}
+      </AppText>
+    )}
+    {active && <Check />}
+  </PressableScale>
+);
 
+/**
+ * react-hook-form select on the „Îndrăzneț” Select: up to 6 options unfold in a menu under the
+ * field; longer lists open a sheet (with search above 12 options).
+ */
 const FormSelect: React.FC<FormSelectProps> = ({
   control,
   options,
@@ -53,87 +105,135 @@ const FormSelect: React.FC<FormSelectProps> = ({
   placeholder,
   error,
   required,
+  optional,
   disabled,
-  ...rest
+  inlineMax = INLINE_MAX,
 }: FormSelectProps) => {
-  const styles = useStyleSheet(themedStyles);
+  const { t } = useTranslation('general');
+  const insets = useSafeAreaInsets();
+  const sheet = useRef<BottomSheetModal>(null);
+  const long = options.length > LONG_LIST;
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => {
+    const needle = normalize(query);
+    return needle
+      ? options.filter((option) => normalize(`${option.label}`).includes(needle))
+      : options;
+  }, [options, query]);
 
   return (
-    <View style={styles.container}>
-      <Text allowFontScaling={ALLOW_FONT_SCALLING} category="p1">
-        {label}
-        {required ? <Text status="danger">*</Text> : ''}
-      </Text>
-      <Controller
-        control={control}
-        name={name}
-        render={({ field: { onChange, onBlur, value } }) => {
-          if (value !== undefined) {
-            value = renderSelectedItem(
-              options.find((option) => option.key === value)?.label,
-              styles,
-            );
-          }
-
-          return (
-            <View style={styles.controlContainer}>
-              <Select
-                placeholder={renderPlaceholder(placeholder, styles)}
-                status={error ? 'danger' : 'basic'}
-                value={value}
-                onSelect={(selectedItem: IndexPath | IndexPath[]) => {
-                  onChange(options[(selectedItem as IndexPath).row].key);
-                }}
-                style={styles.select}
-                disabled={disabled}
-                onBlur={onBlur}
-                {...rest}
+    <Controller
+      control={control}
+      name={name}
+      render={({ field: { onChange, value } }) => (
+        <Select
+          label={label}
+          required={required}
+          optional={optional}
+          options={options}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          error={error?.message}
+          disabled={disabled}
+          testID={`select-${name}`}
+          optionTestID={(key) => `select-${name}-option-${key}`}
+          // up to INLINE_MAX options unfold under the field; longer lists open the sheet
+          inlineMax={inlineMax}
+          onOpenSheet={() => sheet.current?.present()}
+          renderSheet={() =>
+            options.length > inlineMax ? (
+              <Sheet
+                ref={sheet}
+                title={label}
+                testID={`select-${name}-sheet`}
+                fullHeight={long}
+                scrollable={!long}
+                closeLabel={`${t('close')}`}
+                onDismiss={() => setQuery('')}
               >
-                {options.map((option) => (
-                  <SelectItem key={option.key} title={option.label} />
-                ))}
-              </Select>
-              {disabled && <View style={styles.disabled} />}
-            </View>
-          );
-        }}
-      />
-      {error && (
-        <Text
-          allowFontScaling={ALLOW_FONT_SCALLING}
-          category="c1"
-          status={error ? 'danger' : 'basic'}
-        >
-          {error.message}
-        </Text>
+                {long ? (
+                  <>
+                    <View style={styles.search}>
+                      <VTextField
+                        label={`${t('search_list')}`}
+                        value={query}
+                        onChangeText={setQuery}
+                        InputComponent={BottomSheetTextInput}
+                        autoCorrect={false}
+                        returnKeyType="search"
+                        leading={<EventIcon name="search" size={18} color={colors.muted} />}
+                        testID={`select-${name}-search`}
+                      />
+                    </View>
+                    <BottomSheetFlatList
+                      data={filtered}
+                      keyExtractor={(option: ISelectItem) => `${option.key}`}
+                      keyboardShouldPersistTaps="handled"
+                      keyboardDismissMode="on-drag"
+                      contentContainerStyle={[styles.list, { paddingBottom: 24 + insets.bottom }]}
+                      initialNumToRender={20}
+                      ListEmptyComponent={
+                        <VText variant="sub" style={styles.empty}>
+                          {`${t('no_results', { query })}`}
+                        </VText>
+                      }
+                      renderItem={({ item: option }: { item: ISelectItem }) => (
+                        <Option
+                          option={option}
+                          active={option.key === value}
+                          onPress={() => {
+                            // Blur the search before closing/unmounting it, so focus cannot fall
+                            // back to an input in the underlying form.
+                            Keyboard.dismiss();
+                            onChange(option.key);
+                            sheet.current?.dismiss();
+                          }}
+                          testID={`select-${name}-option-${option.key}`}
+                        />
+                      )}
+                    />
+                  </>
+                ) : (
+                  <View>
+                    {options.map((option) => (
+                      <Option
+                        key={option.key}
+                        option={option}
+                        active={option.key === value}
+                        onPress={() => {
+                          Keyboard.dismiss();
+                          onChange(option.key);
+                          sheet.current?.dismiss();
+                        }}
+                        testID={`select-${name}-option-${option.key}`}
+                      />
+                    ))}
+                  </View>
+                )}
+              </Sheet>
+            ) : null
+          }
+        />
       )}
-    </View>
+    />
   );
 };
 
 export default FormSelect;
 
-const themedStyles = StyleService.create({
-  container: {
-    gap: 4,
-  },
-  marginHorizontal: {
-    marginHorizontal: 8,
-  },
-  select: {
-    shadowColor: '$input-shadow-color',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 1,
-    elevation: 1,
-    borderRadius: 6,
-  },
-  controlContainer: { position: 'relative' },
-  disabled: {
-    height: '100%',
-    backgroundColor: '$cool-gray-500',
-    width: '100%',
-    position: 'absolute',
-    opacity: 0.1,
+const styles = StyleSheet.create({
+  text: { flex: 1 },
+  search: { paddingHorizontal: 20 },
+  list: { paddingHorizontal: 20, paddingBottom: 24 },
+  empty: { paddingVertical: 24, textAlign: 'center' },
+  option: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
   },
 });

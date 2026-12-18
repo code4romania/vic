@@ -13,6 +13,8 @@ import { parse } from 'date-fns';
 import Toast from 'react-native-toast-message';
 import { InternalErrors } from '../common/errors/internal-errors.class';
 import { CONSTANTS } from '../common/constants/constants';
+import { useConfirmDiscard } from '../hooks/useConfirmDiscard';
+import { useRevalidateOnLanguageChange } from '../hooks/useRevalidateOnLanguageChange';
 
 const EditActivityLog = ({ navigation }: any) => {
   const { t } = useTranslation();
@@ -24,13 +26,16 @@ const EditActivityLog = ({ navigation }: any) => {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
     reset,
+    trigger,
   } = useForm<ActivityLogFormTypes>({
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     resolver: yupResolver(activityLogSchema) as any,
   });
+  useRevalidateOnLanguageChange(trigger, errors);
+  const allowLeave = useConfirmDiscard(navigation, isDirty);
 
   useEffect(() => {
     if (selectedActivityLog) {
@@ -52,7 +57,10 @@ const EditActivityLog = ({ navigation }: any) => {
           activityLog,
         },
         {
-          onSuccess: () => navigation.goBack(),
+          onSuccess: () => {
+            allowLeave();
+            navigation.goBack();
+          },
           onError: (error: any) => {
             Toast.show({
               type: 'error',
@@ -68,7 +76,7 @@ const EditActivityLog = ({ navigation }: any) => {
 
   return (
     <ModalLayout
-      title={t('general:edit', { item: '' })}
+      title={t('activity_log:edit_title')}
       onDismiss={navigation.goBack}
       actionsOptions={{
         actionLabel: t('general:save'),

@@ -1,10 +1,17 @@
-import React, { ReactNode } from 'react';
-import { Layout, TopNavigation, Icon, TopNavigationAction, Text } from '@ui-kitten/components';
+import React, { ReactNode, useState } from 'react';
+import { Platform, View } from 'react-native';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+import { useTranslation } from 'react-i18next';
 import { ButtonType } from '../common/enums/button-type.enum';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
-import Button from '../components/Button';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
 import { usePaddingTop } from '../hooks/usePaddingTop';
+import { FormLayoutBottomOffsetContext } from './FormLayout';
+import { LayoutHeader, RoundIconButton } from './LayoutHeader';
+import { BUTTON_VARIANT } from './PageLayout';
+import { Button } from '../design/components/Button';
+import { ToastHost } from '../common/config/toast';
 
 interface ActionsOptionsProps {
   actionLabel: string;
@@ -21,14 +28,10 @@ interface ModalLayoutProps {
   actionsOptions?: ActionsOptionsProps;
 }
 
-const CloseIcon = (props: any) => <Icon {...props} name="x" />;
-const EditIcon = (props: any) => <Icon {...props} name="edit" />;
-const renderTitle = (title: string) => () => (
-  <Text allowFontScaling={ALLOW_FONT_SCALLING} category="h3" style={styles.title}>
-    {title}
-  </Text>
-);
-
+/**
+ * „Îndrăzneț” modal page: paper, a 44pt round white close button, the title in Bricolage, the
+ * content and one action that stays above the keyboard.
+ */
 export const ModalLayout = ({
   children,
   title,
@@ -36,73 +39,80 @@ export const ModalLayout = ({
   onEditButtonPress,
   actionsOptions,
 }: ModalLayoutProps) => {
+  const { t } = useTranslation('general');
   const paddingTop = usePaddingTop();
-  const renderLeftControl = () => {
-    return <TopNavigationAction icon={CloseIcon} onPress={onDismiss} />;
-  };
+  const [actionsHeight, setActionsHeight] = useState(0);
+  // on android (edge-to-edge) the button needs to stay above the navigation bar
+  const insets = useSafeAreaInsets();
+  const bottomInset = Platform.OS === 'android' ? insets.bottom : 0;
 
-  const renderRightControl = () => {
-    if (!onEditButtonPress) {
-      return <></>;
-    }
-
-    return <TopNavigationAction icon={EditIcon} onPress={onEditButtonPress} />;
-  };
   return (
-    <>
-      <TopNavigation
-        title={renderTitle(title)}
-        alignment="start"
-        accessoryLeft={renderLeftControl}
-        accessoryRight={renderRightControl}
-        // because on android we don't display this as a modal, it needs a top padding to include the insets
-        style={[styles.header, Platform.OS === 'android' && { paddingTop }]}
-      />
-      <Layout style={styles.layout}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardAvoidingContainer}
-          keyboardVerticalOffset={-100} // This is the distance between the top of the user screen and the react native view - because we have put the avoiding view after the navigation
-        >
-          <View style={styles.childrenContainer}>{children}</View>
-        </KeyboardAvoidingView>
-        {actionsOptions && (
-          <View style={styles.bottomActionContainer}>
-            <Button
-              label={actionsOptions.actionLabel}
-              onPress={actionsOptions.onActionButtonClick}
-              status={actionsOptions.buttonType || 'primary'}
-              loading={actionsOptions.loading}
-              disabled={actionsOptions.loading}
+    // These screens are native modals on iOS: the app-level sheet provider renders behind them,
+    // so selects and sheets inside a modal need a provider of their own to show on top.
+    <BottomSheetModalProvider>
+      <View style={styles.screen}>
+        {/* on android this is not shown as a modal, so the header includes the insets */}
+        <LayoutHeader
+          title={title}
+          style={[styles.header, Platform.OS === 'android' ? { paddingTop } : null]}
+          leading={
+            <RoundIconButton
+              icon="close"
+              onPress={onDismiss}
+              accessibilityLabel={`${t('close')}`}
+              testID="modal-close"
             />
-          </View>
+          }
+          onEditButtonPress={onEditButtonPress}
+          editLabel={t('edit', { item: '' }).trim()}
+          editTestID="modal-edit"
+        />
+        <View style={styles.childrenContainer}>
+          <FormLayoutBottomOffsetContext.Provider value={actionsHeight}>
+            {children}
+          </FormLayoutBottomOffsetContext.Provider>
+        </View>
+        {actionsOptions && (
+          // moves the button above the keyboard; the navigation bar inset is already
+          // covered by the keyboard, so it is left behind it
+          <KeyboardStickyView offset={{ opened: bottomInset }}>
+            <View
+              style={[
+                styles.bottomActionContainer,
+                { paddingBottom: Math.max(bottomInset, Platform.OS === 'ios' ? 34 : 16) },
+              ]}
+              onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}
+            >
+              <Button
+                full
+                label={actionsOptions.actionLabel}
+                onPress={() => actionsOptions.onActionButtonClick(undefined)}
+                variant={BUTTON_VARIANT[actionsOptions.buttonType || ButtonType.PRIMARY]}
+                loading={actionsOptions.loading}
+                testID="modal-action"
+              />
+            </View>
+          </KeyboardStickyView>
         )}
-      </Layout>
-    </>
+        {/* a failed save must be visible: on iOS this modal covers the app-level toasts */}
+        <ToastHost />
+      </View>
+    </BottomSheetModalProvider>
   );
 };
 
 export default ModalLayout;
 
-const styles = StyleSheet.create({
-  header: { minHeight: 59 },
-  layout: { flex: 1, flexDirection: 'column', justifyContent: 'space-between' },
-  keyboardAvoidingContainer: { flex: 1 },
-  childrenContainer: { flex: 1, padding: 16 },
+const styles = StyleSheet.create((theme) => ({
+  screen: { flex: 1, backgroundColor: theme.colors.background },
+  header: { paddingTop: theme.space.m },
+  childrenContainer: { flex: 1, paddingHorizontal: theme.space.gutter },
   bottomActionContainer: {
     width: '100%',
-    ...Platform.select({
-      android: {
-        minHeight: 100,
-      },
-      ios: {
-        minHeight: 125,
-      },
-    }),
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: theme.colors.background,
+    paddingTop: theme.space.m,
+    paddingHorizontal: theme.space.gutter,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.colors.line,
   },
-  title: {
-    paddingHorizontal: 8,
-  },
-});
+}));

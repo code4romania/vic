@@ -15,6 +15,8 @@ interface DivisionInputModalProps {
   onClose: () => void;
   onSubmit: (division: DivisionFormTypes) => void;
   defaultValue?: string;
+  // extra content under the field, e.g. a link to the members
+  children?: React.ReactNode;
 }
 
 export type DivisionFormTypes = {
@@ -25,15 +27,14 @@ const schema = yup
   .object({
     name: yup
       .string()
-      .required(`${i18n.t('division:form.name.required')}`)
-      .min(2, `${i18n.t('division:form.name.min', { value: '2' })}`)
-      .max(
-        50,
-        `${i18n.t('division:form.name.max', {
+      .required(() => i18n.t('division:form.name.required'))
+      .min(2, () => i18n.t('division:form.name.min', { value: '2' }))
+      .max(50, () =>
+        i18n.t('division:form.name.max', {
           value: '50',
-        })}`,
+        }),
       )
-      .matches(REGEX.NAME_REGEX, `${i18n.t('division:form.name.pattern')}`),
+      .matches(REGEX.NAME_REGEX, () => i18n.t('division:form.name.pattern')),
   })
   .required();
 
@@ -43,6 +44,7 @@ const DivisionInputModal = ({
   onClose,
   onSubmit,
   defaultValue,
+  children,
 }: DivisionInputModalProps) => {
   const {
     handleSubmit,
@@ -81,6 +83,7 @@ const DivisionInputModal = ({
             );
           }}
         />
+        {children}
       </form>
       <div className="flex flex-row-reverse">
         <Button

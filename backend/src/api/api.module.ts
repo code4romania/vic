@@ -1,6 +1,14 @@
+import { AuthenticationModule } from 'src/modules/auth/auth.module';
 import { Module } from '@nestjs/common';
 import { UseCaseModule } from 'src/usecases/use-case.module';
-import { AuthController } from './auth/auth.controller';
+import { WebAuthController } from './auth/web-auth.controller';
+import { OrganizationRegistrationController } from './organization/organization-registration.controller';
+import { SecurityController } from './security/security.controller';
+import { TeamController } from './organization/team.controller';
+import { AdminOrganizationsController } from './admin/organizations.controller';
+import { AdminVolunteersController } from './admin/volunteers.controller';
+import { TokenController } from './auth/token.controller';
+import { MobileAuthController } from './_mobile/auth/auth.controller';
 import { PublicController } from './public/public.controller';
 import { AccessCodeController } from './organization/access-code.controller';
 import { OrganizationStructureController } from './organization/organization-structure.controller';
@@ -14,6 +22,7 @@ import { VolunteerController } from './volunteer/volunteer.controller';
 import { MobileVolunteerController } from './_mobile/volunteer/volunteer.controller';
 import { AnnouncementController } from './announcement/announcement.controller';
 import { EventController } from './event/event.controller';
+import { EventRegistrationsController } from './event-registrations/event-registrations.controller';
 import { MobileEventController } from './_mobile/event/event.controller';
 import { ActivityLogController } from './activity-log/activity-log.controller';
 import { ListingController } from './listing/listing.controller';
@@ -24,8 +33,8 @@ import { MobileOrganizationController } from './_mobile/organization/organizatio
 import { MobileOrganizationStructureController } from './_mobile/organization/organization-structure.controller';
 import { MobileActivityLogController } from './_mobile/activity-log/activity-log.controller';
 import { MobileActivityTypeController } from './_mobile/activity-type/activity-type.controller';
-import { TemplateController } from './template/template.controller';
 import { ContractController } from './contracts/contracts.controller';
+import { TemplateController } from './template/template.controller';
 import { MobileContractController } from './_mobile/contract/contract.controller';
 import { MobileStatisticsController } from './_mobile/statistics/statistics.controller';
 import { MobileAnouncementsController } from './_mobile/anouncements/anouncements.controller';
@@ -33,11 +42,18 @@ import { MobileSettingsController } from './_mobile/settings/settings-controller
 import { MobileNewsController } from './_mobile/news/news.controller';
 
 @Module({
-  imports: [UseCaseModule],
+  imports: [UseCaseModule, AuthenticationModule],
   controllers: [
     PublicController,
     OrganizationController,
-    AuthController,
+    WebAuthController,
+    TokenController,
+    MobileAuthController,
+    OrganizationRegistrationController,
+    TeamController,
+    SecurityController,
+    AdminOrganizationsController,
+    AdminVolunteersController,
     AccessCodeController,
     OrganizationStructureController,
     AccessRequestController,
@@ -46,12 +62,13 @@ import { MobileNewsController } from './_mobile/news/news.controller';
     VolunteerController,
     AnnouncementController,
     EventController,
+    EventRegistrationsController,
     ActivityLogController,
     ListingController,
     ActionsArchiveController,
     DashboardController,
-    TemplateController,
     ContractController,
+    TemplateController,
     // Mobile
     MobileRegularUserController,
     MobileAccessRequestController,

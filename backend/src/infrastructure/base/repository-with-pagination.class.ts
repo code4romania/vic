@@ -1,7 +1,10 @@
+import { BadRequestException } from '@nestjs/common';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { format } from 'date-fns';
 import { DATE_CONSTANTS } from 'src/common/constants/constants';
+import { APP_TIME_ZONE } from 'src/common/helpers/bucharest-time';
 import { IRepositoryWithPagination } from 'src/common/interfaces/repository-with-pagination.interface';
+import { ORDER_BY_PATTERN } from './base-pagination-filter.dto';
 
 export interface IPaginationMeta {
   itemCount: number;
@@ -14,6 +17,20 @@ export interface IPaginationMeta {
 export interface Pagination<T> {
   items: T[];
   meta: IPaginationMeta;
+}
+
+// A page with nothing in it, e.g. for a volunteer without an active organization.
+export function emptyPagination<T>(limit = 10): Pagination<T> {
+  return {
+    items: [],
+    meta: {
+      itemCount: 0,
+      totalItems: 0,
+      itemsPerPage: limit,
+      totalPages: 0,
+      currentPage: 1,
+    },
+  };
 }
 
 export abstract class RepositoryWithPagination<T>
@@ -63,6 +80,10 @@ export abstract class RepositoryWithPagination<T>
     // if order by is undefined skip
     if (!orderBy) return orderBy;
 
+    // TypeORM writes an ORDER BY it cannot resolve to a column as it is. The list DTOs only let their own
+    // columns through (@SortableBy); this stops anything else here, should a caller skip the DTO.
+    assertSafeOrderBy(orderBy);
+
     // if orderBy contains field from relation entity leave it as is otherwise add entity prefix
     return orderBy.split('.').length > 1 ? orderBy : `${prefix}.${orderBy}`;
   };
@@ -80,6 +101,28 @@ export abstract class RepositoryWithPagination<T>
     });
   }
 
+  // Case and diacritics insensitive (VIC 2.0, #474): "brasov" finds "Brașov". Romanian letters are folded with
+  // translate() so the database needs no unaccent extension; the search text is folded the same way here.
+  protected buildAccentInsensitiveSearchQuery(
+    searchColumns: string[],
+    search: string,
+  ): Brackets {
+    const term = foldDiacritics(search.trim());
+    return new Brackets((qb) => {
+      searchColumns.forEach((column) =>
+        qb.orWhere(
+          `translate(lower(${column}), '${DIACRITICS_FROM}', '${DIACRITICS_TO}') LIKE :foldedSearch`,
+          { foldedSearch: `%${escapeLike(term)}%` },
+        ),
+      );
+    });
+  }
+
+  // The web sends a range as wall-clock times with no zone ("2026-11-20 00:00:00" to
+  // "2026-11-20 23:59:59", the user's day in Romania), which the global pipe has turned into Dates in
+  // the server's zone; format() gives the same wall-clock text back. A timestamp column is compared
+  // as Bucharest wall-clock time, so the range is the user's day whatever the server's or the
+  // database's zone. A date column (customDateFormat) is compared as is.
   protected addRangeConditionToQuery(
     query: SelectQueryBuilder<T>,
     column: string,
@@ -88,8 +131,11 @@ export abstract class RepositoryWithPagination<T>
     customDateFormat?: string,
   ): SelectQueryBuilder<T> {
     const prefix = column.split('.').join('');
+    const target = customDateFormat
+      ? column
+      : `(${column} AT TIME ZONE '${APP_TIME_ZONE}')`;
     if (end) {
-      query.andWhere(`${column} BETWEEN :${prefix}Start AND :${prefix}End`, {
+      query.andWhere(`${target} BETWEEN :${prefix}Start AND :${prefix}End`, {
         [`${prefix}Start`]: format(
           start,
           customDateFormat || DATE_CONSTANTS.YYYY_MM_DD_HH_SS,
@@ -100,7 +146,7 @@ export abstract class RepositoryWithPagination<T>
         ),
       });
     } else {
-      query.andWhere(`${column} >= :${prefix}Start`, {
+      query.andWhere(`${target} >= :${prefix}Start`, {
         [`${prefix}Start`]: format(
           start,
           customDateFormat || DATE_CONSTANTS.YYYY_MM_DD,
@@ -109,5 +155,32 @@ export abstract class RepositoryWithPagination<T>
     }
 
     return query;
+  }
+}
+
+// Lower-case letters with diacritics and their plain letter, the same length (translate() pairs them by position).
+export const DIACRITICS_FROM = 'ăâîșşțţáàäéèëíïóöőúüűç';
+export const DIACRITICS_TO = 'aaissttaaaeeeiiooouuuc';
+
+// Lower case without diacritics, as the database side of buildAccentInsensitiveSearchQuery compares.
+export const foldDiacritics = (value: string): string =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC');
+
+const escapeLike = (value: string): string =>
+  value.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+export const INVALID_ORDER_BY = {
+  message: 'Invalid sort column',
+  code_error: 'INVALID_ORDER_BY',
+};
+
+// A column or a relation's column (`name`, `user.name`) and nothing else, or a 400.
+export function assertSafeOrderBy(orderBy: string): void {
+  if (typeof orderBy !== 'string' || !ORDER_BY_PATTERN.test(orderBy)) {
+    throw new BadRequestException(INVALID_ORDER_BY);
   }
 }

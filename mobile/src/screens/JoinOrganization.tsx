@@ -1,6 +1,5 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 import PageLayout from '../layouts/PageLayout';
-import { Text, useTheme } from '@ui-kitten/components';
 import i18n from '../common/config/i18n';
 import * as yup from 'yup';
 import OrganizationIdentity from '../components/OrganizationIdentity';
@@ -9,23 +8,20 @@ import FormSelect from '../components/FormSelect';
 import { REFERRAL } from '../common/enums/refferal.enum';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { ReferralOptions } from '../common/constants/referral-options';
+import { getReferralOptions } from '../common/constants/referral-options';
 import FormInput from '../components/FormInput';
 import { useCreateAccessrequestMutation } from '../services/access-request/access-request.service';
 import { InternalErrors } from '../common/errors/internal-errors.class';
 import Toast from 'react-native-toast-message';
 import { useTranslation } from 'react-i18next';
-import successIcon from '../assets/svg/success-icon';
-import Paragraph from '../components/Paragraph';
-import BottomSheet from '@gorhom/bottom-sheet';
-import { renderBackdrop } from '../components/BottomSheet';
 import { StyleSheet, View } from 'react-native';
-import Button from '../components/Button';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Sheet, VButton, VText } from '../components/ui';
+import { EventIcon } from '../components/events/EventIcons';
 import InlineLink from '../components/InlineLink';
-import { SvgXml } from 'react-native-svg';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
-import { useReducedMotion } from 'react-native-reanimated';
+import { colors, spacing } from '../common/theme/tokens';
 import { usePaddingTop } from '../hooks/usePaddingTop';
+import { useRevalidateOnLanguageChange } from '../hooks/useRevalidateOnLanguageChange';
 
 export type JoinNgoFormTypes = {
   referral: REFERRAL;
@@ -33,40 +29,36 @@ export type JoinNgoFormTypes = {
 };
 
 const schema = yup.object({
-  referral: yup.string().required(`${i18n.t('join_ngo:form.referral.required')}`),
+  referral: yup.string().required(() => i18n.t('join_ngo:form.referral.required')),
   motivation: yup
     .string()
-    .required(`${i18n.t('join_ngo:form.motivation.required')}`)
-    .min(2, `${i18n.t('join_ngo:form.motivation.min', { value: 2 })}`)
-    .max(50, `${i18n.t('join_ngo:form.motivation.max', { value: 50 })}`),
+    .required(() => i18n.t('join_ngo:form.motivation.required'))
+    .min(2, () => i18n.t('join_ngo:form.motivation.min', { value: 2 }))
+    .max(50, () => i18n.t('join_ngo:form.motivation.max', { value: 50 })),
 });
 
 const JoinOrganization = ({ navigation, route }: any) => {
   const { t } = useTranslation('join_ngo');
 
-  // bottom sheet ref
-  const bottomSheetRef = useRef<BottomSheet>(null);
-  // bottom sheet snap points
-  const snapPoints = useMemo(() => [1, 410], []);
-  // theme
-  const theme = useTheme();
+  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const leavingTo = useRef<'back' | 'search'>('back');
   const paddingTop = usePaddingTop();
 
   const { organizationId, logo, name } = route.params;
   const { isLoading: isCreatingAccessRequest, mutate: createAccessRequest } =
     useCreateAccessrequestMutation();
 
-  const reducedMotion = useReducedMotion();
-
   const {
     control,
     handleSubmit,
     formState: { errors },
+    trigger,
   } = useForm<JoinNgoFormTypes>({
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     resolver: yupResolver(schema) as any,
   });
+  useRevalidateOnLanguageChange(trigger, errors);
 
   const onSubmit = (payload: JoinNgoFormTypes) => {
     // build the access request payload
@@ -81,8 +73,7 @@ const JoinOrganization = ({ navigation, route }: any) => {
     // make the access request
     createAccessRequest(accessRequestPayload, {
       onSuccess: () => {
-        // show modal which will eventually become bottom sheet
-        bottomSheetRef.current?.expand();
+        bottomSheetRef.current?.present();
       },
       onError: (error: any) => {
         Toast.show({
@@ -95,14 +86,10 @@ const JoinOrganization = ({ navigation, route }: any) => {
     });
   };
 
+  // closing the sheet (button, swipe, Back) leaves the form: the request is sent
   const onSearchNewOrganizations = () => {
-    navigation.navigate('search');
-    bottomSheetRef.current?.close();
-  };
-
-  const onCloseBottomSheet = () => {
-    navigation.goBack();
-    bottomSheetRef.current?.close();
+    leavingTo.current = 'search';
+    bottomSheetRef.current?.dismiss();
   };
 
   return (
@@ -118,60 +105,63 @@ const JoinOrganization = ({ navigation, route }: any) => {
         headerStyle={{ paddingTop }}
       >
         <FormLayout>
-          <OrganizationIdentity uri={logo} name={name} />
-          <Text allowFontScaling={ALLOW_FONT_SCALLING} category="p2">{`${t(
-            'registration_form',
-          )}`}</Text>
-          <Text allowFontScaling={ALLOW_FONT_SCALLING} appearance="hint">{`${t('complete')}`}</Text>
-          <FormSelect
-            control={control as any}
-            label={t('form.referral.label')}
-            error={errors.referral}
-            name="referral"
-            options={ReferralOptions}
-            placeholder={t('general:select')}
-            disabled={isCreatingAccessRequest}
-          />
-          <FormInput
-            control={control as any}
-            label={t('form.motivation.label')}
-            error={errors.motivation}
-            name="motivation"
-            multiline={true}
-            helper={`${t('form.motivation.helper')}`}
-            placeholder=""
-            disabled={isCreatingAccessRequest}
-          />
+          <View style={styles.content}>
+            <OrganizationIdentity uri={logo} name={name} card />
+            <VText variant="sub">{`${t('complete')}`}</VText>
+            <FormSelect
+              control={control as any}
+              label={t('form.referral.label')}
+              error={errors.referral}
+              name="referral"
+              options={getReferralOptions()}
+              placeholder={t('general:select')}
+              disabled={isCreatingAccessRequest}
+            />
+            <FormInput
+              control={control as any}
+              label={t('form.motivation.label')}
+              error={errors.motivation}
+              name="motivation"
+              multiline={true}
+              helper={`${t('form.motivation.helper')}`}
+              placeholder=""
+              disabled={isCreatingAccessRequest}
+            />
+          </View>
         </FormLayout>
       </PageLayout>
-      <BottomSheet
-        backdropComponent={renderBackdrop}
+      {/* sized to its content: the text is never cut on a small screen */}
+      <Sheet
         ref={bottomSheetRef}
-        index={-1}
-        snapPoints={snapPoints}
-        animateOnMount={reducedMotion ? false : true}
+        onDismiss={() => {
+          if (leavingTo.current === 'search') {
+            navigation.navigate('search');
+          } else {
+            navigation.goBack();
+          }
+        }}
+        testID="join-success-sheet"
       >
-        <View style={styles.bottomSheetContainer}>
-          <SvgXml xml={successIcon} height={100} width={100} />
-          <View style={styles.textContainer}>
-            <Text allowFontScaling={ALLOW_FONT_SCALLING} category="h1">{`${t(
-              'modal.success.heading',
-            )}`}</Text>
-            <Paragraph>{`${t('modal.success.paragraph')}`}</Paragraph>
-          </View>
-          <View style={styles.buttonsContainer}>
-            <Button
-              label={t('modal.success.primary_action_label')}
-              onPress={onSearchNewOrganizations}
-            />
-            <InlineLink
-              style={{ color: theme['cool-gray-700'] }}
-              label={t('modal.success.secondary_action_label')}
-              onPress={onCloseBottomSheet}
-            />
-          </View>
+        <View style={styles.checkIcon}>
+          <EventIcon name="check" size={30} color={colors.status.ok.fg} strokeWidth={2.6} />
         </View>
-      </BottomSheet>
+        <View style={styles.sheetText}>
+          <VText variant="largeTitle" style={styles.sheetTitle} accessibilityRole="header">
+            {`${t('modal.success.heading')}`}
+          </VText>
+          <VText variant="sub">{`${t('modal.success.paragraph')}`}</VText>
+        </View>
+        <VButton
+          label={t('modal.success.primary_action_label')}
+          onPress={onSearchNewOrganizations}
+        />
+        <View style={styles.link}>
+          <InlineLink
+            label={t('modal.success.secondary_action_label')}
+            onPress={() => bottomSheetRef.current?.dismiss()}
+          />
+        </View>
+      </Sheet>
     </>
   );
 };
@@ -179,26 +169,18 @@ const JoinOrganization = ({ navigation, route }: any) => {
 export default JoinOrganization;
 
 const styles = StyleSheet.create({
-  bottomSheetContainer: {
-    flex: 1,
-    flexDirection: 'column',
+  // FormLayout's content sits at 16: 4 more align it with the 20pt gutter of the page title
+  content: { gap: spacing.l, paddingHorizontal: spacing.gutter - spacing.l },
+  checkIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.status.ok.bg,
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 40,
-    paddingVertical: 24,
-    gap: 24,
-  },
-  textContainer: {
-    gap: 4,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  bottomSheetParagraph: {
-    textAlign: 'center',
-  },
-  buttonsContainer: {
-    gap: 16,
     justifyContent: 'center',
-    alignItems: 'center',
+    marginTop: spacing.m,
   },
+  sheetText: { gap: 6 },
+  sheetTitle: { fontSize: 26 },
+  link: { alignItems: 'center' },
 });

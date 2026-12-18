@@ -9,11 +9,27 @@ import {
   Post,
   Query,
   Res,
-  UploadedFiles,
   UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiParam } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOkResponse,
+  ApiParam,
+} from '@nestjs/swagger';
+import { GetEventCountersUseCase } from 'src/usecases/event/get-event-counters.usecase';
+import { GetEventCountersDto } from './dto/get-event-counters.dto';
+import { GetEventCandidatesUseCase } from 'src/usecases/event/RSVP/get-event-candidates.usecase';
+import { AddVolunteersToEventUseCase } from 'src/usecases/event/RSVP/add-volunteers-to-event.usecase';
+import { AddVolunteersToEventDto } from './dto/add-volunteers-to-event.dto';
+import { DownloadRegistrationsDto } from './dto/download-registrations.dto';
+import { DownloadEventRegistrationsUseCase } from 'src/usecases/event/RSVP/download-registrations.usecase';
+import {
+  EventCandidatePresenter,
+  EventCandidatesPresenter,
+} from './presenters/event-candidate.presenter';
+import { EventCountersPresenter } from './presenters/event-counters.presenter';
+
 import { ExtractUser } from 'src/common/decorators/extract-user.decorator';
 import { jsonToExcelBuffer } from 'src/common/helpers/utils';
 import { UuidValidationPipe } from 'src/infrastructure/pipes/uuid.pipe';
@@ -45,7 +61,6 @@ import { GetManyForDownloadEventUseCase } from 'src/usecases/event/get-many-for-
 import { GetManyForDownloadEventRSVPUseCase } from 'src/usecases/event/RSVP/get-many-for-download-rsvp.usecase';
 import { IEventRSVPDownload } from 'src/modules/event/interfaces/event-rsvp-download.interface';
 import { RSVPGoingEnum } from 'src/modules/event/enums/rsvp-going.enum';
-import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { TargetEventType } from 'src/modules/event/enums/target-event-type.enum';
 
 @ApiBearerAuth()
@@ -53,6 +68,10 @@ import { TargetEventType } from 'src/modules/event/enums/target-event-type.enum'
 @Controller('event')
 export class EventController {
   constructor(
+    private readonly downloadEventRegistrationsUseCase: DownloadEventRegistrationsUseCase,
+    private readonly getEventCandidatesUseCase: GetEventCandidatesUseCase,
+    private readonly addVolunteersToEventUseCase: AddVolunteersToEventUseCase,
+    private readonly getEventCountersUseCase: GetEventCountersUseCase,
     private readonly createEventUsecase: CreateEventUseCase,
     private readonly updateEventUseCase: UpdateEventUseCase,
     private readonly getOneEventUsecase: GetOneEventUseCase,
@@ -82,6 +101,20 @@ export class EventController {
     });
   }
 
+  // #493
+  @Get('counters')
+  @ApiOkResponse({ type: EventCountersPresenter })
+  async getCounters(
+    @Query() { departmentId }: GetEventCountersDto,
+    @ExtractUser() { organizationId }: IAdminUserModel,
+  ): Promise<EventCountersPresenter> {
+    const counters = await this.getEventCountersUseCase.execute({
+      organizationId,
+      departmentId,
+    });
+    return new EventCountersPresenter(counters);
+  }
+
   @Get('download')
   @Header(
     'Content-Type',
@@ -101,13 +134,10 @@ export class EventController {
     res.end(jsonToExcelBuffer<IEventDownload>(data, 'Evenimente'));
   }
 
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileFieldsInterceptor([{ name: 'poster', maxCount: 1 }]))
   @Post()
   async create(
     @Body() createEventDto: CreateEventDto,
     @ExtractUser() adminUser: IAdminUserModel,
-    @UploadedFiles() { poster }: { poster?: Express.Multer.File[] },
   ): Promise<EventPresenter> {
     const event = await this.createEventUsecase.execute(
       {
@@ -116,21 +146,17 @@ export class EventController {
         isPublic: createEventDto.isPublic === TargetEventType.PUBLIC,
       },
       adminUser,
-      poster,
     );
 
     return new EventPresenter(event);
   }
 
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileFieldsInterceptor([{ name: 'poster', maxCount: 1 }]))
   @ApiBody({ type: UpdateEventDto })
   @Patch(':id')
   async update(
     @Param('id', UuidValidationPipe) eventId: string,
     @Body() updatesDto: UpdateEventDto,
     @ExtractUser() adminUser: IAdminUserModel,
-    @UploadedFiles() { poster }: { poster?: Express.Multer.File[] },
   ): Promise<EventPresenter> {
     const { isPublic, ...updates } = updatesDto;
     const event = await this.updateEventUseCase.execute(
@@ -145,7 +171,6 @@ export class EventController {
           : {}),
       },
       adminUser,
-      poster,
     );
     return new EventPresenter(event);
   }
@@ -188,6 +213,41 @@ export class EventController {
     return this.deleteEventUseCase.execute(eventId, admin);
   }
 
+  // #496: volunteers the NGO can add (active, from the event's departments), with their hours
+  @Get(':id/candidates')
+  @ApiParam({ name: 'id', type: 'string' })
+  async getCandidates(
+    @Param('id', UuidValidationPipe) eventId: string,
+    @Query('search') search: string,
+    @ExtractUser() { organizationId }: IAdminUserModel,
+  ): Promise<EventCandidatesPresenter> {
+    return new EventCandidatesPresenter(
+      await this.getEventCandidatesUseCase.execute({
+        eventId,
+        organizationId,
+        search,
+      }),
+    );
+  }
+
+  // #496: register volunteers directly (no acceptance in the app); capacity is respected
+  @Post(':id/volunteers')
+  @ApiParam({ name: 'id', type: 'string' })
+  @ApiBody({ type: AddVolunteersToEventDto })
+  async addVolunteers(
+    @Param('id', UuidValidationPipe) eventId: string,
+    @Body() { volunteerIds }: AddVolunteersToEventDto,
+    @ExtractUser() { organizationId, id: adminId }: IAdminUserModel,
+  ): Promise<EventCandidatePresenter[]> {
+    const added = await this.addVolunteersToEventUseCase.execute({
+      eventId,
+      organizationId,
+      volunteerIds,
+      adminId,
+    });
+    return added.map((candidate) => new EventCandidatePresenter(candidate));
+  }
+
   @Get(':id/rsvp')
   @ApiParam({ name: 'id', type: 'string' })
   @ApiPaginatedResponse(EventRSVPPresenter)
@@ -226,5 +286,27 @@ export class EventController {
     });
 
     res.end(jsonToExcelBuffer<IEventRSVPDownload>(data, 'Lista raspunsuri'));
+  }
+
+  // #497: the registered ("going") volunteers, with the columns the NGO picked
+  @Get(':id/registrations/download')
+  @ApiParam({ name: 'id', type: 'string' })
+  @Header(
+    'Content-Type',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @Header('Content-Disposition', 'attachment; filename="Inscrieri.xlsx"')
+  async downloadRegistrations(
+    @Param('id', UuidValidationPipe) eventId: string,
+    @Query() { fields }: DownloadRegistrationsDto,
+    @ExtractUser() { organizationId }: IAdminUserModel,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const data = await this.downloadEventRegistrationsUseCase.execute({
+      eventId,
+      organizationId,
+      fields,
+    });
+    res.end(jsonToExcelBuffer(data, 'Inscrieri'));
   }
 }

@@ -2,12 +2,15 @@
 import React, { useEffect, useState } from 'react';
 import FormSelect, { FormSelectProps, ISelectItem } from '../components/FormSelect';
 import { getEventsByOrganizationId } from '../services/event/event.api';
+import { formatDayMonth } from '../common/utils/event-format';
 
 interface EventSelectProps extends Omit<FormSelectProps, 'options'> {
   organizationId: string;
+  /** a last option that clears the event (key '') */
+  noneLabel?: string;
 }
 
-const EventSelect = ({ organizationId, ...props }: EventSelectProps) => {
+const EventSelect = ({ organizationId, noneLabel, ...props }: EventSelectProps) => {
   const [structures, setStructures] = useState<ISelectItem[]>([]);
 
   useEffect(() => {
@@ -17,17 +20,26 @@ const EventSelect = ({ organizationId, ...props }: EventSelectProps) => {
   const loadEvents = async () => {
     try {
       const rawEvents = await getEventsByOrganizationId(organizationId);
-      const mappedStructures = rawEvents.map((structure) => ({
-        label: structure.name,
-        key: structure.id,
+      const mappedStructures = rawEvents.map((event) => ({
+        label: event.name,
+        key: event.id,
+        // „13 NOV” on the right of the row, like the prototype's menu
+        detail: formatDayMonth(event.startDate) || undefined,
       }));
       setStructures(mappedStructures);
-    } catch (error: any) {
-      console.log('error while loading events', error);
+    } catch {
+      // the select stays empty; the form still shows its other fields
     }
   };
 
-  return <FormSelect {...props} options={structures} />;
+  return (
+    <FormSelect
+      {...props}
+      options={
+        noneLabel && structures.length ? [...structures, { key: '', label: noneLabel }] : structures
+      }
+    />
+  );
 };
 
 export default EventSelect;

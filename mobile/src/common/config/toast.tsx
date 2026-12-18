@@ -1,22 +1,4 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { BaseToast } from 'react-native-toast-message';
-
-export const toastConfig = {
-  success: (props: any) => <BaseToast {...props} style={styles.success} text1Style={styles.text} />,
-  error: (props: any) => <BaseToast {...props} style={styles.error} text1Style={styles.text} />,
-};
-
-const styles = StyleSheet.create({
-  success: {
-    backgroundColor: '#12B6B6',
-    borderLeftWidth: 0,
-  },
-  error: {
-    backgroundColor: '#E23D3D',
-    borderLeftWidth: 0,
-  },
-  text: {
-    color: '#fff',
-  },
-});
+// Toasts are the „Îndrăzneț” Toast (src/design/components/Toast.tsx): a navy pill dropping from the
+// Dynamic Island. react-native-toast-message stays the queue, so `Toast.show({ type, text1, text2 })`
+// keeps working across the app.
+export { toastConfig, ToastHost, ToastView } from '../../design/components/Toast';

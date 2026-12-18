@@ -2,6 +2,7 @@ import { AxiosResponseHeaders } from 'axios';
 import { CONSTANTS } from '../../common/constants/constants';
 import { ActivityLogResolutionStatus } from '../../common/enums/activity-log-resolution-status.enum';
 import { ActivityLogStatus } from '../../common/enums/activity-log.status.enum';
+import { ActivityLogSource } from '../../common/enums/activity-log-source.enum';
 import { OrderDirection } from '../../common/enums/order-direction.enum';
 import { IActivityLogStatistics } from '../../common/interfaces/activity-log-statistics.interface';
 import { IActivityLog, IActivityLogListItem } from '../../common/interfaces/activity-log.interface';
@@ -14,7 +15,10 @@ import { format } from 'date-fns';
 export interface GetActivityLogsParams {
   limit: number;
   page: number;
-  resolutionStatus: ActivityLogResolutionStatus;
+  // left out: every status
+  resolutionStatus?: ActivityLogResolutionStatus;
+  // #481: only hours logged on events, or only on activities
+  source?: ActivityLogSource;
   orderBy?: string;
   orderDirection?: OrderDirection;
   volunteerId?: string;
@@ -27,64 +31,42 @@ export interface GetActivityLogsParams {
   registrationDateEnd?: Date;
 }
 
-export const getActivityLogs = async ({
+// One mapping for the list and its export, so the file holds exactly the rows on screen.
+export const activityLogFilterParams = ({
   executionDateStart,
   executionDateEnd,
   registrationDateStart,
   registrationDateEnd,
   ...params
-}: GetActivityLogsParams): Promise<IPaginatedEntity<IActivityLogListItem>> => {
-  return API.get('activity-log', {
-    params: {
-      ...params,
-      ...(executionDateStart
-        ? { executionDateStart: format(executionDateStart, 'yyyy-MM-dd') }
-        : {}),
-      ...(executionDateEnd ? { executionDateEnd: format(executionDateEnd, 'yyyy-MM-dd') } : {}),
-      ...(registrationDateStart
-        ? { registrationDateStart: formatStartDateISO9075(registrationDateStart) }
-        : {}),
-      ...(registrationDateEnd
-        ? { registrationDateEnd: formatEndDateISO9075(registrationDateEnd) }
-        : {}),
-    },
-  }).then((res) => res.data);
+}: GetActivityLogsParams): Record<string, unknown> => ({
+  ...params,
+  ...(executionDateStart ? { executionDateStart: format(executionDateStart, 'yyyy-MM-dd') } : {}),
+  ...(executionDateEnd ? { executionDateEnd: format(executionDateEnd, 'yyyy-MM-dd') } : {}),
+  ...(registrationDateStart
+    ? { registrationDateStart: formatStartDateISO9075(registrationDateStart) }
+    : {}),
+  ...(registrationDateEnd
+    ? { registrationDateEnd: formatEndDateISO9075(registrationDateEnd) }
+    : {}),
+});
+
+export const getActivityLogs = async (
+  params: GetActivityLogsParams,
+): Promise<IPaginatedEntity<IActivityLogListItem>> => {
+  return API.get('activity-log', { params: activityLogFilterParams(params) }).then(
+    (res) => res.data,
+  );
 };
 
-export const getActivityLogsForDownload = async ({
-  limit,
-  page,
-  resolutionStatus,
-  orderBy,
-  orderDirection,
-  search,
-  status,
-  approvedOrRejectedBy,
-  executionDateStart,
-  executionDateEnd,
-  volunteerId,
-}: GetActivityLogsParams): Promise<{
+// The API exports every matching row: page and limit are ignored there.
+export const getActivityLogsForDownload = async (
+  params: GetActivityLogsParams,
+): Promise<{
   data: unknown;
   headers: AxiosResponseHeaders;
 }> => {
   return API.get('activity-log/download', {
-    params: {
-      limit,
-      page,
-      resolutionStatus,
-      orderBy,
-      orderDirection,
-      search,
-      status,
-      approvedOrRejectedBy,
-      executionDateStart: executionDateStart
-        ? format(executionDateStart, 'yyyy-MM-dd')
-        : executionDateStart,
-      executionDateEnd: executionDateEnd
-        ? format(executionDateEnd, 'yyyy-MM-dd')
-        : executionDateEnd,
-      volunteerId,
-    },
+    params: activityLogFilterParams(params),
     responseType: 'arraybuffer',
   }).then((res) => {
     return { data: res.data, headers: res.headers as AxiosResponseHeaders };
@@ -97,6 +79,29 @@ export const getActivityLog = async (id: string): Promise<IActivityLog> => {
 
 export const addActivityLog = async (data: ActivityLogFormTypes): Promise<void> => {
   return API.post(`activity-log`, { ...formatAddActivityLogPayload(data) });
+};
+
+// #483: hours added by hand from the volunteer's profile (saved approved)
+export const addVolunteerHours = async ({
+  volunteerId,
+  hours,
+  date,
+  mentions,
+  event,
+}: {
+  volunteerId: string;
+  hours: number;
+  date: Date;
+  mentions?: string;
+  event?: { value: string };
+}): Promise<void> => {
+  return API.post('activity-log', {
+    volunteerId,
+    hours,
+    date: format(date, 'yyyy-MM-dd'),
+    ...(mentions ? { mentions } : {}),
+    ...(event ? { eventId: event.value } : {}),
+  });
 };
 
 export const editActivityLog = async (id: string, data: ActivityLogFormTypes): Promise<void> => {
@@ -132,7 +137,7 @@ const formatAddActivityLogPayload = (data: ActivityLogFormTypes): object => {
   };
 };
 
-const formatEditActivityLogPayload = (data: ActivityLogFormTypes): object => {
+export const formatEditActivityLogPayload = (data: ActivityLogFormTypes): object => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { volunteer, task, event, ...payload } = data;
 
@@ -140,7 +145,8 @@ const formatEditActivityLogPayload = (data: ActivityLogFormTypes): object => {
     ...payload,
     date: format(payload.date, 'yyyy-MM-dd'),
     ...(task.value !== CONSTANTS.OTHER ? { activityTypeId: task.value } : {}),
-    ...(event ? { eventId: event.value } : {}),
+    // null removes the event from the log; leaving the field out would keep the old one
+    eventId: event?.value ?? null,
   };
 };
 

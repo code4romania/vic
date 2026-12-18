@@ -1,4 +1,6 @@
+import { VolunteerStatus } from 'src/modules/volunteer/enums/volunteer-status.enum';
 import { Injectable } from '@nestjs/common';
+import { OrganizationGateService } from '../organization/organization-gate.service';
 import { IUseCaseService } from 'src/common/interfaces/use-case-service.interface';
 import { ExceptionsService } from 'src/infrastructure/exceptions/exceptions.service';
 import { AccessRequestStatus } from 'src/modules/access-request/enums/access-request-status.enum';
@@ -20,6 +22,7 @@ export class CreateAccessRequestUseCase
   implements IUseCaseService<IAccessRequestModel>
 {
   constructor(
+    private readonly organizationGate: OrganizationGateService,
     private readonly accessRequestFacade: AccessRequestFacade,
     private readonly organizationFacade: OrganizationFacadeService,
     private readonly volunteerFacade: VolunteerFacade,
@@ -30,14 +33,20 @@ export class CreateAccessRequestUseCase
   public async execute(
     createRequestModel: CreateAccessRequestModel,
   ): Promise<IAccessRequestModel> {
+    // 0. An NGO that is not validated (or is suspended) cannot be joined, run events or log hours (decision 1)
+    await this.organizationGate.assertValidated(
+      createRequestModel.organizationId,
+    );
+
     // ========================================================================
-    // 1: check if the user has the identity data completed, otherwise throw
+    // 1: check if the user has a date of birth (VIC 2.0, no ID card data)
     // ========================================================================
     const user = await this.userFacade.findRegularUser({
       id: createRequestModel.requestedById,
     });
 
-    if (!user.userPersonalData) {
+    // VIC 2.0: no ID card data; a volunteer needs a date of birth to join
+    if (!user.birthday) {
       this.exceptionService.badRequestException(UserExceptionMessages.USER_005);
     }
 
@@ -59,7 +68,11 @@ export class CreateAccessRequestUseCase
       organizationId: organization.id,
     });
 
-    if (existingVolunteer) {
+    // #500: a volunteer who left the organization asks again and waits for the NGO's approval
+    const leftByThemselves =
+      existingVolunteer?.status === VolunteerStatus.INACTIVE &&
+      existingVolunteer.archivedById === user.id;
+    if (existingVolunteer && !leftByThemselves) {
       throw this.exceptionService.badRequestException(
         VolunteerExceptionMessages.VOLUNTEER_002,
       );

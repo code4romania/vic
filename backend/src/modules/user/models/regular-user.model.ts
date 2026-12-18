@@ -3,10 +3,6 @@ import { RegularUserEntity } from '../entities/user.entity';
 import { SEX } from '../enums/user.enum';
 import { IUserModel } from './base-user.model';
 import {
-  IUserPersonalDataModel,
-  UserPersonalDataTransformer,
-} from './user-personal-data.model';
-import {
   IOrganizationVolunteerModel,
   OrganizationVolunteerTransformer,
 } from 'src/modules/organization/models/organization-volunteer.models';
@@ -22,9 +18,10 @@ export interface IRegularUserModel extends IUserModel {
   location: ICityModel;
   firstName: string;
   lastName: string;
-  userPersonalData?: IUserPersonalDataModel;
   activeOrganization?: IOrganizationVolunteerModel;
   notificationsSettings: INotificationsSettingsModel;
+  // False while the person is only a placeholder added by an NGO (Candidate).
+  hasAccount?: boolean;
 }
 
 export interface IRegularUserProfileModel extends IRegularUserModel {
@@ -33,8 +30,10 @@ export interface IRegularUserProfileModel extends IRegularUserModel {
 
 export type CreateRegularUserOptions = Omit<
   IRegularUserModel,
-  'id' | 'location' | 'name' | 'notificationsSettings'
+  'id' | 'location' | 'name' | 'notificationsSettings' | 'phone'
 > & {
+  // Optional since VIC 2.0
+  phone?: string;
   locationId: number;
   notificationsSettingsId?: string;
 };
@@ -42,17 +41,19 @@ export type CreateRegularUserOptions = Omit<
 export type UpdateRegularUserOptions = Partial<
   Pick<
     IRegularUserModel,
-    | 'userPersonalData'
+    | 'name'
     | 'firstName'
     | 'lastName'
     | 'birthday'
-    | 'phone'
     | 'sex'
     | 'profilePicture'
+    | 'hasAccount'
   >
 > & {
+  phone?: string | null;
   activeOrganizationId?: string;
   locationId?: number;
+  notificationsSettingsId?: string;
 };
 
 export type FindRegularUserOptions =
@@ -71,15 +72,14 @@ export class RegularUserTransformer {
       email: entity.email,
       phone: entity.phone,
       name: entity.name,
+      language: entity.language ?? null,
       birthday: entity.birthday,
       sex: entity.sex,
       profilePicture: entity.profilePicture,
       location: entity.location,
       firstName: entity.firstName,
       lastName: entity.lastName,
-      userPersonalData: UserPersonalDataTransformer.fromEntity(
-        entity.userPersonalData,
-      ),
+      hasAccount: entity.hasAccount,
       activeOrganization: OrganizationVolunteerTransformer.fromEntity(
         entity.activeOrganization,
         entity.id,
@@ -102,6 +102,7 @@ export class RegularUserTransformer {
     entity.firstName = model.firstName;
     entity.lastName = model.lastName;
     entity.notificationsSettingsId = model.notificationsSettingsId;
+    if (model.hasAccount !== undefined) entity.hasAccount = model.hasAccount;
     return entity;
   }
 }

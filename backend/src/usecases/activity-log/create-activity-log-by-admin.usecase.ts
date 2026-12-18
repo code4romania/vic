@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { OrganizationGateService } from '../organization/organization-gate.service';
 import { CreateActivityLogByAdminDto } from 'src/api/activity-log/dto/create-activity-log-by-admin.dto';
 import { IUseCaseService } from 'src/common/interfaces/use-case-service.interface';
 import { ExceptionsService } from 'src/infrastructure/exceptions/exceptions.service';
@@ -24,6 +25,7 @@ export class CreateActivityLogByAdmin
   implements IUseCaseService<IActivityLogModel>
 {
   constructor(
+    private readonly organizationGate: OrganizationGateService,
     private readonly getOneEventUsecase: GetOneEventUseCase,
     private readonly activityLogFacade: ActivityLogFacade,
     private readonly activityTypeFacade: ActivityTypeFacade,
@@ -38,16 +40,23 @@ export class CreateActivityLogByAdmin
     newLogRequestDto: CreateActivityLogByAdminDto,
     admin: IAdminUserModel,
   ): Promise<IActivityLogModel> {
+    // 0. An NGO that is not validated (or is suspended) cannot be joined, run events or log hours (decision 1)
+    await this.organizationGate.assertValidated(admin.organizationId);
+
     // 1. Check if the volunteer exists in the organization and have a profile
     const volunteer = await this.volunteerFacade.find({
       id: newLogRequestDto.volunteerId,
       organizationId: admin.organizationId,
-      status: VolunteerStatus.ACTIVE,
     });
 
     if (!volunteer) {
       this.exceptionService.notFoundException(
         VolunteerExceptionMessages.VOLUNTEER_001,
+      );
+    } else if (volunteer.status !== VolunteerStatus.ACTIVE) {
+      // #483: no hours for a Blocked, Inactive or Candidate volunteer
+      this.exceptionService.badRequestException(
+        ActivityLogExceptionMessages.ACTIVITY_LOG_005,
       );
     } else if (!volunteer.volunteerProfile) {
       this.exceptionService.badRequestException(
@@ -101,8 +110,10 @@ export class CreateActivityLogByAdmin
         created.organization.id,
         created.volunteer.user.id,
         created.organization.name,
-        created.volunteer.user.notificationsSettings.notificationsViaPush,
-        created.volunteer.user.notificationsSettings.notificationsViaEmail,
+        created.volunteer.user.notificationsSettings?.notificationsViaPush ??
+          false,
+        created.volunteer.user.notificationsSettings?.notificationsViaEmail ??
+          false,
         created.volunteer.user.email,
         created.id,
         created.hours,

@@ -1,6 +1,6 @@
 {
   "general": {
-    "yes": "From",
+    "yes": "Yes",
     "no": "No",
     "download_table": "Download table",
     "created_by": "Created by",
@@ -10,24 +10,24 @@
     "people": "People",
     "contract": "Contract",
     "age": "Age",
-    "hours": "Ore",
+    "hours": "Hours",
     "daily": "Daily",
-    "monthly": "Lunar",
-    "yearly": "Annual",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
     "date": "Date",
     "target": "Target",
     "answers": "Answers",
     "answer": "Answer",
-    "created_on": "Date of creation",
+    "created_on": "Created on",
     "all_organization": "The whole organization",
     "event": "Event",
     "add": "Add {{item}}",
-    "category": "Categories",
+    "category": "Category",
     "select": "Select {{item}}",
     "download": "Download {{item}}",
     "choose": "Choose {{item}}",
-    "image": "Imagine",
-    "reason": "Motiv",
+    "image": "Image",
+    "reason": "Reason",
     "task": "Task",
     "unspecified": "Unspecified",
     "activity": "Activity",
@@ -41,28 +41,37 @@
     "archive": "Archive {{item}}",
     "delete": "Delete",
     "location": "Location",
-    "back": "Back to",
+    "back": "Back",
     "send": "Send",
-    "reject": "Rejects",
+    "reject": "Reject",
     "templates": "Templates",
     "approve": "Approve",
     "save_changes": "Save changes",
     "save": "Save",
     "description": "Description",
-    "required": "Field is mandatory",
+    "required": "This field is required",
     "contracts": "Contracts",
     "anytime": "Anytime",
-    "contact": "Date contact",
+    "contact": "Contact details",
     "error": {
       "load_entries": "Error loading data",
       "unknown": "An unknown error has occurred",
-      "generic_error": "Data processing error, code: #{{code}}"
+      "generic_error": "Data processing error, code: #{{code}}",
+      "codes": {
+        "INVALID_ORDER_BY": "The list cannot be sorted by this column.",
+        "FILE_TOO_LARGE": "The file is too large.",
+        "DUPLICATE_ENTRY": "An entry with these details already exists.",
+        "INTERNAL_ERROR": "Something went wrong. Try again in a few moments."
+      }
     },
     "cancel": "Cancel",
     "years_old": "{{age}} years",
     "sex": "Sex {{sex_type}}",
-    "male": "Manly",
+    "male": "Male",
     "female": "Female",
+    "brand_band": "A Code for Romania/Commit Global project",
+    "non_binary": "Non-binary",
+    "undisclosed": "Prefers not to say",
     "phone": "Phone",
     "email": "Contact email",
     "availability": "Validity",
@@ -73,9 +82,11 @@
     "search": "Search...",
     "publish": "Publish",
     "filters": {
-      "show": "Filter",
+      "show": "Filters",
       "reset": "Reset filters",
-      "hide": "Hide filters"
+      "hide": "Hide filters",
+      "title": "Filters and search",
+      "subtitle": "Quickly find what you need"
     },
     "select_interval": "Select range",
     "save_draft": "Save as draft",
@@ -87,7 +98,19 @@
     },
     "confirm": "Confirm",
     "no_options": "No options",
-    "type_for_options": "Type for options..."
+    "type_for_options": "Type for options...",
+    "actions": "Actions",
+    "more": "More",
+    "empty_filtered": "No results for this search or these filters. Try another search or reset the filters.",
+    "validation": {
+      "invalid": "The value is not valid",
+      "min": "At least {{value}} characters",
+      "max": "At most {{value}} characters"
+    },
+    "language": {
+      "label": "Language"
+    },
+    "time": "Time"
   },
   "header": {
     "login": "Login",
@@ -96,35 +119,52 @@
         "my_account": "My account",
         "logout": "Log out"
       }
-    }
+    },
+    "open_menu": "Open the menu"
   },
   "side_menu": {
     "options": {
       "dashboard": "Dashboard",
-      "organization": "NGO Structure",
+      "organization": "Organization",
       "volunteers": "Volunteers",
       "events": "Events",
       "volunteers_list": "List of volunteers",
       "access_requests": "Applications",
       "access_codes": "Access codes",
-      "documents": "Documents",
+      "documents": "Contracts",
       "announcements": "Announcements",
       "activity_types": "Activity categories",
       "activity_log": "Volunteer hours",
-      "actions_archive": "Actions archive"
+      "actions_archive": "Actions archive",
+      "organization_profile": "Setup",
+      "team": "Team",
+      "validation": "NGO validation",
+      "events_list": "Events list",
+      "event_registrations": "Event registrations",
+      "approvals": "Approvals",
+      "settings": "Settings",
+      "all_organizations": "All organizations",
+      "all_volunteers": "All volunteers"
     },
-    "collapse": "Narrow the menu"
+    "collapse": "Collapse menu",
+    "aria": "Main menu",
+    "sections": {
+      "vic_admin": "VIC administration"
+    },
+    "expand": "Expand menu"
   },
   "volunteer": {
     "all": "All volunteers",
     "title": "View profile",
-    "card_title": "Voluntary information",
-    "name": "Voluntar {{status}}",
-    "volunteer_from": "Added to VIC at",
+    "card_title": "Volunteer information",
+    "name": "Volunteer {{status}}",
+    "volunteer_from": "Added to VIC on",
     "status": {
       "active": "active",
-      "archived": "archived",
-      "blocked": "locked"
+      "blocked": "blocked",
+      "inactive": "inactive",
+      "candidate": "candidate",
+      "archived": "archived"
     },
     "registration": {
       "title": "Application form",
@@ -146,14 +186,15 @@
         "approved": "approved",
         "deleted": "deleted",
         "rejected": "rejected"
-      }
+      },
+      "rejoin": "A former volunteer of the organization, asking to rejoin."
     },
     "errors": {
-      "VOL_001": "Could not upload volunteer application"
+      "VOL_001": "The volunteer application could not be loaded"
     },
     "form": {
       "name": {
-        "label": "Voluntary name*"
+        "label": "Volunteer name*"
       },
       "email": {
         "label": "Contact email*",
@@ -176,49 +217,196 @@
       "submit": {
         "edit": "Volunteer data has been changed"
       }
-    }
+    },
+    "source": "Source",
+    "source_placeholder": "E.g. Facebook, event, referral",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "no_account": "No VIC account",
+    "activities": {
+      "tab": "Activities",
+      "title": "Activities",
+      "add": "Add activity",
+      "add_title": "Add activity",
+      "description": "Hours the volunteer gave outside events.",
+      "saved": "The activity was added."
+    },
+    "hours_history": {
+      "tab": "Hours history",
+      "title": "Hours history",
+      "description": "Approved, pending and rejected hours, on events and activities."
+    },
+    "add_hours": {
+      "title": "Add hours",
+      "hours": "Hours",
+      "description": "Description",
+      "event": "Event (optional)",
+      "saved": "The hours were added."
+    },
+    "notes": "Internal notes",
+    "stats": {
+      "hours": "Approved hours",
+      "events": "Events"
+    },
+    "events": {
+      "tab": "Events",
+      "title": "Events",
+      "upcoming": "Upcoming",
+      "finished": "Finished",
+      "none": "No events.",
+      "hours": "{{hours}}h approved"
+    },
+    "report": {
+      "download": "Download full report (PDF)",
+      "loading": "Generating the report…",
+      "error": "The report could not be generated. Please try again.",
+      "view": "View full report (PDF)"
+    },
+    "delete": {
+      "action": "Delete volunteer",
+      "title": "Delete {{name}}?",
+      "description": "All of the volunteer's data in the organization is deleted for good: hours, event registrations, documents and announcement responses. This cannot be undone. Their VIC account stays.",
+      "download_hint": "We recommend downloading the contract before deleting it, to keep a copy in your archive.",
+      "download": "Download contract",
+      "confirm": "Delete for good",
+      "success": "{{name}} was deleted, together with their data in the organization.",
+      "view": "View contract"
+    },
+    "status_in_vic": "Status in VIC",
+    "status_name": "{{status}} volunteer",
+    "since": "Volunteer since"
   },
   "volunteers": {
     "department_and_role": "Department and role",
-    "location": "Volunteer Location",
-    "archived_on": "Archived from",
-    "blocked_on": "Date of blocking",
+    "blocked_on": "Blocked on",
     "tabs": {
       "active": "Active volunteers",
-      "archived": "Archived volunteers",
-      "blocked": "Volunteers stuck"
+      "blocked": "Blocked volunteers",
+      "inactive": "Inactive volunteers",
+      "candidate": "Candidates"
     },
     "filters": {
-      "active_since_range": "Activity period"
+      "all_statuses": "All statuses",
+      "activity_type": "Activity",
+      "all_activity_types": "All activities"
     },
     "popover": {
       "view": "View profile",
-      "archive": "Voluntary archiving",
-      "activate": "Voluntary reactivation",
+      "archive": "Mark as inactive",
+      "activate_candidate": "Activate volunteer",
+      "activate": "Reactivate volunteer",
       "delete": "Delete from NGO",
-      "block": "Voluntary blocking"
+      "block": "Block volunteer"
     },
     "modal": {
       "block": {
-        "title": "Are you sure you want to block this volunteer?",
-        "description": "This action will permanently block this volunteer"
+        "title": "Block this volunteer?",
+        "description": "The volunteer leaves your organization: they no longer see your events and announcements, cannot sign up for them and cannot ask to join again. Their VIC account stays active for other organizations, and their hours and contracts stay with you, in the “Blocked volunteers” list. Blocking is permanent and cannot be undone."
       }
     },
     "submit": {
-      "archive": "The volunteer was archived",
+      "archive": "The volunteer was marked as inactive",
       "activate": "The volunteer has been activated",
-      "block": "The volunteer was stuck"
+      "block": "The volunteer was blocked"
     },
     "errors": {
       "VOLUNTEER_001": "Volunteer not found",
       "VOLUNTEER_002": "The user is already part of the organization",
-      "VOLUNTEER_003": "Only active volunteers can be archived",
-      "VOLUNTEER_004": "Only archived volunteers can reactivate",
+      "VOLUNTEER_003": "Only active volunteers can be marked inactive",
+      "VOLUNTEER_004": "Only inactive volunteers can be activated",
       "VOLUNTEER_PROFILE_001": "The volunteer already has a profile",
       "VOLUNTEER_PROFILE_002": "Wrong role/department/branch",
-      "VOLUNTEER_PROFILE_003": "The volunteer has no profile to be updated. Create one before making changes."
+      "VOLUNTEER_PROFILE_003": "The volunteer has no profile to be updated. Create one before making changes.",
+      "VOLUNTEER_006": "A blocked volunteer cannot change status",
+      "VOLUNTEER_007": "The volunteer is not active: hours, documents and contracts can no longer change",
+      "VOLUNTEER_009": "A volunteer with this email already exists in the organization.",
+      "VOLUNTEER_010": "The file cannot be read. Use the template: a header row with first name, last name and email, at most 1000 rows and 1 MB."
     },
-    "download": "Volunteers.xlsx"
+    "download": "Volunteers.xlsx",
+    "inactive_on": "Inactive since",
+    "search_placeholder": "Search by name, email or city",
+    "hours": "Hours",
+    "status": "Status",
+    "source": "Source",
+    "status_label": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "candidate": "Candidate",
+      "blocked": "Blocked"
+    },
+    "found_one": "{{count}} volunteer found",
+    "found_other": "{{count}} volunteers found",
+    "add": {
+      "button": "Add volunteer",
+      "title": "Add volunteer",
+      "card_title": "Volunteer details",
+      "description": "Active: the volunteer gets the VIC app invitation by email. Candidate: nothing is sent, and the person has no account until they sign up in the app with this email.",
+      "firstName": "First name*",
+      "lastName": "Last name*",
+      "email": "Email*",
+      "phone": "Phone",
+      "birthday": "Date of birth",
+      "city": "City",
+      "department": "Department",
+      "notes": "Internal notes",
+      "notes_helper": "Only the organization sees them, not the volunteer.",
+      "status": "Status*",
+      "status_candidate": "Candidate (no email, no account)",
+      "status_active": "Active (gets the invitation by email)",
+      "required": "Field is required",
+      "min": "At least {{value}} characters",
+      "max": "At most {{value}} characters",
+      "email_invalid": "The email address is not valid",
+      "birthday_future": "The date of birth cannot be in the future",
+      "invalid_date": "The date is not valid",
+      "submit": "Add the volunteer",
+      "success_active": "{{name}} was added and got the invitation by email.",
+      "success_candidate": "{{name}} was added as a candidate."
+    },
+    "import": {
+      "button": "Import",
+      "title": "Import volunteers",
+      "card_title": "Import from a file",
+      "description": "Fill in the template (CSV or Excel) with first name, last name, email and, optionally, phone, city, county and department. Imported volunteers become candidates: they get no email and have no VIC account until they sign up in the app with that email. An email that is already a volunteer of the organization is not imported again.",
+      "template": "Download the CSV template",
+      "template_name": "volunteer-import-template.csv",
+      "file": "The volunteers file",
+      "hint": "CSV or Excel, at most 1 MB and 1000 rows",
+      "rejected": "The file must be CSV or Excel, at most 1 MB",
+      "submit": "Import the volunteers",
+      "result": {
+        "title": "Import result",
+        "imported_one": "{{count}} volunteer was imported.",
+        "imported_other": "{{count}} volunteers were imported.",
+        "skipped_one": "{{count}} row was skipped:",
+        "skipped_other": "{{count}} rows were skipped:",
+        "errors_one": "{{count}} row has errors and was not imported:",
+        "errors_other": "{{count}} rows have errors and were not imported:",
+        "row": "Row {{row}}",
+        "to_list": "Back to the list"
+      },
+      "skip": {
+        "already_volunteer": "already a volunteer of the organization",
+        "duplicate_in_file": "the email appears more than once in the file"
+      },
+      "reason": {
+        "first_name": "the first name is missing or not 2 to 50 characters",
+        "last_name": "the last name is missing or not 2 to 50 characters",
+        "email": "the email is not valid",
+        "phone": "the phone has over 20 characters",
+        "city_not_found": "the city was not found",
+        "city_ambiguous": "several cities have this name, fill in the county",
+        "department_not_found": "the department does not exist in the organization",
+        "save_failed": "the row could not be saved; add the volunteer by hand or try again"
+      }
+    },
+    "subtitle": "Your organization's volunteer database",
+    "member_since": "Member since {{date}}",
+    "empty": {
+      "title": "No volunteers yet",
+      "description": "Add the first volunteer or import your volunteers from an Excel file.",
+      "action": "Add the first volunteer"
+    }
   },
   "division": {
     "members": "Members",
@@ -236,7 +424,13 @@
     },
     "modal": {
       "delete": {
-        "title": "Delete {{division}}"
+        "title": "Delete {{division}}",
+        "title_branch": "Delete branch",
+        "title_department": "Delete department",
+        "title_role": "Delete role",
+        "description_branch": "Are you sure you want to delete this branch?",
+        "description_department": "Are you sure you want to delete this department?",
+        "description_role": "Are you sure you want to delete this role?"
       }
     },
     "submit": {
@@ -282,15 +476,24 @@
       "edit": "Edit profile",
       "card": "Edit organization profile"
     },
-    "subtitle": "Data taken from ONGHub.",
+    "subtitle": "The data of your organization.",
     "logo": "Organization logo",
     "name": "Organization name",
     "description": "Organization description",
     "vic_description": "Description of the organization in VIC",
-    "description_placeholder": "The organization description is displayed in the organization profile in the VIC application. You can choose to formulate a specific description for the VIC app, which will attract as many volunteers as possible, or you can use the organization description as it is in ONGHub.",
+    "description_placeholder": "The organization description is shown on the organization's profile in the VIC app. Write it for volunteers: what you do and how they can help.",
     "errors": {
       "ORG_001": "The organization has not been found",
-      "no_data": "Organization data could not be uploaded"
+      "no_data": "The organization data could not be loaded",
+      "ORG_004": "An organization with the same name, email, phone or tax ID already exists.",
+      "ORG_005": "The organization is not validated yet. This will be possible after the VIC team validates it.",
+      "ORG_008": "This administrator is not in your organization.",
+      "ORG_009": "Invites are only for admins who have not logged in yet.",
+      "ORG_010": "You cannot change your own status.",
+      "ORG_011": "Type the organization's name exactly to delete it.",
+      "ORG_003": "The logo is not valid: pick a PNG, JPG, GIF or WEBP image of at most 5 MB.",
+      "ORG_012": "The tax ID cannot change after the organization was validated.",
+      "ORG_013": "Another admin changed the team meanwhile. Reload the page and try again."
     },
     "form": {
       "description": {
@@ -300,44 +503,121 @@
       }
     },
     "submit": {
-      "success": "The description of the organization has been updated"
-    }
+      "success": "The organization has been updated"
+    },
+    "tax_id": "Tax ID (CUI)",
+    "website": "Website",
+    "validated_on": "Validated on",
+    "not_validated": "Awaiting validation",
+    "replace_logo": "New logo (optional)",
+    "tax_id_locked": "The tax ID (CUI) was checked at validation and can no longer be changed.",
+    "status": {
+      "pending": "Email not confirmed",
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "validation_banner": "Your organization is awaiting validation by the VIC team. You can set everything up meanwhile. Until then volunteers can't see it and you can't add volunteers, create events or approve hours; those buttons stay disabled until validation.",
+    "validation": {
+      "title": "Validation",
+      "description": "The VIC super admin validates the organization based on its tax ID (CUI)."
+    },
+    "setup": {
+      "title": "Organization setup",
+      "subtitle": "Organization details, departments, roles, branches and activities",
+      "save": "Save changes",
+      "public_banner": {
+        "title": "Public organization page",
+        "text": "The details below are shown to volunteers in the VIC app, on the organization's page. Keep them up to date."
+      },
+      "info": {
+        "title": "Organization details",
+        "subtitle": "General details about your organization",
+        "validated": "Validated on {{date}}"
+      },
+      "logo": {
+        "title": "Logo",
+        "current": "Current logo",
+        "none": "No logo"
+      },
+      "chips": {
+        "add": "Add",
+        "edit": "Edit {{name}}",
+        "remove": "Delete {{name}}",
+        "members_one": "{{count}} member",
+        "members_other": "{{count}} members",
+        "department": {
+          "title": "Departments",
+          "subtitle": "Your organization's departments",
+          "placeholder": "New department (e.g. Communication, Logistics)",
+          "empty": "No department yet."
+        },
+        "role": {
+          "title": "Roles",
+          "subtitle": "The roles volunteers can have",
+          "placeholder": "New role (e.g. Coordinator, Fundraiser)",
+          "empty": "No role yet."
+        },
+        "branch": {
+          "title": "Branches",
+          "subtitle": "The organization's branches",
+          "placeholder": "New branch (e.g. Cluj-Napoca)",
+          "empty": "No branch yet."
+        },
+        "activity": {
+          "title": "Activities",
+          "subtitle": "Activity categories for volunteer hours",
+          "placeholder": "New activity (e.g. Fundraising)",
+          "empty": "No activity yet.",
+          "archive_title": "Archive {{name}}",
+          "archive_text": "The activity can no longer be chosen for new hours. Hours already logged keep it, and you can reactivate it anytime.",
+          "archive": "Archive",
+          "manage": "Icons, links to departments and archived activities"
+        }
+      }
+    },
+    "validation_required": "Available once the VIC team validates the organization."
   },
   "pagination": {
     "rows_per_page": "Rows per page",
-    "range_separator_text": "from"
+    "range_separator_text": "of"
   },
   "access_requests": {
     "date": "Access request date",
     "rejected_date": "Date rejected",
-    "rejected_message": "This application was rejected at {{date}}",
+    "approved_date": "Date approved",
+    "rejected_message": "This application was rejected on {{date}}",
+    "approved_message": "This application was approved on {{date}}",
     "tabs": {
       "requests": "Requests",
+      "approved_requests": "Approved applications",
       "rejected_requests": "Rejected applications"
     },
     "filters": {
-      "access_request_range": "Access request period",
+      "access_request_range": "Request period",
       "access_request_rejected_range": "Rejection period"
     },
     "popover": {
       "view": "View application",
       "approve": "Approve application",
-      "reject": "Dismisses the application",
-      "delete": "Remove from list"
+      "reject": "Reject application",
+      "delete": "Remove from list",
+      "change_to_rejected": "Change to rejected",
+      "change_to_approved": "Change to approved"
     },
     "errors": {
-      "no_data": "Applications could not be uploaded",
+      "no_data": "The applications could not be loaded",
       "ACCESS_REQUEST_001": "There is already an application for your organization",
       "ACCESS_REQUEST_002": "Request not found",
       "ACCESS_REQUEST_003": "The application must be rejected in order to be deleted",
-      "ACCESS_REQUEST_004": "Demand is not in the right state"
+      "ACCESS_REQUEST_004": "The request already has this decision.",
+      "ACCESS_REQUEST_005": "The volunteer already has hours, contracts or event registrations. Make them inactive instead of rejecting the request."
     },
     "confirmation_modal": {
       "title": "Are you sure you want to delete this registration request?",
       "description": "This action will permanently delete this request and all information associated with it",
       "button_label": "Delete request"
     },
-    "download": "Applications-Access.xlsx"
+    "download": "Access-requests.xlsx"
   },
   "access_code": {
     "name": "Access code",
@@ -345,7 +625,7 @@
     "title": "Access code information",
     "description": "Enter a new access code. Using the access code, a VIC user can join the organization as a volunteer, without having to approve the application manually.",
     "start_date": "Valid from date*",
-    "end_date": "End of validity date",
+    "end_date": "Valid until",
     "modal": {
       "title": "Are you sure you want to delete this code?",
       "description": "This action will permanently delete this access code and all information associated with it",
@@ -353,13 +633,16 @@
     },
     "form": {
       "code": {
-        "required": "The code is mandatory",
+        "required": "The code is required",
         "min": "The code can be a minimum of {{value}} characters",
         "max": "The code can have a maximum of {{value}} characters",
         "pattern": "The code has an invalid format"
       },
       "start_date": {
-        "required": "Start date is mandatory"
+        "required": "The start date is required"
+      },
+      "end_date": {
+        "min": "The end date cannot be before the start date"
       }
     },
     "submit": {
@@ -370,26 +653,46 @@
     },
     "errors": {
       "ACCESS_CODE_001": "There is no access code with this name",
-      "ACCESS_CODE_002": "There is already an access code with this name"
+      "ACCESS_CODE_002": "There is already an access code with this name",
+      "ACCESS_CODE_003": "The end date cannot be before the start date"
+    },
+    "status": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "expired": "Expired"
+    },
+    "page": {
+      "subtitle": "With an access code, a volunteer joins the organization without waiting for your approval",
+      "list_title_one": "{{count}} access code",
+      "list_title_other": "{{count}} access codes",
+      "list_subtitle": "Give the code to volunteers; they enter it in the VIC app when they ask to join",
+      "uses_one": "{{count}} use",
+      "uses_other": "{{count}} uses",
+      "add_title": "Create access code",
+      "add_subtitle": "Choose the code and the period it can be used",
+      "edit_title": "Edit access code",
+      "edit_subtitle": "Only the end date can be changed",
+      "form_subtitle": "The code and its validity period",
+      "form_title": "Access code details"
     }
   },
   "reject_modal": {
-    "title": "Argue the refusal",
-    "description": "Send a message to the volunteer explaining the reason for refusal.",
+    "title": "Explain the rejection",
+    "description": "Send the volunteer a message explaining why the request is rejected.",
     "send": "Send without message",
     "form": {
-      "required": "The message is mandatory",
+      "required": "The message is required",
       "max": "The message must be a maximum of 225 characters",
       "min": "The message must be at least 50 characters long",
-      "error": "Refusal of the application failed"
+      "error": "The request could not be rejected"
     }
   },
   "activity_types": {
     "info": "Category has been archived",
     "form": {
       "name": {
-        "label": "Name type of activity*",
-        "required": "The name is mandatory",
+        "label": "Activity type name*",
+        "required": "The name is required",
         "min": "The name can be a minimum of {{value}} characters",
         "max": "The name can have a maximum of {{value}} characters",
         "placeholder": "Name"
@@ -410,10 +713,39 @@
       "ACTIVITY_TYPE_002": "There is already a category with this data for your organization",
       "ACTIVITY_TYPE_003": "Category is not in the right status",
       "ACTIVITY_TYPE_004": "Could not create the category"
+    },
+    "status": {
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "all_structure": "Whole organization",
+    "page": {
+      "subtitle": "The kinds of activities volunteers pick when they log their hours",
+      "add": "Add category",
+      "search": "Search by name",
+      "found_one": "{{count}} category found",
+      "found_other": "{{count}} categories found",
+      "list_subtitle": "Open a category to change or archive it",
+      "counters": {
+        "active": {
+          "label": "Active categories",
+          "info": "Can be picked when logging hours"
+        },
+        "archived": {
+          "label": "Archived categories",
+          "info": "Can no longer be picked; history stays"
+        }
+      },
+      "add_title": "Add activity category",
+      "add_subtitle": "A new category shows up when hours are logged",
+      "edit_title": "Edit category",
+      "edit_subtitle": "Activity category",
+      "form_title": "Activity category",
+      "form_subtitle": "The name, the icon and the part of the organization it belongs to"
     }
   },
   "events": {
-    "past_events": "Closed events",
+    "past_events": "Past events",
     "status": "Display status",
     "hours": "Hours reported",
     "participate": "Participate",
@@ -421,7 +753,7 @@
     "details": "Event details",
     "volunteer": "Volunteer in the organization",
     "responses_list": "List of answers",
-    "observation": "Mention if the event registration is simple, or if you want extra mentions from your volunteers.",
+    "observation": "Say whether registering for the event is simple, or whether you want extra details from your volunteers.",
     "draft": {
       "subtitle": "The event is not published (draft)",
       "description": "You have saved the event as a draft, so volunteers can no longer view it in the mobile app. "
@@ -434,6 +766,10 @@
       "subtitle": "The event is archived",
       "description": "You have archived the event, so volunteers can no longer view it in the mobile app. "
     },
+    "finished": {
+      "subtitle": "The event has ended (finished)",
+      "description": "The end date has passed, so the event shows as finished. Volunteers can no longer register."
+    },
     "popover": {
       "view": "View details",
       "publish": "Publish",
@@ -443,7 +779,8 @@
     "display_status": {
       "draft": "Draft",
       "published": "Published",
-      "archived": "Archived"
+      "archived": "Archived",
+      "finished": "Finished"
     },
     "modal": {
       "title": "Are you sure you want to delete this event?",
@@ -460,7 +797,7 @@
       },
       "end_date": {
         "label": "End date",
-        "min": "The End date must be greater than the start date."
+        "min": "The end date must be after the start date."
       },
       "submit": {
         "published": "The event was successfully published",
@@ -474,116 +811,410 @@
         "max": "The location can have a maximum of {{value}} characters"
       },
       "target": {
-        "label": "Target",
+        "label": "Audience",
         "public": "Public event",
         "all": "The whole organization",
         "placeholder": "Choose all that apply",
-        "disclaimer": "Disclaimer: If no department is selected, then 'Whole organization' will be selected",
-        "required": "Departments are mandatory"
+        "disclaimer": "Note: if you choose no department, the event is for the whole organization.",
+        "locked": "The audience of a published event cannot change: volunteers have already been notified.",
+        "required": "Departments are required",
+        "select": "Select departments"
       },
       "description": {
         "label": "Event description"
       },
       "logo": {
         "label": "Event image",
-        "required": "Event image is mandatory"
-      },
-      "noting": {
-        "label": "Event registration",
-        "simple": "Simple (no mention)",
-        "mention": "With the mention",
-        "description": "Mention if the event registration is simple, or if you want extra mentions from your volunteers."
+        "required": "The event image is required",
+        "button_label": "Upload image"
       },
       "mention": {
-        "label": "Mention",
+        "label": "Note",
         "description": "Ask the volunteers a question.",
-        "empty": "No mention.",
-        "required": "The mention is mandatory",
-        "min": "The mention can be a minimum of {{value}} characters",
-        "max": "The mention can have a maximum of {{value}} characters"
+        "empty": "No note.",
+        "required": "The note is required",
+        "min": "The note must have at least {{value}} characters",
+        "max": "The note can have at most {{value}} characters"
       },
-      "task": {
-        "title": "Tasks associated with the event",
-        "description": "Choose specific tasks from the organization's list.",
-        "label": "Choose tasks",
-        "tasks": "Tasks",
-        "required": "The choice of tasks is mandatory.",
-        "helper": "Choose from the list"
-      },
-      "observation": {
-        "title": "Remark (only visible to administrator)",
-        "description": "Write down event information if applicable, visible only to you.",
-        "label": "Comment",
-        "min": "The comment can be a minimum of {{value}} characters",
-        "max": "The comment can have a maximum of {{value}} characters"
+      "capacity": {
+        "label": "Capacity (maximum number of volunteers)",
+        "helper": "Leave empty if there is no limit.",
+        "unlimited": "No limit",
+        "integer": "Capacity must be a whole number",
+        "min": "Capacity must be at least {{value}}"
       }
     },
     "errors": {
       "EVENT_001": "Event not found",
       "EVENT_002": "Target departments not found",
       "EVENT_003": "Tasks are not correct",
-      "EVENT_004": "We cannot change the target audience for published events",
+      "EVENT_004": "The audience of a published event cannot be changed",
       "EVENT_005": "Only DRAFT or ARCHIVED events can be published",
       "EVENT_006": "Only published events can be archived",
       "EVENT_007": "This event has recorded volunteer hours and cannot be deleted!",
       "EVENT_008": "Error uploading poster!",
-      "EVENT_009": "Error deleting poster"
+      "EVENT_009": "Error deleting poster",
+      "EVENT_RSVP_006": "The event is not published.",
+      "EVENT_RSVP_007": "The event has ended.",
+      "EVENT_RSVP_008": "The event is full: there are no free places left.",
+      "EVENT_RSVP_009": "Only active volunteers from the event's departments can be added.",
+      "EVENT_RSVP_010": "Registration not found.",
+      "EVENT_010": "The end date must be after the start date.",
+      "EVENT_011": "The capacity cannot be lower than the number of approved volunteers."
     },
     "download_open": "Active events.xlsx",
-    "download_past": "Closed events.xlsx",
-    "download_rsvp": "List of answers.xlsx"
+    "download_past": "Past events.xlsx",
+    "download_rsvp": "List of answers.xlsx",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "past": "Finished"
+    },
+    "download_upcoming": "Upcoming events.xlsx",
+    "download_ongoing": "Ongoing events.xlsx",
+    "filters": {
+      "department": "Department",
+      "all_departments": "All departments"
+    },
+    "counters": {
+      "upcoming": "Upcoming events",
+      "ongoing": "Ongoing",
+      "participants": "Total participants"
+    },
+    "add_volunteers": {
+      "button": "Add volunteers",
+      "title": "Add volunteers to the event",
+      "description": "Active volunteers from the event's departments. They are registered right away and get a notification.",
+      "search": "Search by name or email",
+      "hours": "{{count}} h",
+      "registered": "Registered",
+      "places": "Places left: {{count}}",
+      "submit": "Add {{count}}",
+      "empty": "No volunteers to add.",
+      "added_one": "{{count}} volunteer added",
+      "added_other": "{{count}} volunteers added"
+    },
+    "export_registrations": {
+      "button": "Export registrations",
+      "title": "Export registered volunteers",
+      "description": "Choose the columns. The file has the volunteers who are going to the event.",
+      "submit": "Download XLSX",
+      "file": "Registrations {{event}}.xlsx",
+      "fields": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "department": "Department",
+        "branch": "Branch",
+        "role": "Role",
+        "hours": "Approved hours in the organization",
+        "registeredOn": "Registration date"
+      },
+      "export": "Export",
+      "export_title": "Export from the event",
+      "kind": {
+        "title": "What to export",
+        "registrations": "Registered volunteers, with the chosen columns",
+        "answers": "All answers in the table, with the filters applied"
+      }
+    },
+    "registrations": {
+      "title": "Event registrations",
+      "description": "The organization's volunteers from the event's departments are accepted automatically. Here you decide on the other registrations; you can change a decision at any time and the volunteer is notified.",
+      "tabs": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "status": {
+        "pending": "pending",
+        "approved": "approved",
+        "rejected": "rejected"
+      },
+      "header": {
+        "person": "Person",
+        "event": "Event",
+        "in_organization": "In the organization",
+        "registered_on": "Registered on",
+        "decided": "Decision"
+      },
+      "volunteer_status": {
+        "active": "Active volunteer",
+        "inactive": "Inactive volunteer",
+        "blocked": "Blocked volunteer",
+        "candidate": "Candidate",
+        "none": "Not a volunteer"
+      },
+      "automatic": "Automatic",
+      "search": "Search by name, email or event",
+      "approve": "Approve",
+      "approved": "{{name}}'s registration was approved",
+      "rejected": "{{name}}'s registration was rejected",
+      "reject": {
+        "button": "Reject",
+        "title": "Reject {{name}}'s registration",
+        "reason": "Reason (the volunteer sees it)",
+        "confirm": "Reject registration",
+        "required": "The reason is required",
+        "max": "The reason can have at most {{value}} characters"
+      }
+    },
+    "counters_info": {
+      "upcoming": "planned",
+      "ongoing": "active now",
+      "participants": "registered volunteers"
+    },
+    "page": {
+      "subtitle": "Manage events and volunteer registrations",
+      "add": "Create event",
+      "search": "Search by event name",
+      "found_one": "{{count}} event found",
+      "found_other": "{{count}} events found",
+      "empty": "There are no events in this category",
+      "empty_title": "No events here"
+    },
+    "table": {
+      "event": "Event",
+      "period": "Period",
+      "location": "Location",
+      "departments": "Departments",
+      "participants": "Participants",
+      "status": "Status",
+      "actions": "Actions",
+      "view": "View",
+      "view_label": "View event {{name}}",
+      "until": "until {{date}}",
+      "public": "Public event",
+      "all": "Whole organization",
+      "not_going_one": "{{count}} not going",
+      "not_going_other": "{{count}} not going",
+      "pending_one": "{{count}} pending",
+      "pending_other": "{{count}} pending",
+      "hours": "Logged hours",
+      "hours_value": "{{hours}} h",
+      "hours_people_one": "{{count}} volunteer",
+      "hours_people_other": "{{count}} volunteers"
+    },
+    "detail": {
+      "period": "Period",
+      "location": "Location",
+      "departments": "Departments",
+      "capacity": "Capacity",
+      "capacity_value": "{{going}} / {{capacity}} registered",
+      "capacity_unlimited_one": "{{going}} registered, no limit",
+      "capacity_unlimited_other": "{{going}} registered, no limit",
+      "description": "Description",
+      "pending_title": "Pending registrations ({{count}})",
+      "pending_hint": "People outside the event's departments. Approve or reject the registration; the volunteer is notified.",
+      "pending_empty": "No pending registrations.",
+      "registered_on": "Registered: {{date}}",
+      "all_registrations": "All registrations",
+      "responses_title": "Registered volunteers and answers ({{count}})",
+      "responses_found_one": "{{count}} answer found",
+      "responses_found_other": "{{count}} answers found",
+      "search": "Search by name",
+      "visibility": "Visibility"
+    },
+    "rsvp_status": {
+      "approved": "Going",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "not_going": "Not going"
+    },
+    "form_page": {
+      "add_title": "Create new event",
+      "edit_title": "Edit event",
+      "subtitle": "Fill in the event details for volunteers",
+      "details": "Details",
+      "when_where": "When and where",
+      "audience": "Who takes part",
+      "placeholders": {
+        "name": "E.g. Leadership workshop",
+        "description": "Describe the event...",
+        "location": "E.g. Training centre, Bucharest",
+        "capacity": "E.g. 30",
+        "start_date": "dd.mm.yy hh:mm",
+        "end_date": "dd.mm.yy hh:mm"
+      }
+    },
+    "download": "Events.xlsx"
   },
   "announcement": {
-    "title": "Ads history",
-    "name": "ad",
+    "title": "Announcement history",
+    "name": "announcement",
     "header": {
-      "name": "Ad Title",
-      "updated_on": "Edited at",
+      "name": "Announcement title",
+      "updated_on": "Edited on",
       "status": "Display status",
-      "published_on": "Published at",
-      "target": "Target"
+      "published_on": "Published on",
+      "type": "Type",
+      "volunteers_needed": "Volunteers needed",
+      "display_period": "Display period"
     },
-    "all_organization": "The whole organization",
     "status": {
-      "draft": "Draft",
-      "published": "Published"
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived"
     },
     "form": {
       "title": "Announcement",
       "name": {
-        "required": "The name of the ad is required",
-        "min": "The ad name can have a minimum of {{value}} characters",
-        "max": "The ad name can have a maximum of {{value}} characters",
-        "placeholder": "Enter the title of the ad"
+        "required": "The announcement title is required",
+        "min": "The title must have at least {{value}} characters",
+        "max": "The title can have at most {{value}} characters",
+        "placeholder": "e.g. We are looking for 2 marketing volunteers",
+        "label": "Title"
       },
       "description": {
-        "label": "Ad content",
-        "required": "The description of the advertisement is required",
-        "min": "The description can be a minimum of {{value}} characters",
-        "max": "The ad description can have a maximum of {{value}} characters",
-        "placeholder": "Enter ad content"
+        "label": "Description",
+        "required": "The announcement description is required",
+        "min": "The description must have at least {{value}} characters",
+        "max": "The description can have at most {{value}} characters",
+        "placeholder": "Describe the announcement and its requirements..."
+      },
+      "type": {
+        "label": "Announcement type",
+        "required": "The announcement type is required"
+      },
+      "volunteers_needed": {
+        "label": "Volunteers needed",
+        "placeholder": "e.g. 2",
+        "integer": "The number of volunteers must be a whole number",
+        "min": "The number of volunteers must be at least {{value}}"
+      },
+      "display_start_date": {
+        "label": "Show from",
+        "required": "The display start date is required"
+      },
+      "display_end_date": {
+        "label": "Show until",
+        "min": "The end date must be after the start date"
+      },
+      "publish_now": {
+        "label": "Activate right after creating"
       },
       "target": {
         "label": "Target",
         "placeholder": "Choose all that apply",
-        "disclaimer": "Disclaimer: If no department is selected, then 'Whole organization' will be selected"
+        "disclaimer": "Note: if you choose no department, the announcement is for the whole organization."
       }
     },
     "submit": {
       "messages": {
-        "draft": "Draft ad successfully created",
-        "publish": "Ad successfully created and published",
-        "delete": "Ad successfully deleted"
+        "delete": "Announcement deleted",
+        "create": "Announcement created (inactive)",
+        "activate": "Announcement activated",
+        "deactivate": "Announcement deactivated",
+        "archive": "Announcement archived",
+        "edit": "Announcement updated"
       }
     },
     "modal": {
-      "title": "Are you sure you want to delete the ad?",
-      "description": "This action will permanently delete this ad and all information associated with it."
+      "title": "Are you sure you want to delete the announcement?",
+      "description": "This action will permanently delete this announcement and all information associated with it."
     },
     "error": {
-      "ANNOUNCEMENT_001": "The ad was not found",
-      "ANNOUNCEMENT_002": "The notice is already published and cannot be modified",
-      "ANNOUNCEMENT_003": "Incorrect department selection, only departments can be chosen as targets"
+      "ANNOUNCEMENT_001": "The announcement was not found",
+      "ANNOUNCEMENT_002": "The announcement is archived and can no longer be changed",
+      "ANNOUNCEMENT_003": "Incorrect department selection, only departments can be chosen as targets",
+      "ANNOUNCEMENT_005": "The display period must end after it starts"
+    },
+    "type": {
+      "recruitment": "General recruitment",
+      "activity": "Specific activity"
+    },
+    "no_end": "no end date",
+    "actions": {
+      "create": "Create announcement",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "archive": "Archive",
+      "view": "View details",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "delete": "Delete"
+    },
+    "all_organization": "The whole organization",
+    "responses": {
+      "title_one": "One answer from volunteers",
+      "title_other": "{{count}} answers from volunteers",
+      "volunteer": "Volunteer",
+      "comment": "Comment",
+      "date": "Date"
+    },
+    "counters": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "responses": "Total responses",
+      "info": {
+        "active": "Visible in the app now",
+        "inactive": "Hidden from the app",
+        "archived": "Closed for good",
+        "responses": "From volunteers, across all announcements"
+      }
+    },
+    "page": {
+      "title": "Announcements",
+      "subtitle": "Manage announcements for recruitment and activities",
+      "search": "Search announcements...",
+      "add": "New announcement",
+      "all_types": "All types",
+      "sort": "Sort by",
+      "sort_options": {
+        "updatedOn": "Recently edited",
+        "publishedOn": "Recently published",
+        "displayStartDate": "Display start date",
+        "name": "Title (A–Z)"
+      },
+      "empty": {
+        "active": "You have no active announcements.",
+        "inactive": "You have no inactive announcements.",
+        "archived": "You have no archived announcements.",
+        "search": "No announcement matches the search."
+      },
+      "pagination": "Page {{page}} of {{pages}}",
+      "previous": "Previous",
+      "next": "Next",
+      "empty_title": "No announcements here"
+    },
+    "tabs": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived"
+    },
+    "type_short": {
+      "recruitment": "Recruitment",
+      "activity": "Activity"
+    },
+    "card": {
+      "volunteers_needed_one": "{{count}} volunteer needed",
+      "volunteers_needed_other": "{{count}} volunteers needed",
+      "no_volunteers_needed": "No fixed number of volunteers",
+      "from": "From {{date}}",
+      "published": "Published: {{date}}",
+      "updated": "Edited: {{date}}",
+      "responses_one": "{{count}} response",
+      "responses_other": "{{count}} responses",
+      "no_responses": "No responses yet",
+      "view_responses": "View responses"
+    },
+    "create": {
+      "title": "Create a new announcement",
+      "subtitle": "Fill in the announcement details for volunteers",
+      "duplicate_title": "Duplicate the announcement",
+      "duplicate_subtitle": "Starting from “{{name}}”; the new announcement is saved separately"
+    },
+    "edit": {
+      "title": "Edit the announcement",
+      "subtitle": "Change the announcement details for volunteers"
+    },
+    "detail": {
+      "title": "Announcement details",
+      "responses_title": "Responses to the announcement",
+      "responses_subtitle": "What volunteers answered from the app",
+      "contact": "Contact",
+      "no_responses": "No volunteer has answered this announcement yet."
     }
   },
   "activity_log": {
@@ -591,11 +1222,11 @@
     "pending_header": "{{hours}} hours pending approval",
     "past": "History of volunteer hours",
     "past_header": "{{hours}} volunteer hours approved, {{rejected}} rejected",
-    "description": "View the list of all your volunteer contracts in VIC. The volunteer contract has a predefined structure. You can create multiple contract templates (e.g. volunteer contract &gt;16 years, volunteer contract &lt;16 years).",
+    "description": "Here you can see the volunteering hours logged for your organization's volunteers",
     "add": "Add hours",
     "header": {
       "task": "Task",
-      "execution_date": "Date of performance",
+      "execution_date": "Activity date",
       "registration_date": "Date of registration"
     },
     "display_status": {
@@ -609,13 +1240,15 @@
     },
     "filters": {
       "execution": "Task period",
-      "registration": "Period Registration",
-      "approved_rejected": "Approved/Rejected by"
+      "registration": "Registration period",
+      "approved_rejected": "Approved/Rejected by",
+      "search": "Search by volunteer, activity or event",
+      "found_one": "{{count}} entry found",
+      "found_other": "{{count}} entries found"
     },
     "modal": {
-      "title": "Arguments for rejection",
-      "description": "Send a message to the volunteer explaining the reason for refusal.",
-      "reject": "Reject without message "
+      "title": "Explain the rejection",
+      "description": "Write why you reject these hours. The volunteer sees it in the app and by email."
     },
     "side_panel": {
       "reject": "Move to rejected",
@@ -624,54 +1257,85 @@
       "title": "Activity sheet",
       "event": "At the event",
       "created_by": "Registered by",
-      "registration_date": "Date of registration hours",
+      "registration_date": "Hours registration date",
       "approved_by": "Approved by",
-      "approve_date": "Approval date hours",
+      "approve_date": "Hours approval date",
       "rejected_by": "Rejected by",
-      "reject_date": "Reject hours date",
+      "reject_date": "Hours rejection date",
       "reject_reason": "Reason for rejection",
-      "mention": "Mention"
+      "mention": "Note"
     },
     "form": {
       "description": "Choose the event for which you want to add volunteer hours",
       "volunteer": {
-        "required": "Choice of volunteer is mandatory"
+        "required": "Choose the volunteer"
       },
       "task": {
-        "required": "Choice of task is mandatory"
+        "required": "Choose the activity"
       },
       "date": {
-        "required": "Date is mandatory"
+        "required": "The date is required"
       },
       "hours": {
-        "required": "The number of hours is compulsory",
+        "required": "The number of hours is required",
         "min": "The number of hours must be greater than 0",
-        "max": "The number of hours must be less than {{value}}",
-        "integer": "The number of hours must be whole"
+        "max": "At most {{value}} hours in a day",
+        "integer": "The number of hours must be a whole number"
       },
       "submit": {
         "messages": {
           "add": "Volunteer hours successfully added",
-          "edit": "Volunteer hours data successfully amended",
+          "edit": "The volunteer hours were updated",
           "approve": "Volunteer hours have been approved",
           "reject": "Volunteer hours were rejected"
         }
       }
     },
     "errors": {
-      "no_data": "Volunteer hours could not be uploaded",
+      "no_data": "The volunteer hours could not be loaded",
       "ACTIVITY_LOG_001": "Activity not found!",
-      "ACTIVITY_LOG_002": "Volunteer must have profile to log in hours",
-      "ACTIVITY_LOG_003": "No changes can be made to requests in Approved or Rejected status"
+      "ACTIVITY_LOG_002": "The volunteer must have a profile to log hours",
+      "ACTIVITY_LOG_003": "No changes can be made to requests in Approved or Rejected status",
+      "ACTIVITY_LOG_005": "Hours can only be added to an active volunteer",
+      "ACTIVITY_LOG_006": "Write why you reject these hours",
+      "ACTIVITY_LOG_007": "The activity date cannot be in the future.",
+      "ACTIVITY_LOG_008": "A volunteer cannot have more than 24 hours in a day.",
+      "ACTIVITY_LOG_009": "These hours are already logged for the volunteer on the same day.",
+      "ACTIVITY_LOG_010": "Hours cannot be logged for an unpublished (draft) event."
     },
-    "download_file_name": "Volunteering hours history.xlsx"
+    "download_file_name": "Volunteering hours history.xlsx",
+    "counters": {
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "pending": {
+        "label": "Pending hours",
+        "info": "Waiting for your approval"
+      },
+      "approved": {
+        "label": "Approved hours",
+        "info": "Count in the volunteers' history"
+      },
+      "rejected": {
+        "label": "Rejected hours",
+        "info": "The volunteer got the reason"
+      }
+    },
+    "page": {
+      "add_title": "Add volunteering hours",
+      "add_subtitle": "Hours you add are approved right away",
+      "form_title": "Activity details",
+      "form_subtitle": "The volunteer, the activity, the date and the number of hours"
+    }
   },
   "actions_archive": {
     "card_title": "Action history",
-    "area": "Type Action",
+    "area": "Action type",
     "author": "Author",
     "filters": {
-      "execution": "Action period"
+      "execution": "Action period",
+      "search": "Search by volunteer, event, announcement or category",
+      "found_one": "{{count}} action found",
+      "found_other": "{{count}} actions found"
     },
     "UPDATE_ORGANIZATION_PROFILE": {
       "label": "Update Organization Profile",
@@ -680,7 +1344,7 @@
     "CREATE_ORGANIZATION_STRUCTURE": {
       "label": "Create Organization Structure",
       "branch": "A branch has been created under the name <inlineLink>{{organizationStructureName}}</inlineLink>.",
-      "department": "The department named <inlineLink>{{organizationStructureName}}</inlineLink>.",
+      "department": "The department named <inlineLink>{{organizationStructureName}}</inlineLink> has been created.",
       "role": "The role has been created with the name <inlineLink>{{organizationStructureName}}</inlineLink>."
     },
     "UPDATE_ORGANIZATION_STRUCTURE": {
@@ -715,25 +1379,29 @@
       "label": "Update Volunteer Profile",
       "description": "Volunteer profile <inlineLink>{{volunteerName}}</inlineLink> has been modified."
     },
+    "DELETE_VOLUNTEER": {
+      "label": "Delete Volunteer",
+      "description": "The volunteer {{volunteerName}} was deleted, together with {{activityLogs}} hour entries, {{contracts}} documents and {{registrations}} event registrations."
+    },
     "REGISTER_ACTIVITY_LOG": {
-      "label": "Register Activity Log",
+      "label": "Log Volunteer Hours",
       "description": "Volunteer <inlineLink>{{volunteerName}}</inlineLink> logged volunteer hours."
     },
     "CHANGE_ACTIVITY_LOG_STATUS": {
-      "label": "Change Activity Log Status",
+      "label": "Change Volunteer Hours Status",
       "rejected": "Volunteer hours for <inlineLink>{{volunteerName}}</inlineLink> have been rejected",
       "approved": "Volunteer hours for <inlineLink>{{volunteerName}}</inlineLink> have been approved"
     },
     "CREATE_ACTIVITY_TYPE": {
-      "label": "Create Activity Type",
+      "label": "Create Activity Category",
       "description": "Category of activity <inlineLink>{{activityTypeName}}</inlineLink> has been created."
     },
     "UPDATE_ACTIVITY_TYPE": {
-      "label": "Update Activity Type",
+      "label": "Update Activity Category",
       "description": "Category of activity <inlineLink>{{activityTypeName}}</inlineLink> has been modified."
     },
     "CHANGE_ACTIVITY_TYPE_STATUS": {
-      "label": "Change Activity Type Status",
+      "label": "Change Activity Category Status",
       "description": "Activity category status <inlineLink>{{activityTypeName}}</inlineLink> has been changed from {{oldStatus}} to {{newStatus}}."
     },
     "CREATE_EVENT": {
@@ -741,7 +1409,7 @@
       "description": "Event <inlineLink>{{eventName}}</inlineLink> was created."
     },
     "UPDATE_EVENT": {
-      "label": "Event Update",
+      "label": "Update Event",
       "description": "Event <inlineLink>{{eventName}}</inlineLink> has been modified."
     },
     "DELETE_EVENT": {
@@ -758,7 +1426,7 @@
     },
     "DELETE_ANNOUNCEMENT": {
       "label": "Delete Announcement",
-      "description": "The ad {{announcementTitle}} has been deleted."
+      "description": "The announcement {{announcementTitle}} has been deleted."
     },
     "PUBLISH_ANNOUNCEMENT": {
       "label": "Publish Announcement",
@@ -775,29 +1443,130 @@
     "REJECT_CONTRACT": {
       "label": "Reject Contract",
       "description": "Contract number <inlineContractLink>{{contractNumber}}</inlineContractLink> for <inlineLink>{{volunteerName}}</inlineLink> has been rejected"
+    },
+    "subtitle": "Who changed what in the organization, and when",
+    "card_subtitle": "Every action in the organization, latest first",
+    "areas": {
+      "hours": "Hours",
+      "activity_types": "Categories",
+      "volunteers": "Volunteers",
+      "organization": "Organization",
+      "announcements": "Announcements",
+      "events": "Events",
+      "documents": "Documents",
+      "team": "Team"
+    },
+    "DISABLE_ADMIN": {
+      "label": "Disable Admin",
+      "description": "Admin <inlineLink>{{adminName}}</inlineLink> was disabled."
+    },
+    "UPDATE_ACTIVITY_LOG": {
+      "label": "Update Volunteer Hours",
+      "description": "The volunteer hours of <inlineLink>{{volunteerName}}</inlineLink> were edited."
+    },
+    "CANCEL_ACTIVITY_LOG": {
+      "label": "Delete Volunteer Hours",
+      "description": "The volunteer <inlineLink>{{volunteerName}}</inlineLink> deleted pending volunteer hours."
+    },
+    "UPDATE_ANNOUNCEMENT": {
+      "label": "Update Announcement",
+      "description": "The announcement <inlineLink>{{announcementTitle}}</inlineLink> was edited."
+    },
+    "CHANGE_ANNOUNCEMENT_STATUS": {
+      "label": "Change Announcement Status",
+      "description": "The status of the announcement <inlineLink>{{announcementTitle}}</inlineLink> changed from {{oldStatus}} to {{newStatus}}."
+    },
+    "CREATE_ACCESS_CODE": {
+      "label": "Create Access Code",
+      "description": "The access code <inlineLink>{{accessCode}}</inlineLink> was created."
+    },
+    "UPDATE_ACCESS_CODE": {
+      "label": "Update Access Code",
+      "description": "The access code <inlineLink>{{accessCode}}</inlineLink> was edited."
+    },
+    "DELETE_ACCESS_CODE": {
+      "label": "Delete Access Code",
+      "description": "The access code {{accessCode}} was deleted."
+    },
+    "ENABLE_ADMIN": {
+      "label": "Enable Admin",
+      "description": "Admin <inlineLink>{{adminName}}</inlineLink> was enabled."
+    },
+    "NGOHUB_ADMIN_JOINED": {
+      "label": "New admin through NGO Hub",
+      "description": "<inlineLink>{{adminName}}</inlineLink> logged in with the organization's NGO Hub account and became an admin."
+    },
+    "NGOHUB_ADMIN_REVOKED": {
+      "label": "NGO Hub admin access removed",
+      "description": "Access for <inlineLink>{{adminName}}</inlineLink> was removed from the \"It was not us\" email."
     }
   },
   "dashboard": {
-    "statistics_card": {
-      "activity_log": {
-        "label": "See hours awaiting approval",
-        "info": "{{value}} hours on hold"
+    "see_all": "See all",
+    "statistics": {
+      "volunteers": {
+        "label": "Active volunteers",
+        "info_one": "{{count}} new request",
+        "info_other": "{{count}} new requests",
+        "action": "See volunteers",
+        "subtitle": "active members of the organization"
       },
-      "volunteer": {
-        "label": "See requests",
-        "info": "{{value}} applications"
+      "events": {
+        "label": "Upcoming events",
+        "action": "See events",
+        "subtitle": "planned events"
+      },
+      "contracts": {
+        "label": "Contracts expiring",
+        "action": "See contracts",
+        "subtitle": "in the next 30 days"
+      },
+      "hours": {
+        "label": "Volunteering hours",
+        "info_one": "{{count}} hour to approve",
+        "info_other": "{{count}} hours to approve",
+        "action": "See hours to approve",
+        "subtitle": "approved hours in total"
       }
     },
-    "line_chart": {
-      "title": "Number of volunteers"
+    "upcoming_events": {
+      "title": "Upcoming events",
+      "empty": "No events scheduled.",
+      "going_capacity": "{{going}}/{{capacity}} registered",
+      "going": "{{going}} registered",
+      "subtitle": "The next planned events"
     },
-    "pie_chart": {
-      "title": "Organization volunteer statistics"
+    "announcement_responses": {
+      "title": "Announcement responses",
+      "empty": "No responses to announcements yet.",
+      "on": "on \"{{name}}\"",
+      "subtitle": "Latest responses to announcements"
+    },
+    "subtitle": "Volunteer activity at a glance",
+    "quick_actions": {
+      "title": "Quick actions",
+      "add_volunteer": "Add volunteer",
+      "add_event": "Create event",
+      "add_announcement": "Create announcement",
+      "add_hours": "Add hours",
+      "subtitle": "Frequently used commands",
+      "manage_contracts": "Manage contracts"
+    },
+    "pending": {
+      "title": "Pending approvals",
+      "subtitle": "Requests waiting for your decision",
+      "review": "Review",
+      "volunteers": "Join requests",
+      "hours": "Volunteer hours",
+      "events": "Event registrations",
+      "count_one": "{{count}} request",
+      "count_other": "{{count}} requests",
+      "none": "No requests are waiting for your decision."
     }
   },
   "documents": {
     "title": "Volunteer contracts",
-    "description": "View the list of all your volunteer contracts in VIC. The volunteer contract has a predefined structure. You can create multiple contract templates (e.g. volunteer contract &gt;16 years, volunteer contract &lt;16 years).",
+    "description": "The contracts your volunteers signed. A contract is signed outside VIC, then you upload it here as a PDF, with its period.",
     "templates": {
       "table": {
         "header": {
@@ -824,18 +1593,18 @@
     "template": {
       "add": {
         "heading": "Add template",
-        "card_header": "Template contract",
+        "card_header": "Contract template",
         "form": {
           "name": {
             "label": "Template name",
             "placeholder": "Contract 2023",
-            "required": "The name is mandatory",
+            "required": "The name is required",
             "min": "The name can be a minimum of {{value}} characters",
             "max": "The name can have a maximum of {{value}} characters"
           },
           "contract": {
             "label": "Upload document",
-            "required": "The contract is binding",
+            "required": "The contract is required",
             "format": "Template must have .pdf or .doc extension"
           },
           "submit": {
@@ -848,7 +1617,7 @@
       },
       "edit": {
         "heading": "Edit template",
-        "card_header": "Template contract",
+        "card_header": "Contract template",
         "form": {
           "submit": {
             "success": "The template has been updated!",
@@ -869,44 +1638,54 @@
       "filters": {
         "start_date": "Contract period start date",
         "end_date": "Contract end date",
-        "status": "Contract status"
+        "status": "Contract status",
+        "type": "Document type"
       },
       "actions": {
-        "download": "Download approved",
-        "add": "Generate contract"
+        "download": "Download table",
+        "add": "Generate contract",
+        "upload": "Upload contract",
+        "certificate": "Generate certificate"
       },
       "headers": {
         "contract_number": "Contract number",
-        "volunteer": "Voluntar",
+        "volunteer": "Volunteer",
         "status": "Status",
         "start_date": "Start date",
-        "end_date": "End date"
+        "end_date": "End date",
+        "period": "Period"
       },
-      "download": "Contracts.xlsx"
+      "download": "Contracts.xlsx",
+      "period_open": "from {{start}}, no end date",
+      "issued_on": "issued on {{date}}",
+      "empty": {
+        "title": "No contracts yet",
+        "description": "Upload a contract signed with a volunteer to see it here."
+      }
     },
     "contract": {
       "add": {
         "form": {
           "volunteer": {
-            "label": "Voluntar*",
-            "required": "Choice of volunteer is mandatory"
+            "label": "Volunteer*",
+            "required": "Choose the volunteer"
           },
           "template": {
             "label": "Template*",
-            "required": "Choice of template is mandatory"
+            "required": "Choose the template"
           },
           "contract_number": {
             "label": "Contract number*",
-            "required": "The number is mandatory",
+            "required": "The number is required",
             "max": "The number must have a maximum of 9 characters"
           },
           "start_date": {
             "label": "Contract start date*",
-            "required": "Start date is mandatory"
+            "required": "The start date is required"
           },
           "end_date": {
             "label": "Contract end date*",
-            "required": "End date is mandatory"
+            "required": "The end date is required"
           }
         },
         "submit": {
@@ -919,12 +1698,8 @@
         }
       },
       "status": {
-        "PENDING_VOLUNTEER": "Voluntary validation",
-        "PENDING_ADMIN": "NGO validation",
-        "REJECTED": "Rejected",
-        "ACTIVE": "Activ",
-        "CLOSED": "Closed",
-        "NOT_STARTED": "Not yet"
+        "SIGNED": "Signed",
+        "EXPIRED": "Expired"
       },
       "period": "Contract period",
       "signed": "Physically signed",
@@ -940,12 +1715,12 @@
         "reject_no_message": "Refuse without message"
       },
       "reject_modal": {
-        "title": "Arguments for rejection",
-        "description": "Send a message to the volunteer explaining the reason for refusal."
+        "title": "Explain the rejection",
+        "description": "Send the volunteer a message explaining why the contract is rejected."
       },
       "delete_modal": {
         "title": "Are you sure you want to delete this contract?",
-        "description": "View the list of all your volunteer contracts in VIC. The volunteer contract has a predefined structure. You can create multiple contract templates (e.g. volunteer contract &gt;16 years, volunteer contract &lt;16 years)."
+        "description": "The contract is removed from the organization's list and from the volunteer's app. This cannot be undone."
       },
       "submit": {
         "confirm": "The contract has been confirmed",
@@ -955,12 +1730,51 @@
           "CONTRACT_002": "The contract was not found!",
           "CONTRACT_001": "Contract upload error!",
           "CONTRACT_003": "Document upload error!",
-          "CONTRACT_006": "You cannot delete a contract that has already been approved!"
+          "CONTRACT_006": "You cannot delete a contract that has already been approved!",
+          "CONTRACT_008": "The contract must be a PDF file",
+          "CONTRACT_009": "The end date must be after the start date",
+          "VOLUNTEER_007": "An inactive or blocked volunteer's contracts can no longer change"
         }
       },
       "upload": {
         "title": "Upload signed contract",
         "description": "View the list of all your volunteer contracts in VIC. The volunteer contract has a predefined structure. You can create multiple contract templates (e.g. volunteer contract &gt;16 years, volunteer contract &lt;16 years)."
+      },
+      "expiring_soon": "Expires soon",
+      "upload_form": {
+        "title": "Upload a signed contract",
+        "description": "Upload the PDF the volunteer signed and the period it is valid for.",
+        "volunteer": "Volunteer*",
+        "volunteer_required": "Pick the volunteer",
+        "file": "Signed contract (PDF)*",
+        "file_hint": "PDF, at most 10 MB",
+        "file_rejected": "The file must be a PDF of at most 10 MB",
+        "file_required": "Upload the signed PDF",
+        "start_date": "Start date*",
+        "start_required": "The start date is required",
+        "end_date": "End date",
+        "end_date_hint": "Leave empty if it does not expire",
+        "end_after_start": "The end date must be after the start date",
+        "contract_number": "Contract number",
+        "number_max": "The number can have at most 50 characters",
+        "submit": "Upload",
+        "success": "The contract was uploaded",
+        "type": "Document type",
+        "certificate": {
+          "title": "Upload signed certificate",
+          "description": "Upload the signed and stamped certificate PDF. It shows in the volunteer's documents.",
+          "file": "Signed certificate (PDF)*",
+          "file_required": "Upload the signed PDF",
+          "file_rejected": "The file must be a PDF of at most 10 MB",
+          "start_date": "Issue date*",
+          "start_required": "The issue date is required",
+          "contract_number": "Registration number",
+          "success": "The certificate was uploaded"
+        }
+      },
+      "type": {
+        "CONTRACT": "Contract",
+        "CERTIFICATE": "Certificate"
       }
     },
     "popover": {
@@ -970,6 +1784,796 @@
       "remove": "Remove",
       "remove_from_list": "Remove from list",
       "confirm": "Confirm and sign"
+    },
+    "certificate": {
+      "form": {
+        "title": "Generate certificate",
+        "description": "Fill in the details and download the certificate as a PDF. Once signed and stamped, upload it to the volunteer's documents.",
+        "volunteer": "Volunteer*",
+        "volunteer_required": "Choose the volunteer",
+        "hours": "Total volunteering hours*",
+        "hours_hint": "{{hours}} hours approved in VIC, since {{since}}. You can change the total.",
+        "hours_required": "Fill in the hours",
+        "hours_min": "The hours cannot be negative",
+        "purpose": "Purpose*",
+        "purpose_placeholder": "E.g. university application",
+        "purpose_required": "Fill in the purpose",
+        "purpose_max": "The purpose can have at most 250 characters",
+        "registration_number": "Registration number*",
+        "number_required": "Fill in the registration number",
+        "number_max": "The number can have at most 50 characters",
+        "issue_date": "Issue date*",
+        "date_required": "The issue date is required",
+        "submit": "Generate PDF",
+        "success": "The certificate was generated. Download it, sign it, then upload it from \"Upload contract\" as a certificate."
+      }
+    },
+    "page": {
+      "title": "Contracts and documents",
+      "subtitle": "Your volunteers' contracts and certificates, uploaded signed, with their period",
+      "counters": {
+        "SIGNED": {
+          "label": "Signed contracts",
+          "info": "active"
+        },
+        "EXPIRED": {
+          "label": "Expired",
+          "info": "need renewal"
+        },
+        "EXPIRING_SOON": {
+          "label": "Expiring soon",
+          "info": "end within the next 30 days"
+        }
+      },
+      "filters": {
+        "title": "Filters and search",
+        "subtitle": "Quickly find a contract or a certificate",
+        "search": "Search by volunteer, email or number",
+        "all_statuses": "All statuses",
+        "all_types": "All types",
+        "found_one": "{{count}} document found",
+        "found_other": "{{count}} documents found"
+      },
+      "headers": {
+        "volunteer": "Volunteer",
+        "document": "Document",
+        "period": "Period",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "number": "No. {{number}}",
+      "no_number": "no number",
+      "view": "View",
+      "pdf": "PDF",
+      "how": {
+        "title": "How it works",
+        "upload": {
+          "title": "Upload",
+          "items": [
+            "The contract is signed outside VIC, on paper or electronically.",
+            "You upload it here as a PDF, with its number and period.",
+            "The volunteer sees it right away in the app, under Documents.",
+            "Certificates are generated in VIC from the approved hours, signed and uploaded the same way."
+          ]
+        },
+        "status": {
+          "title": "Statuses",
+          "items": [
+            "Signed: the contract is active and within its period.",
+            "Expiring soon: less than a month until the end.",
+            "Expired: the period has ended; upload a new contract."
+          ]
+        }
+      }
+    },
+    "models": {
+      "button": "Templates",
+      "title": "Contract templates",
+      "description": "Blank contract models you download, fill in and sign outside VIC. You then upload the signed contract with \"Upload contract\".",
+      "empty": "You have not uploaded any template yet.",
+      "add": "Add template",
+      "name": "Name",
+      "file": "PDF file",
+      "file_hint": "PDF, at most 10 MB",
+      "name_required": "The name has at least 2 characters",
+      "file_required": "Choose the PDF file",
+      "upload": "Upload template",
+      "download": "Download",
+      "delete": "Delete",
+      "uploaded": "The template was uploaded",
+      "deleted": "The template was deleted",
+      "upload_error": "The template could not be uploaded. Make sure it is a PDF.",
+      "delete_error": "The template could not be deleted"
+    },
+    "viewer": {
+      "download": "Download",
+      "print": "Print",
+      "zoom_in": "Zoom in",
+      "zoom_out": "Zoom out",
+      "page_of": "{{page}} / {{total}}",
+      "page_label": "Page {{page}} of {{total}}",
+      "render_error": "This document cannot be shown here. You can download it.",
+      "download_error": "The document could not be downloaded. Please try again.",
+      "error_title": "The document could not be opened",
+      "error": "Check your connection and try again. If it keeps happening, the document may be missing."
     }
+  },
+  "auth": {
+    "errors": {
+      "AUTH_001": "Wrong email or password.",
+      "AUTH_002": "Too many wrong attempts. The account is locked for 15 minutes.",
+      "AUTH_003": "Your email address is not confirmed yet. Check your inbox.",
+      "AUTH_004": "The account is disabled or the organization is suspended.",
+      "AUTH_005": "The link or code is no longer valid.",
+      "AUTH_006": "Too many wrong codes. Ask for a new one.",
+      "AUTH_007": "The password does not meet the rules.",
+      "AUTH_008": "Your session expired. Please log in again.",
+      "AUTH_009": "An account with this email already exists.",
+      "AUTH_010": "Too many requests. Try again in a minute.",
+      "AUTH_011": "The app version is too old.",
+      "AUTH_012": "This is a volunteer account. Use the VIC mobile app.",
+      "AUTH_013": "Signing in with this account failed.",
+      "AUTH_014": "There is no admin account with this account's email. Use your organization email or register your organization.",
+      "AUTH_015": "The code is not correct. Check your email and try again.",
+      "AUTH_016": "Your VIC account belongs to another organization than the one in NGO Hub.",
+      "AUTH_017": "Only NGO Hub admins can join directly. Ask an admin of your organization in VIC for an invite.",
+      "AUTH_018": "Your VIC account is already linked to another NGO Hub account.",
+      "AUTH_019": "Logging in with NGO Hub failed or expired. Please try again.",
+      "AUTH_020": "Logging in with NGO Hub is not available right now.",
+      "AUTH_021": "Another registration in VIC, not checked yet, uses your organization's CUI. The VIC team has been told and will check it; you will be able to log in with NGO Hub after that."
+    },
+    "maintenance": {
+      "title": "VIC is under maintenance",
+      "description": "We are updating the login system. We'll be back in a few hours.",
+      "retry": "Try again"
+    },
+    "session_ended": "Your session expired. Please log in again.",
+    "open_app": "Open the app",
+    "expired_link": {
+      "description": "This link is no longer valid: it expired or was already used.",
+      "resend": "Send me a new link",
+      "sent": "If the link can be renewed, we sent a new one. Check your email.",
+      "new_login": "Ask for a new link on the login page",
+      "why": "For your safety, a link works only once and only for a short time.",
+      "back_to_login": "Back to login"
+    },
+    "shell": {
+      "headline": "Your organization's volunteers, in one place",
+      "description": "VIC is the free platform NGOs use to manage their volunteers, events, volunteering hours and contracts.",
+      "points": {
+        "volunteers": "Sign-up requests, profiles and teams, all in one list",
+        "hours": "Volunteering hours sent from the app and approved by you",
+        "free": "Free for non-governmental organizations in Romania"
+      },
+      "footer": "VIC · Volunteer Manager, a Code for Romania project"
+    },
+    "access_blocked": {
+      "title": "Access to your account was stopped",
+      "description": "Your organization was suspended by the VIC team or your admin account was disabled. Contact the VIC team or another admin of your organization for details.",
+      "back_to_login": "Back to login"
+    }
+  },
+  "login": {
+    "title": "Log in",
+    "description": "Enter the email of your admin account. We'll send you a link to log in, no password needed.",
+    "migration_notice": "Had a VIC account before the switch? Enter your email below and we'll email you a login link. You no longer need a password.",
+    "form": {
+      "email": {
+        "label": "Email",
+        "invalid": "The email address is not valid",
+        "required": "Email is required",
+        "placeholder": "name@organization.org"
+      }
+    },
+    "submit": "Send login link",
+    "sent": {
+      "title": "Check your email",
+      "description": "If {{email}} has an admin account, we sent a login link. It is valid for 15 minutes and can be used once.",
+      "hint": "Can't find it? Check Spam or Promotions too.",
+      "again": "Send again",
+      "again_done": "We sent a new link.",
+      "other_email": "Use another email"
+    },
+    "no_account": "Your organization has no account?",
+    "register": "Register your organization",
+    "errors": {
+      "generic": "Login failed. Please try again."
+    },
+    "volunteer_account": {
+      "title": "This is a volunteer account",
+      "description": "Volunteers use the VIC mobile app. The web platform is for organization admins.",
+      "open_app": "Open the app"
+    },
+    "no_password": "No password: you get a link by email, valid for 15 minutes.",
+    "social": {
+      "google": "Continue with Google",
+      "apple": "Continue with Apple",
+      "or": "or with your email"
+    },
+    "ngohub": "Continue with NGO Hub"
+  },
+  "login_link": {
+    "title": {
+      "login": "Log in to VIC",
+      "transition": "VIC has a new login",
+      "invite": "Welcome to {{organization}}"
+    },
+    "description": {
+      "login": "Continue to log in as {{email}}.",
+      "transition": "From now on you log in to VIC with a link we email you, no password. Continue to log in as {{email}}.",
+      "invite": "You were invited as an admin. Continue to log in as {{email}}. Next time, log in with your email from the login page."
+    },
+    "submit": "Log in",
+    "expired_title": "This link is no longer valid",
+    "volunteer": {
+      "title": "Use the VIC app",
+      "open_app": "This is a volunteer account",
+      "description": "Volunteers log in to the VIC mobile app with their email and a code we email them."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    },
+    "single_use": "The link works only once."
+  },
+  "confirm_email": {
+    "title": "Confirming your email",
+    "failed_title": "Link no longer valid",
+    "done": {
+      "title": "Email confirmed",
+      "open_app": "Email confirmed. Open the app and log in."
+    },
+    "wait": "This takes just a few seconds."
+  },
+  "landing": {
+    "title": "Manage your volunteers in one place",
+    "subtitle": "VIC helps organizations recruit volunteers, plan events and keep track of volunteering hours and contracts, for free.",
+    "login": "Log in",
+    "register": "Register your organization",
+    "features": {
+      "volunteers": {
+        "title": "Volunteers",
+        "description": "Access codes, requests and profiles of the people who help you."
+      },
+      "events": {
+        "title": "Events",
+        "description": "Publish events and see who is coming."
+      },
+      "hours": {
+        "title": "Volunteering hours",
+        "description": "Volunteers log their hours, you approve them."
+      },
+      "documents": {
+        "title": "Contracts",
+        "description": "Signed contracts are uploaded to VIC with their period, so you always know what expires."
+      }
+    },
+    "volunteers": {
+      "title": "Are you a volunteer?",
+      "description": "Volunteers use the VIC mobile app."
+    },
+    "footer": "VIC · Volunteer Manager, a Code for Romania project"
+  },
+  "not_found": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Go to the home page",
+    "back": "Back"
+  },
+  "register_organization": {
+    "title": "Register your organization",
+    "description": "After you confirm your email you can set everything up. The VIC team then validates the organization before volunteers can see it.",
+    "organization_card": "Organization",
+    "admin_card": "First administrator",
+    "admin_card_description": "You will manage the organization in VIC and can invite other administrators.",
+    "form": {
+      "required": "Field is required",
+      "min": "At least {{value}} characters",
+      "max": "At most {{value}} characters",
+      "email_invalid": "The email address is not valid",
+      "website_invalid": "Enter a full address, starting with https://",
+      "tax_id_invalid": "The tax ID is not valid. Check the digits; it may start with RO, spaces do not matter.",
+      "name": {
+        "label": "Organization name"
+      },
+      "taxId": {
+        "label": "Tax ID (CUI)"
+      },
+      "email": {
+        "label": "Organization email"
+      },
+      "phone": {
+        "label": "Organization phone"
+      },
+      "address": {
+        "label": "Headquarters address (optional)"
+      },
+      "website": {
+        "label": "Website or social page (optional)"
+      },
+      "description": {
+        "label": "Description for volunteers (optional, 50 to 250 characters)",
+        "length": "The description has 50 to 250 characters"
+      },
+      "logo": {
+        "label": "Logo (optional)",
+        "hint": "PNG or JPG, at most 5 MB",
+        "rejected": "The logo must be a PNG or JPG of at most 5 MB"
+      },
+      "firstName": {
+        "label": "First name"
+      },
+      "lastName": {
+        "label": "Last name"
+      },
+      "adminEmail": {
+        "label": "Your email (your login)"
+      },
+      "adminPhone": {
+        "label": "Your phone"
+      },
+      "terms": {
+        "label": "I agree with the",
+        "terms": "terms and conditions",
+        "and": "and the",
+        "privacy": "privacy policy",
+        "required": "You must accept the terms"
+      },
+      "declaration": {
+        "title": "Self-declaration",
+        "declaresRegisteredNgo": "I declare on my own responsibility that the organization is an NGO registered in Romania and that the data entered is correct.",
+        "declaresRepresentative": "I am entitled to represent the organization and to create this account on its behalf.",
+        "required": "Tick the declaration to continue",
+        "description": "Tick both declarations to send the registration."
+      }
+    },
+    "submit": "Register",
+    "has_account": "Already have an account?",
+    "login": "Log in",
+    "success": {
+      "title": "Confirm your email to activate {{organization}}",
+      "description": "We sent a link to {{email}}. Open it to confirm the address and log in.",
+      "login": "Go to login",
+      "next": {
+        "confirm": "Open the link in the email to confirm the address and log in.",
+        "validation": "The VIC team checks the tax ID and validates the organization.",
+        "volunteers": "Once validated, volunteers can find the organization in the app."
+      }
+    },
+    "errors": {
+      "generic": "The registration failed. Check the fields and try again."
+    },
+    "organization_card_description": "The NGO's official details. The VIC team checks the tax ID (CUI).",
+    "validation_note": "After you confirm your email, the VIC team checks the organization's tax ID. Until it is validated, volunteers can't see the organization."
+  },
+  "team": {
+    "title": "Team",
+    "description": "Your organization's admins: who has access, who has a pending invite and who is disabled.",
+    "add_admin": "Add admin",
+    "you": "you",
+    "transition_link": "VIC (new login)",
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "status": "Status",
+      "last_login": "Last login",
+      "last_invite": "Last invite"
+    },
+    "status": {
+      "active": "Active",
+      "invite_sent": "Invite sent, expires in {{days}} days",
+      "invite_expired": "Invite expired",
+      "disabled": "Disabled",
+      "no_login": "No login yet"
+    },
+    "actions": {
+      "send_invite": "Send invite",
+      "disable": "Disable",
+      "enable": "Enable"
+    },
+    "confirm": {
+      "invite": {
+        "title": "Send invite",
+        "description": "Send {{name}} a login link at {{email}}? Any earlier invite stops working.",
+        "button": "Send"
+      },
+      "disable": {
+        "title": "Disable administrator",
+        "description": "{{name}} will be logged out and will not be able to log in until enabled again.",
+        "button": "Disable"
+      },
+      "enable": {
+        "title": "Enable administrator",
+        "description": "{{name}} can log in again. No email is sent; if they never logged in, send them an invite.",
+        "button": "Enable"
+      }
+    },
+    "toast": {
+      "invite_sent": "Invite sent to {{email}}",
+      "disabled": "{{name}} was disabled",
+      "enabled": "{{name}} was enabled"
+    },
+    "form": {
+      "description": "We'll email them a link to log in.",
+      "firstName": "First name*",
+      "lastName": "Last name*",
+      "email": "Email*",
+      "phone": "Phone*",
+      "required": "Field is required",
+      "email_invalid": "The email address is not valid",
+      "cancel": "Cancel",
+      "submit": "Add and send invite",
+      "code_required": "Enter the 6-digit code from your email"
+    },
+    "errors": {
+      "load": "The team could not be loaded",
+      "too_many": "Too many invites. Try again later.",
+      "generic": "Something went wrong. Please try again.",
+      "USER_001": "This admin no longer exists. Reload the page."
+    },
+    "status_short": {
+      "active": "Active",
+      "invite_sent": "Invite sent",
+      "invite_expired": "Invite expired",
+      "disabled": "Disabled",
+      "no_login": "No login yet"
+    },
+    "counters": {
+      "active": {
+        "label": "Active admins",
+        "info": "Can log in"
+      },
+      "pending": {
+        "label": "Pending invites",
+        "info": "Have not logged in yet"
+      },
+      "disabled": {
+        "label": "Disabled admins",
+        "info": "No access until re-enabled"
+      }
+    },
+    "list": {
+      "title_one": "{{count}} admin",
+      "title_other": "{{count}} admins",
+      "subtitle": "Resend the invite or disable an account from the row's menu."
+    }
+  },
+  "validation": {
+    "title": "NGO validation",
+    "description": "Organizations that confirmed their email and wait for validation. Check the tax ID (CUI) before validating.",
+    "columns": {
+      "name": "Organization",
+      "tax_id": "Tax ID (CUI)",
+      "registered_on": "Registered on",
+      "first_admin": "First admin"
+    },
+    "actions": {
+      "validate": "Validate",
+      "suspend": "Suspend"
+    },
+    "confirm": {
+      "validate": {
+        "title": "Validate organization",
+        "description": "{{name}} becomes visible to volunteers and can add volunteers, create events and log hours."
+      },
+      "suspend": {
+        "title": "Suspend organization",
+        "description": "No administrator of {{name}} will be able to log in until it is unsuspended."
+      }
+    },
+    "toast": {
+      "validate": "{{name}} was validated",
+      "suspend": "{{name}} was suspended"
+    },
+    "errors": {
+      "load": "The organizations could not be loaded",
+      "generic": "Something went wrong. Please try again."
+    },
+    "stats": {
+      "pending": "Waiting for validation",
+      "pending_info": "Check the tax ID and decide",
+      "active": "Active organizations",
+      "suspended": "Suspended organizations",
+      "see_all": "See all"
+    },
+    "list_title_one": "{{count}} organization to validate",
+    "list_title_other": "{{count}} organizations to validate",
+    "list_title_zero": "No organization to validate",
+    "cui_hint": "Validation is based on the tax ID (CUI).",
+    "cui_check": "Check the tax ID in the public NGO registry before validating.",
+    "empty": {
+      "title": "No organization is waiting for validation",
+      "description": "New organizations show up here once they confirm their email address."
+    },
+    "registered": "Registered on {{date}}",
+    "waiting_today": "waiting since today",
+    "waiting_days_one": "waiting for a day",
+    "waiting_days_other": "waiting for {{count}} days",
+    "pending_badge": "Pending",
+    "fields": {
+      "contact": "Organization contact",
+      "address": "Address",
+      "website": "Website",
+      "description": "Description",
+      "declarations": "Self-declarations"
+    },
+    "declarations": {
+      "registered_ngo": "The organization is an NGO registered in Romania and the details are correct",
+      "representative": "The person who created the account may represent the organization"
+    }
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "description": "You don't have rights for this page. If you need access, ask an admin of your organization.",
+    "home": "Go to the home page"
+  },
+  "approvals": {
+    "title": "Approvals",
+    "description": "Requests waiting for the organization's decision.",
+    "pending_total_one": "One request is waiting for your decision.",
+    "pending_total_other": "{{count}} requests are waiting for your decision.",
+    "tabs": {
+      "volunteers": "Join requests",
+      "hours": "Volunteer hours",
+      "events": "Event registrations"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "counters": {
+      "volunteers": "new applications",
+      "hours": "hour requests to approve",
+      "events": "event registrations to approve"
+    },
+    "review": "Review"
+  },
+  "settings": {
+    "title": "Settings",
+    "account": {
+      "title": "Account information",
+      "description": "Your administrator account and your organization",
+      "login": "You log in with a link sent by email; the account has no password.",
+      "organization": "Organization",
+      "tax_id": "Tax ID (CUI/CIF)",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "edit_hint": "Change the organization's name, tax ID and public profile on the Organization page."
+    },
+    "organization": {
+      "edit": "Edit organization"
+    },
+    "security": {
+      "title": "Data and security",
+      "two_factor": {
+        "title": "Email code confirmation",
+        "description": "For sensitive actions (changing your email, deleting the organization account, adding an administrator, the volunteers export and the backup) we ask for a code sent by email. It is on for every account and cannot be turned off.",
+        "on": "On"
+      },
+      "code": {
+        "description": "For safety, confirm with a code sent to your email.",
+        "send": "Email me the code",
+        "resend": "Send the code again",
+        "sent": "We sent a 6-digit code to {{email}}. It is valid for 10 minutes.",
+        "label": "Confirmation code*",
+        "error": "We couldn't send the code. Try again."
+      },
+      "download_code": {
+        "description": "The file holds personal data. To keep it safe, confirm the download with a code sent to your email.",
+        "confirm": "Download",
+        "loading": "Preparing..."
+      },
+      "ngohub": {
+        "title": "NGO Hub account",
+        "linked": "Linked",
+        "linked_description": "You can also log in to VIC with “Continue with NGO Hub”, using your NGO Hub account. The email below keeps working.",
+        "not_linked": "Not linked",
+        "not_linked_description": "You log in only with the email below. If your organization uses NGO Hub, log in once with “Continue with NGO Hub” on the login page: the account is linked automatically."
+      },
+      "email": {
+        "label": "Login email",
+        "action": "Change email",
+        "title": "Change email",
+        "description": "You log in to VIC with {{email}}. We send a code to your current address and one to the new one.",
+        "new_email": "New email*",
+        "send": "Send the codes",
+        "sent": "We sent one code to {{current}} and one to {{next}}.",
+        "current_code": "Code sent to {{email}}*",
+        "new_code": "Code sent to {{email}}*",
+        "confirm": "Change email",
+        "invalid": "The email address is not valid",
+        "same": "This is already your email",
+        "codes_required": "Fill in both 6-digit codes",
+        "success": "From now on you log in with {{email}}.",
+        "error": "The email couldn't be changed. Try again."
+      },
+      "backup": {
+        "title": "Full backup",
+        "description": "All the organization's data in one Excel file: volunteers, hours, events, registrations, announcements, documents, structure and history.",
+        "action": "Backup",
+        "loading": "Preparing...",
+        "error": "The backup couldn't be downloaded."
+      },
+      "history": {
+        "title": "Change history",
+        "description": "Who changed what in the organization, and when",
+        "action": "View history"
+      },
+      "data_title": "Data management",
+      "data_description": "Export, backup and change history",
+      "account_title": "Account security",
+      "export": {
+        "title": "Export volunteer data",
+        "description": "Download the list of all volunteers as an Excel file",
+        "action": "Export",
+        "error": "The volunteers list could not be downloaded."
+      }
+    },
+    "danger": {
+      "title": "Danger zone",
+      "delete_title": "Delete the organization account",
+      "delete_description": "Permanently deletes the organization and all its data in VIC. This cannot be undone.",
+      "action": "Delete account",
+      "modal_title": "Delete the organization account for good?",
+      "modal_description": "This deletes {{name}}, its volunteers in the organization, hours, events, announcements, documents, structure, history and all administrators. Volunteers keep their VIC account. We recommend downloading the full backup first. The VIC team will be notified.",
+      "type_name": "Type the organization's name ({{name}})*",
+      "confirm": "Delete for good",
+      "error": "The account couldn't be deleted. Try again.",
+      "description": "Irreversible actions that permanently delete data"
+    },
+    "about": {
+      "title": "About and support",
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "help": "Help center",
+      "version": "Version {{version}}",
+      "description": "Useful resources and information about the platform",
+      "terms_description": "Read the platform's terms of use",
+      "privacy_description": "Find out how your data is protected",
+      "help_description": "Get help and answers to your questions"
+    },
+    "subtitle": "Configure your administrator account and your organization's settings",
+    "tabs": {
+      "account": "Account",
+      "notifications": "Notifications",
+      "security": "Data and security",
+      "about": "About and support"
+    },
+    "team": {
+      "title": "Users",
+      "description": "The people who have access to this platform",
+      "invite": "Invite a new admin",
+      "manage": "Manage team",
+      "note": "Only admins have access to the platform. Volunteers use the VIC mobile app."
+    },
+    "notifications": {
+      "title": "Notification settings",
+      "description": "Which emails VIC sends you and where",
+      "email": "Notification email",
+      "email_help": "Every email goes to the address you log in with.",
+      "list_title": "Email notifications",
+      "always_on": "Always on",
+      "items": {
+        "login": {
+          "title": "Login link",
+          "description": "You get a link every time you log in"
+        },
+        "codes": {
+          "title": "Confirmation codes",
+          "description": "To change your email, add an admin and delete the organization account"
+        },
+        "invites": {
+          "title": "Team invites",
+          "description": "When a colleague adds you as an organization admin"
+        }
+      },
+      "approvals": "Access requests, hours and event registrations waiting for you are in",
+      "approvals_link": "Approvals"
+    }
+  },
+  "super_admin": {
+    "title": "VIC administration",
+    "tabs": {
+      "organizations": "Organizations",
+      "volunteers": "Volunteers"
+    },
+    "search": {
+      "organizations": "Search by name, email or tax ID",
+      "volunteers": "Search by name, email or phone"
+    },
+    "columns": {
+      "organization": "Organization",
+      "name": "Name",
+      "tax_id": "Tax ID",
+      "contact": "Contact",
+      "status": "Status",
+      "volunteers": "Active volunteers",
+      "registered_on": "Registered on",
+      "organizations": "Organizations",
+      "account_created": "Account created on",
+      "validated_on": "Validated on"
+    },
+    "status": {
+      "all": "All",
+      "pending": "Pending validation",
+      "active": "Active",
+      "suspended": "Suspended",
+      "unconfirmed": "Email not confirmed",
+      "validation": "Awaiting validation"
+    },
+    "subtitle": {
+      "organizations": "Every organization registered in VIC, with its status",
+      "volunteers": "Every volunteer with an account in the VIC app"
+    },
+    "since": "Registered on {{date}}",
+    "review": "Review",
+    "no_organization": "No organization",
+    "found": {
+      "organizations_one": "{{count}} organization found",
+      "organizations_other": "{{count}} organizations found",
+      "volunteers_one": "{{count}} volunteer found",
+      "volunteers_other": "{{count}} volunteers found"
+    },
+    "actions": {
+      "suspend": "Suspend",
+      "unsuspend": "Reactivate"
+    },
+    "confirm": {
+      "suspend": {
+        "title": "Suspend organization",
+        "description": "No admin of {{name}} will be able to log in and the organization is hidden from volunteers until it is reactivated."
+      },
+      "unsuspend": {
+        "title": "Reactivate organization",
+        "description": "The admins of {{name}} will be able to log in again and the organization becomes visible to volunteers."
+      }
+    },
+    "toast": {
+      "suspend": "{{name}} was suspended",
+      "unsuspend": "{{name}} was reactivated"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "states": {
+    "loading": "Loading…",
+    "error_title": "The data could not be loaded",
+    "retry": "Try again"
+  },
+  "ngohub": {
+    "callback": {
+      "title": "Log in with NGO Hub",
+      "loading": "Checking your NGO Hub account…",
+      "failed_title": "Login failed",
+      "retry": "Try again with NGO Hub",
+      "back_to_login": "Back to login"
+    },
+    "register": {
+      "title": "Register your organization from NGO Hub",
+      "description": "We filled in the details from NGO Hub. Check them and complete what is missing. The organization joins VIC right away, without validation.",
+      "locked": "The CUI and your email come from NGO Hub and cannot be changed here",
+      "organization_card": "Organization",
+      "admin_card": "Admin",
+      "logo": "Use the logo from NGO Hub",
+      "submit": "Register the organization",
+      "expired_title": "The form expired",
+      "expired": "The form is valid for 30 minutes after logging in with NGO Hub and can be sent once. Log in with NGO Hub again."
+    },
+    "not_us": {
+      "title": "Remove access",
+      "description": "Someone logged in to VIC with your organization's NGO Hub account and became an admin. If you do not know this person, remove their access.",
+      "confirm": "It was not us, remove access",
+      "done_title": "Access removed",
+      "done": "This person can no longer log in to VIC. If it was a mistake, you can enable them again from the Team page.",
+      "expired": "The link is no longer valid: it expired or was already used. You can disable the person from the Team page.",
+      "back_to_login": "Go to login"
+    }
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "description": "An unexpected error happened. We have been notified and are looking into it. Reload the page and try again.",
+    "reload": "Reload the page"
   }
 }

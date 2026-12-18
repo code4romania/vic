@@ -1,7 +1,15 @@
-import { IsString } from 'class-validator';
-import { BasePaginationFilterDto } from 'src/infrastructure/base/base-pagination-filter.dto';
+import { IsOptional, IsUUID } from 'class-validator';
+import {
+  BasePaginationFilterDto,
+  SortableBy,
+} from 'src/infrastructure/base/base-pagination-filter.dto';
 
 export class GetVolunteerContractsDto extends BasePaginationFilterDto {
-  @IsString()
+  @SortableBy('createdOn', 'startDate')
+  orderBy?: string;
+
+  // One of the user's own volunteers; defaults to the one in the active organization.
+  @IsUUID()
+  @IsOptional()
   volunteerId?: string;
 }

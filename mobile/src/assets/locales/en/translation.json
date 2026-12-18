@@ -18,8 +18,12 @@
     "join": "Join",
     "select": "Select",
     "sex": "Sex {{sex_type}}",
-    "male": "Manly",
+    "sex_label": "Sex",
+    "male": "Male",
     "female": "Female",
+    "brand_band": "A Code for Romania/Commit Global project",
+    "non_binary": "Non-binary",
+    "undisclosed": "Prefer not to say",
     "register": "Register",
     "continue": "Continue",
     "save": "Save",
@@ -31,20 +35,51 @@
     "error": {
       "load_entries": "Error loading data",
       "unknown": "An unknown error has occurred",
-      "generic_error": "Data processing error, code: #{{code}}"
+      "generic_error": "Data processing error, code: #{{code}}",
+      "ORG_005": "The organization is not validated yet or is suspended. Try again later.",
+      "load_hint": "We couldn't load the data. It's not your fault, try again in a few seconds.",
+      "network": "You have no internet connection. Check it and try again.",
+      "ACTIVITY_LOG_003": "Approved or rejected hours can no longer be changed.",
+      "VOLUNTEER_007": "You are no longer an active volunteer at this organization: hours and documents can only be viewed.",
+      "VOLUNTEER_008": "The organization marked you as an inactive volunteer. Only the organization can reactivate you.",
+      "USER_007": "The account could not be deleted. Try again or write to us.",
+      "NOTIFICATIONS_001": "The notification settings were not found.",
+      "VOLUNTEER_005": "You are not a volunteer at an active organization yet. Join an organization to add hours."
     },
-    "back": "Back to"
+    "back": "Back",
+    "close": "Close",
+    "cancel": "Cancel",
+    "errors": {
+      "generic": "Error loading data"
+    },
+    "search_list": "Search the list",
+    "no_results": "No results for “{{query}}”",
+    "discard": {
+      "title": "Discard changes?",
+      "message": "The changes you haven't saved will be lost.",
+      "keep": "Keep editing",
+      "leave": "Discard"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "landing": {
-    "message": "Register in the app using one of the following ways",
-    "registered": "Already have an account?",
-    "email": "E-mail or phone",
-    "login": "Log in",
+    "message": "Log in or create an account in one of the following ways",
+    "kicker": "VIC · for volunteers",
+    "email": "Continue with email",
     "social": {
-      "facebook": "Facebook",
-      "apple": "Apple",
-      "google": "Google"
-    }
+      "google": "Continue with Google",
+      "apple": "Continue with Apple"
+    },
+    "title": "All your volunteering, in one place",
+    "subtitle": "Sign in with an account you already have. No passwords.",
+    "email_hint": "We'll send you a 6-digit code. If it's your first time, we create your account right away.",
+    "send_code": "Send the code",
+    "intro": "See the intro",
+    "terms": "Terms and privacy",
+    "footer": "A Code for Romania project, built by Commit Global",
+    "terms_link": "Terms and conditions",
+    "privacy_link": "Privacy"
   },
   "register": {
     "title": "Create account",
@@ -53,7 +88,7 @@
       "paragraph": "Fill in the fields below to register",
       "form": {
         "email": {
-          "label": "E-mail",
+          "label": "Email",
           "placeholder": "Enter your email address",
           "required": "Email is required",
           "pattern": "Email format is invalid"
@@ -62,28 +97,17 @@
           "label": "Phone",
           "placeholder": "Enter your phone",
           "length": "Phone number must have {{number}} characters",
-          "required": "Phone is mandatory",
-          "pattern": "The telephone number must contain only numbers"
-        },
-        "password": {
-          "label": "Password",
-          "placeholder": "Enter your password",
-          "required": "Password is required",
-          "pattern": "The password must contain a minimum of 8 characters, uppercase letters, lowercase letters, numbers and special characters, without spaces"
-        },
-        "confirm_password": {
-          "label": "Confirm password",
-          "placeholder": "Confirm password",
-          "required": "Password is required",
-          "match": "Passwords must be identical"
+          "required": "Phone is required",
+          "pattern": "The phone number must contain only digits"
         },
         "terms": {
-          "agree": "I agree with ",
+          "agree": "I have read and agree to the ",
           "conditions": "Terms and Conditions",
-          "and": "as well as with ",
-          "privacy_policy": "Privacy Policy ",
-          "application": "of the application",
-          "required": "You must accept the Terms, Conditions and Privacy Policy in order to proceed."
+          "and": "and the ",
+          "privacy_policy": "Privacy Policy",
+          "application": " of the VIC app.",
+          "required": "You must accept the Terms, Conditions and Privacy Policy in order to proceed.",
+          "accessibility": "I accept the Terms and Conditions and the Privacy Policy"
         }
       },
       "secondary_action": {
@@ -91,36 +115,23 @@
         "link": "Log in"
       }
     },
-    "validate_account": {
-      "heading": "Check code received by email",
-      "paragraph": "Fill in the fields below to register.",
-      "form": {
-        "code": {
-          "label": "Enter the code received by email",
-          "placeholder": "Enter the code received by email",
-          "required": "The code is mandatory",
-          "length": "The code must be 6 characters long",
-          "pattern": "The code must contain only digits"
-        }
-      }
-    },
     "create_user": {
-      "heading": "User data",
-      "paragraph": "Fill in the fields below to complete the registration.",
+      "heading": "Tell us who you are",
+      "paragraph": "Organizations need this information for the contract and certificates.",
       "form": {
         "first_name": {
           "label": "First name",
-          "placeholder": "Enter first name",
+          "placeholder": "Enter your first name",
           "required": "First name is required",
-          "min": "The first name can be a minimum of {{value}} characters",
-          "max": "The first name can have a maximum of {{value}} characters"
+          "min": "The first name must have at least {{value}} characters",
+          "max": "The first name can have at most {{value}} characters"
         },
         "last_name": {
-          "label": "Name",
-          "placeholder": "Enter your surname",
-          "required": "Surname is required",
-          "min": "The name can have a minimum of {{value}} characters",
-          "max": "The name can have a maximum of {{value}} characters"
+          "label": "Last name",
+          "placeholder": "Enter your last name",
+          "required": "Last name is required",
+          "min": "The last name must have at least {{value}} characters",
+          "max": "The last name can have at most {{value}} characters"
         },
         "county": {
           "label": "County"
@@ -129,159 +140,136 @@
           "label": "City"
         },
         "birthday": {
-          "label": "Date of birth"
+          "label": "Date of birth",
+          "required": "Date of birth is required"
         }
       }
     }
   },
   "auth": {
     "errors": {
-      "unauthorized": "Wrong username or password",
-      "username_exists": "There is already a user with this email address",
-      "signup": "Registration error. Check your registration details and try again.",
-      "resend_code": "Error sending confirmation code",
       "init_profile": "Error loading profile",
       "login": "Login error, please try again",
-      "invalid_password": "Password is not compliant with security policy",
-      "password": "Password change error",
       "code_mismatch": "Code is invalid",
-      "forgot_password": "Password reset error"
+      "AUTH_001": "Signing in failed. Check your email address and try again.",
+      "AUTH_002": "Too many wrong attempts. The account is locked for 15 minutes.",
+      "AUTH_003": "Your email address is not confirmed yet. Check your email.",
+      "AUTH_004": "The account is disabled.",
+      "AUTH_005": "The code is invalid or has expired.",
+      "AUTH_006": "Too many wrong codes. Ask for a new code.",
+      "AUTH_007": "The data sent is not valid.",
+      "AUTH_008": "Your session has expired. Please log in again.",
+      "AUTH_009": "There is already an account with this email.",
+      "AUTH_010": "Too many requests. Try again in a minute.",
+      "AUTH_011": "This version of the app is too old. Update it from the store.",
+      "AUTH_012": "This is an organization account. Use VIC on the web.",
+      "AUTH_013": "Signing in with this account failed.",
+      "AUTH_015": "The code is not correct. Check your email and try again.",
+      "social_failed": "Signing in failed. Try again or continue with your email."
     }
   },
   "login": {
-    "title": "Login",
-    "paragraph": "Enter your email and password to log in.",
-    "submit": "Log in",
-    "forgot_password": "Forgot your password? ",
+    "title": "Log in",
+    "paragraph": "Enter your email. We'll send you a 6-digit code to log in. If you don't have an account yet, we'll create one now.",
+    "submit": "Send code",
     "form": {
       "email": {
-        "label": "E-mail",
+        "label": "Email",
         "placeholder": "Enter your email address",
         "required": "Email is required",
         "pattern": "Email format is invalid"
       },
-      "password": {
-        "label": "Password",
-        "placeholder": "Enter your password",
-        "required": "Password is required"
-      }
-    }
-  },
-  "forgot_password": {
-    "header": "Reset password",
-    "paragraph": "Please enter your account email or phone number to reset your password.",
-    "form": {
-      "email": {
-        "label": "E-mail",
-        "required": "Email is required",
-        "pattern": "Email format is invalid"
-      }
-    },
-    "submit": {
-      "label": "Send reset code"
-    }
-  },
-  "confirm_password": {
-    "header": "Reset password",
-    "form": {
       "code": {
-        "label": "Enter the code received by email",
-        "placeholder": "Enter the code received by email",
-        "required": "The code is mandatory",
-        "length": "The code must be 6 characters long",
-        "pattern": "The code must contain only digits"
-      },
-      "password": {
-        "label": "Password",
-        "placeholder": "Enter your password",
-        "required": "Password is required",
-        "pattern": "The password must contain a minimum of 8 characters, uppercase letters, lowercase letters, numbers and special characters, without spaces"
-      },
-      "confirm_password": {
-        "label": "Confirm password",
-        "placeholder": "Confirm password",
-        "required": "Password is required",
-        "match": "Passwords must be identical"
+        "label": "Code from the email",
+        "placeholder": "6 digits",
+        "required": "The code is required",
+        "length": "The code has 6 digits",
+        "pattern": "The code has only digits"
       }
     },
-    "submit": {
-      "label": "Save changes"
-    }
+    "code": {
+      "title": "Check your email",
+      "paragraph": "We sent a 6-digit code to {{email}}. It is valid for 15 minutes.",
+      "submit": "Log in",
+      "not_received": "Didn't get the code? Check Spam or Promotions too.",
+      "resend": "Send a new code",
+      "resend_in": "You can ask for a new code in {{seconds}} s",
+      "resent": "We sent a new code.",
+      "change_email": "Use another email",
+      "sent_to": "We sent a 6-digit code to ",
+      "valid_for": ". The code is valid for 15 minutes and works once.",
+      "open_mail": "Open your email app",
+      "or_type": "or type the code from the email",
+      "other_email": "Other email",
+      "verifying": "Signing you in…"
+    },
+    "migration_notice": "Already had a VIC account? Enter the same email: we'll send you a code and you'll be in your account, no password needed. If you used Google or Apple, use the same button as before."
   },
   "settings": {
     "title": "Account settings",
-    "heading": "Account data",
-    "identity": "Identity data",
-    "password": "Change password",
-    "notification": "Notifications settings",
-    "information": "Information",
+    "my_organizations": "My organizations",
+    "join_organization": "Join an organization",
+    "heading": "Personal data",
+    "notification": "Notifications",
+    "information": "Help and information",
     "logout": "Log out",
-    "delete": "Delete account"
+    "delete": "Delete account",
+    "modal": {
+      "confirm_logout": {
+        "heading": "Are you sure you want to log out?",
+        "paragraph": "You will need to sign in again to use the app.",
+        "action_label": "Log out"
+      }
+    },
+    "profile": "Profile",
+    "active": "Active",
+    "waiting": "Pending",
+    "volunteer_profile_missing": "Volunteer profile incomplete",
+    "stats": {
+      "hours": "approved hours",
+      "events": "events",
+      "in_vic": "in VIC",
+      "years_less": "<1 year",
+      "year": "1 year",
+      "years": "{{count}} years",
+      "years_de": "{{count}} years"
+    },
+    "section_settings": "Settings",
+    "your_profile": "Your profile"
   },
   "account_data": {
-    "title": "Account data",
+    "title": "Personal data",
     "profile_picture": "Profile picture",
     "change_profile_picture": "Change photo",
     "submit": {
-      "success": "The dates have been changed!"
+      "success": "Your data has been updated!"
     },
     "errors": {
       "USER_006": "Error changing profile photo"
-    }
-  },
-  "identity_data": {
-    "title": "Identity data",
-    "description": "Enter your ID card details. These will be used to generate the volunteer contract.",
-    "privacy_policy": "Privacy Policy",
-    "form": {
-      "series": {
-        "label": "Identity document (ID) series",
-        "matches": "The series must contain only letters",
-        "placeholder": "Enter series (GZ, RX, etc.)",
-        "length": "Series must have {{number}} characters",
-        "required": "The series is mandatory"
-      },
-      "number": {
-        "label": "Identity document number (CI)",
-        "placeholder": "Enter the 6-digit number",
-        "matches": "The number must contain only digits",
-        "length": "The number must have {{number}} characters",
-        "required": "The number is mandatory"
-      },
-      "address": {
-        "label": "Domiciled in",
-        "placeholder": "Enter address",
-        "required": "Domicile is mandatory",
-        "helper": "Enter the full address from your ID.",
-        "min": "The address can have a minimum of {{value}} characters",
-        "max": "The address can have a maximum of {{value}} characters"
-      },
-      "issue_date": {
-        "label": "Date of issue",
-        "required": "Date of issue is mandatory"
-      },
-      "expiration_date": {
-        "label": "Expiry date",
-        "required": "Expiry date is mandatory"
-      },
-      "submit": {
-        "success": "The dates have been changed!"
-      }
-    }
-  },
-  "change_password": {
-    "title": "Change password",
-    "submit": {
-      "success": "Password has been changed!"
+    },
+    "photo_permission": {
+      "title": "We can't access your photos",
+      "description": "Allow access to photos in Settings to choose your profile picture. Tap here."
     }
   },
   "organizations": {
     "title": "Search",
     "search": {
-      "placeholder": "Name of organization"
+      "placeholder": "Name of organization",
+      "clear": "Clear search"
     },
     "errors": {
       "generic": "Error loading data"
+    },
+    "heading": "Organizations",
+    "subtitle": "Join the people doing things that matter to you.",
+    "count": "{{n}} organizations",
+    "count_one": "1 organization",
+    "count_de": "{{n}} organizations",
+    "member": "Member",
+    "empty": {
+      "title": "No results",
+      "description": "Check the name of the organization."
     }
   },
   "organization_profile": {
@@ -290,32 +278,47 @@
     "email": "Contact email",
     "phone": "Phone",
     "address": "Head office address",
-    "area": "Area of activity",
+    "website": "Website or social page",
     "events": "Open events",
-    "volunteers": "{{number}} volunteers",
+    "volunteers": "{{count}} volunteer",
+    "volunteers_plural": "{{count}} volunteers",
     "join": "Join the organization",
-    "leave": "Leaving the organization",
-    "rejoin": "Rejoin the organization",
+    "leave": "Leave the organization",
+    "rejoin": "Ask to rejoin the organization",
+    "rejoin_requested": "Request sent. The organization has to approve you again.",
     "cancel_request": "Cancel request",
     "no_events": "No events to display",
     "code": "Do you have an access code?",
     "disclaimer": {
       "access_request_pending": "Your registration awaits approval from the organization",
-      "joined_from": "You joined from {{date}}",
+      "joined_from": "You joined on {{date}}",
       "volunteer_archived": "Your volunteer profile has been deactivated!",
-      "volunteer_blocked": "Your access to the organization has been restricted"
+      "volunteer_blocked": "Your access to the organization has been restricted",
+      "volunteer_inactive": "The organization marked you as an inactive volunteer. You can view the organization and download your documents.",
+      "volunteer_candidate": "The organization added you as a candidate. You can take part once the organization activates you."
     },
     "modal": {
-      "identity_data_missing": {
+      "birthday_missing": {
         "heading": "Oops!",
-        "paragraph": "You didn't fill in the identity data in my Account. Fill it in to join an organization.",
-        "action_label": "Fill in the data"
+        "paragraph": "You have not filled in your date of birth in Personal data. Fill it in to join an organization.",
+        "action_label": "Complete your data"
       },
       "confirm_cancel_request": {
         "heading": "Are you cancelling your application?",
         "paragraph": "The application has been sent to the organization's coordinators. Are you sure you want to withdraw your application?",
         "action_label": "Cancel request"
       }
+    },
+    "about": "About",
+    "bar": {
+      "pending": "Request sent",
+      "pending_hint": "We will let you know when the organization replies.",
+      "withdraw": "Withdraw",
+      "member": "Member",
+      "member_since": "since {{date}}",
+      "see_events": "See events",
+      "have_code": "I have a code",
+      "join": "I want to help"
     }
   },
   "join_ngo": {
@@ -324,7 +327,7 @@
     "form": {
       "referral": {
         "label": "How did you hear about us?",
-        "required": "This field is mandatory",
+        "required": "This field is required",
         "social": "Social networks",
         "vic": "From the VIC app",
         "friend": "From a colleague or friend",
@@ -332,10 +335,10 @@
         "other": "Another option"
       },
       "motivation": {
-        "required": "This field is mandatory",
+        "required": "This field is required",
         "label": "What motivates you to volunteer?",
-        "min": "The motivation can be a minimum of {{value}} characters",
-        "max": "The motivation can be up to {{value}} characters long",
+        "min": "The motivation must have at least {{value}} characters",
+        "max": "The motivation can have at most {{value}} characters",
         "helper": "Fill in the field to register."
       }
     },
@@ -345,7 +348,7 @@
       "ORG_001": "The organization has not been found",
       "USER_001": "User not found",
       "VOLUNTEER_002": "The user is already part of the organization",
-      "USER_005": "The user does not have the identification data filled in"
+      "USER_005": "Fill in your date of birth in Personal data to join an organization."
     },
     "modal": {
       "success": {
@@ -357,7 +360,7 @@
     }
   },
   "access_request": {
-    "title": "Application for access refused",
+    "title": "Access request rejected",
     "paragraph": "Your access request dated {{date}} has been rejected.",
     "reason": "Reason for rejection",
     "errors": {
@@ -365,21 +368,24 @@
     }
   },
   "leave_ngo": {
-    "header": "Leaving the organization",
-    "paragraph": "If you leave the organization, it will delete your data.",
-    "action_btn": "Leaving the organization",
+    "header": "Leave the organization",
+    "paragraph": "If you leave the organization, you will no longer see it in the app or be able to log hours or documents. Your hours and documents stay with the organization.",
+    "action_btn": "Leave the organization",
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    },
     "modal": {
       "confirm_leave_organization": {
         "heading": "Are you sure you want to leave the organization?",
-        "paragraph": "If you leave the organization, it will delete your data, including your registered hours and volunteer documents. For more details, you can contact the organization.",
-        "action_label": "Leaving the organization"
+        "paragraph": "Your hours and documents stay with the organization. You can ask to join again at any time.",
+        "action_label": "Leave the organization"
       }
     }
   },
   "volunteer": {
     "title": "Volunteer profile",
     "no_org_added": "You have not added any organizations yet",
-    "no_org_description": "",
+    "no_org_description": "Find an organization and send a request to join.",
     "my_organizations": "My organizations",
     "join_organization": "Join an organization",
     "edit": "Edit volunteer profile",
@@ -394,14 +400,14 @@
         "info": "You cannot change this field."
       },
       "active_since": {
-        "label": "Volunteer from",
-        "required": "Date is mandatory"
+        "label": "Volunteer since",
+        "required": "The date is required"
       }
     },
-    "details": "",
     "menu_items": {
       "organization_profile": {
-        "title": "Organization profile"
+        "title": "Organization profile",
+        "subtitle": "About, contact, open events"
       },
       "activity_log": {
         "title": "Volunteer hours",
@@ -411,19 +417,19 @@
         }
       },
       "documents": {
-        "title": "Documents",
-        "subtitle": "{{number}} documents await response"
+        "title": "Documents"
       },
       "volunteer_profile": {
         "title": "Volunteer profile",
-        "subtitle": "Incomplete profile"
+        "subtitle": "Incomplete profile",
+        "details": "Role, department, branch"
       }
     },
     "age": "{{years}} years",
-    "county": ", jud {{name}}",
-    "information": "Voluntary information",
+    "county": ", {{name}} County",
+    "information": "Volunteer information",
     "email": "Contact email",
-    "active_since": "Volunteer from",
+    "active_since": "Volunteer since",
     "created_on": "Registered in VIC since",
     "errors": {
       "VOLUNTEER_PROFILE_003": "The volunteer has no profile created. Create one first!",
@@ -432,9 +438,19 @@
       "VOLUNTEER_005": "The user has no organization profile for this NGO"
     },
     "missing_profile": {
-      "heading": "You have not yet created a user profile",
-      "paragraph": "",
+      "heading": "You have not created a volunteer profile yet",
+      "paragraph": "Complete your volunteer profile so the organization can contact you and you can add hours.",
       "action_btn": "Create profile"
+    },
+    "leave": "Leave the organization",
+    "stats": {
+      "pending_logs": "hour requests pending",
+      "signed_documents": "active contracts"
+    },
+    "prompt": {
+      "title": "Complete your volunteer profile",
+      "description": "To add hours, the organization needs your contact email and the date you started volunteering.",
+      "action": "Complete now"
     }
   },
   "create_volunteer": {
@@ -442,7 +458,7 @@
     "paragraph": "Fill in your volunteer profile to be contacted and start reporting your volunteer hours!",
     "form": {
       "email": {
-        "label": "Contact e-mail",
+        "label": "Contact email",
         "required": "Email is required",
         "placeholder": "Enter your email",
         "pattern": "Email format is invalid"
@@ -454,7 +470,7 @@
         "label": "Subsidiary or branch"
       },
       "active_since": {
-        "label": "Volunteer from"
+        "label": "Volunteer since"
       },
       "submit": {
         "errors": {
@@ -468,38 +484,76 @@
   "events": {
     "header": "Events",
     "search": {
-      "placeholder": "Search"
+      "placeholder": "Search",
+      "title": "Search events",
+      "filters": "Filters",
+      "close": "Close",
+      "what": "What",
+      "what_title": "What do you want to do?",
+      "what_placeholder": "Trees, food, kids…",
+      "any_activity": "Any activity",
+      "when": "When",
+      "when_title": "When?",
+      "when_options": {
+        "any": "Any time",
+        "week": "This week",
+        "month": "This month"
+      },
+      "organization": "Organization",
+      "organization_title": "Organization",
+      "all_organizations": "All",
+      "clear": "Clear all",
+      "show": "Show events",
+      "show_one": "Show 1 event",
+      "show_count": "Show {{n}} events",
+      "filters_count": "Filters, {{n}} active",
+      "filters_count_one": "Filters, 1 active"
     },
     "tabs": {
-      "going": "Particip",
+      "going": "Going",
       "organizations": "My organizations",
       "open": "Open"
+    },
+    "duration": "{{hours}} hours",
+    "duration_one": "1 hour",
+    "retry": "Try again",
+    "errors": {
+      "generic": "We couldn't load the events."
+    },
+    "card": {
+      "public": "public",
+      "members": "members only",
+      "going": "Signed up",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "finished": "Ended",
+      "public_tag": "Public",
+      "members_tag": "Members only"
+    },
+    "empty": {
+      "filtered_title": "No events for these filters",
+      "filtered_description": "Try another period or another organization.",
+      "open_title": "No open events right now",
+      "open_description": "Come back later or join an organization.",
+      "going_title": "You're not going to any event yet",
+      "going_description": "Events you sign up for show up here.",
+      "organizations_title": "Your organizations have no events right now",
+      "organizations_description": "You'll see them here as soon as they publish them."
     }
   },
   "event": {
-    "join": {
-      "header": "I want to participate",
-      "form": {
-        "mention": {
-          "label": "Mention",
-          "required": "The mention is mandatory",
-          "min": "The mention can be a minimum of {{value}} characters",
-          "max": "The mention can have a maximum of {{value}} characters",
-          "helper": "Fill in the field to register."
-        }
-      }
-    },
     "details": "Event details",
     "date": "Date and time",
     "name": "Event name",
-    "target": "Target",
+    "target": "Audience",
     "location": "Location",
     "description": "Event description",
-    "tasks": "Related tasks",
-    "attending": "{{numberOfVolunteer}} people participate!",
-    "attending_of": "{{numberOfVolunteer}} of people participate!",
-    "attending_one": "One person participates!",
-    "attending_other": "",
+    "attending": "{{numberOfVolunteer}} people are going!",
+    "attending_of": "{{numberOfVolunteer}} people are going!",
+    "attending_one": "One person is going!",
+    "participants_label": "{{n}} people are going",
+    "participants_label_of": "{{n}} people are going",
+    "participants_label_one": "One person is going",
     "type": {
       "public": "Public event",
       "all_organization": "The whole organization"
@@ -511,23 +565,59 @@
       "EVENT_RSVP_003": "Volunteer profile is not active",
       "EVENT_RSVP_005": "Please fill in your volunteer profile before joining the event",
       "EVENT_RSVP_002": "You must be a volunteer in the organization to participate in this event",
-      "EVENT_RSVP_004": "For this event it is mandatory to mention"
+      "EVENT_RSVP_004": "A mention is required for this event",
+      "EVENT_RSVP_008": "The event is full: there are no spots left."
     },
     "rsvp": {
-      "going": "Particip",
-      "not_going": "Not participating",
+      "going": "I'm going",
+      "not_going": "I'm not going",
       "cancel": "Withdraw reply"
     },
     "error_modal": {
-      "title": "Ups!",
+      "title": "Oops!",
       "description": "You did not fill in the data for your volunteer profile. Fill it out in order to be able to attend the event.",
       "action_btn_label": "Complete data"
+    },
+    "capacity": "Capacity",
+    "capacity_unlimited": "No limit",
+    "registration": {
+      "label": "Your registration",
+      "pending": "Waiting for the organization to approve it",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "rejected_reason": "Rejected. Reason: {{reason}}",
+      "reason": "Reason: {{reason}}"
+    },
+    "open_in_maps": "Open in Maps",
+    "organized_by": "Organized by {{name}}",
+    "capacity_places": "{{places}} places",
+    "capacity_place": "1 place",
+    "capacity_places_de": "{{places}} places",
+    "about": "About",
+    "confirm": {
+      "title": "You're in",
+      "description": "The organization is expecting you. If you can't make it, cancel from the event so someone else gets the place.",
+      "pending_title": "Request sent",
+      "pending_description": "The organization confirms your registration. You'll get a notification when they decide.",
+      "done": "Done"
+    },
+    "organized_by_caption": "Organized by",
+    "bar": {
+      "open": "Open to everyone",
+      "members": "Members only",
+      "going": "You are registered",
+      "not_going": "You are not going"
+    },
+    "not_found": {
+      "title": "This event no longer exists",
+      "description": "The organization deleted it or it is no longer available to you.",
+      "action": "See the events"
     }
   },
   "activity_logs": {
     "title": "Volunteer hours",
     "tabs": {
-      "pending": "Waiting",
+      "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected"
     },
@@ -535,71 +625,137 @@
       "placeholder": "Search"
     },
     "error_modal": {
-      "title": "Ups!",
+      "title": "Oops!",
       "description": "You did not fill in the data for your volunteer profile. Fill it out in order to be able to log volunteering hours.",
       "action_btn_label": "Complete data"
-    }
+    },
+    "add": "Add hours",
+    "add_short": "Add",
+    "sent_toast": "{{n}}h sent for approval",
+    "at": "At {{name}}",
+    "totals": {
+      "approved": "approved",
+      "pending": "pending",
+      "rejected": "rejected",
+      "approved_singular": "approved",
+      "rejected_singular": "rejected"
+    },
+    "errors": {
+      "generic": "Error loading your hours"
+    },
+    "empty": {
+      "pending": {
+        "title": "Nothing pending",
+        "description": "Hours you send show here until the organization approves them."
+      },
+      "approved": {
+        "title": "No approved hours yet",
+        "description": "Hours the organization approves show here."
+      },
+      "rejected": {
+        "title": "Nothing rejected",
+        "description": "If the organization rejects hours, you see the reason here."
+      }
+    },
+    "switch_organization": "Switch organization"
   },
   "activity_log": {
-    "title": "Log",
+    "title": "Volunteer hours",
     "add_title": "Add volunteer hours",
     "rejection_reason": "Reason for rejection",
     "other": "Another option",
     "total": "Total",
     "disclaimer": {
-      "approved": "Approved at {{date}}",
+      "approved": "Approved on {{date}}",
       "pending": "Requires approval from the organization",
-      "rejected": "Rejected at {{date}}"
+      "rejected": "Rejected on {{date}}",
+      "pending_editable": "Needs approval from the organization. Until then you can edit or delete it.",
+      "approved_undated": "Approved",
+      "rejected_undated": "Rejected"
     },
     "form": {
       "event": {
-        "label": "Event"
+        "label": "Event",
+        "placeholder": "Choose an event",
+        "none": "No event"
       },
       "task": {
-        "label": "Task",
-        "required": "Choice of task is mandatory"
+        "label": "Activity",
+        "required": "Choosing an activity is required"
       },
       "date": {
         "label": "Date",
-        "required": "Date is mandatory"
+        "required": "The date is required",
+        "future": "The date cannot be in the future"
       },
       "hours": {
         "label": "Number of hours",
         "number": "The number must contain only digits",
         "placeholder": "Add number of hours",
-        "required": "The number of hours is compulsory",
-        "min": "The number of hours must be greater than {{value}}",
-        "max": "The number of hours must be less than {{value}}",
-        "integer": "The number of hours must be whole"
+        "required": "The number of hours is required",
+        "min": "The number of hours must be at least {{value}}",
+        "max": "You can log at most {{value}} hours a day",
+        "integer": "The number of hours must be whole",
+        "spoken_one": "one hour",
+        "spoken": "{{hours}} hours",
+        "spoken_de": "{{hours}} hours",
+        "one_less": "One hour less",
+        "one_more": "One hour more"
       },
       "mentions": {
         "label": "Mentions",
-        "placeholder": "Add mention",
-        "min": "The mention can be a minimum of {{value}} characters",
-        "max": "The mention can have a maximum of {{value}} characters"
+        "placeholder": "What did you do? Anything the coordinator should know?",
+        "min": "The mention must have at least {{value}} characters",
+        "max": "The mention can have at most {{value}} characters"
       }
     },
     "errors": {
-      "ACTIVITY_LOG_001": "No logging of hours",
+      "ACTIVITY_LOG_001": "The hours entry does not exist",
       "ACTIVITY_LOG_002": "The volunteer does not have a completed profile",
       "ACTIVITY_LOG_004": "Cannot cancel approved or rejected requests",
+      "ACTIVITY_LOG_007": "Hours cannot be logged for a future date.",
+      "ACTIVITY_LOG_008": "No more than 24 hours can be logged in one day.",
+      "ACTIVITY_LOG_009": "These hours are already logged for the same day, event and activity.",
+      "ACTIVITY_LOG_010": "Hours cannot be logged for an event that is not published.",
       "VOLUNTEER_001": "Volunteer does not exist",
       "EVENT_001": "The event does not exist",
-      "ACTIVITY_TYPE_001": "Type of activity does not exist"
+      "ACTIVITY_TYPE_001": "Type of activity does not exist",
+      "not_found": "This entry no longer exists. It may have been deleted.",
+      "generic": "We couldn't load the entry."
     },
     "confirmation_modal": {
-      "paragraph": " Are you sure you want to delete this log?"
+      "paragraph": " Are you sure you want to delete this entry?",
+      "heading": "Delete this entry?",
+      "description": "The hour for {{title}} will no longer reach the organization.",
+      "description_plural": "The {{hours}} hours for {{title}} will no longer reach the organization."
     },
     "toast": {
-      "success": "The log was successfully deleted."
+      "success": "The entry was deleted."
+    },
+    "edit_title": "Edit hours",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "submit": "Send for approval",
+    "success": {
+      "title": "Sent for approval",
+      "description": "One hour at {{name}}. You will be notified when the coordinator approves it.",
+      "description_plural": "{{count}} hours at {{name}}. You will be notified when the coordinator approves them."
     }
   },
   "tabs": {
     "home": "Home",
-    "volunteer": "Voluntar",
+    "volunteer": "Volunteer",
     "events": "Events",
     "search": "Search",
-    "account_settings": "Account settings"
+    "account_settings": "Account settings",
+    "hours": "Hours",
+    "organizations": "Organizations",
+    "documents": "Documents",
+    "profile": "Profile",
+    "expand_hint": "Shows all the tabs"
   },
   "home": {
     "greeting": "Hi, {{name}}!",
@@ -611,27 +767,80 @@
     "statistics": {
       "events": {
         "title": "{{number}} events",
-        "description": "this month"
+        "description": "this month",
+        "short": "events this month",
+        "short_one": "event this month"
       },
       "hours": {
         "title": "{{number}} updates",
-        "description": "in volunteer hours"
+        "description": "in volunteer hours",
+        "short": "hours updates",
+        "short_one": "hours update"
       },
       "documents": {
         "title": "{{number}} updates",
-        "description": "in documents"
+        "description": "in documents",
+        "short": "document updates",
+        "short_one": "document update"
       },
       "organizations": {
         "title": "{{number}} updates",
-        "description": "in organizations"
+        "description": "in organizations",
+        "short": "organization updates",
+        "short_one": "organization update"
       }
     },
     "anouncements": {
       "section": {
         "header": "Latest news",
         "see_all": "See all",
-        "empty_list": "No new ads!"
+        "empty_list": "No new announcements!",
+        "title": "Announcements"
       }
+    },
+    "hello": "Hi, {{name}}",
+    "news": "News",
+    "news_unread": "News, {{n}} unread",
+    "news_unread_one": "News, 1 unread",
+    "join_ngo_short": "Find organizations",
+    "see_all": "All",
+    "next": {
+      "title": "Up next"
+    },
+    "todo": {
+      "title": "To do",
+      "contracts": {
+        "title": "Contracts to sign: {{count}}"
+      },
+      "profile": {
+        "title": "Complete your volunteer profile",
+        "subtitle": "So you can send hours"
+      },
+      "hours": {
+        "title": "Send your volunteering hours",
+        "subtitle": "At {{name}}"
+      }
+    },
+    "org": {
+      "overline": "Your organization",
+      "switch": "Switch organization",
+      "sheet_title": "Your organizations",
+      "active": "Active"
+    },
+    "impact": {
+      "overline": "Your impact",
+      "label": "approved hours",
+      "label_singular": "approved hour",
+      "pending_chip": "{{n}}h pending",
+      "rejected_chip": "{{n}}h rejected",
+      "rejected_chip_singular": "{{n}}h rejected",
+      "a11y_approved": "{{n}} approved hours",
+      "a11y_approved_de": "{{n}} approved hours",
+      "a11y_approved_singular": "1 approved hour",
+      "a11y_pending": "{{n}} pending",
+      "a11y_rejected": "{{n}} rejected",
+      "a11y_open": "Open Hours",
+      "a11y_rejected_singular": "1 rejected"
     }
   },
   "access_code": {
@@ -640,10 +849,11 @@
     "form": {
       "code": {
         "placeholder": "Enter code",
-        "required": "The access code is mandatory",
+        "required": "The access code is required",
         "invalid": "The code entered is invalid.",
-        "min": "The code can be a minimum of {{value}} characters",
-        "max": "The code can have a maximum of {{value}} characters"
+        "min": "The code must have at least {{value}} characters",
+        "max": "The code can have at most {{value}} characters",
+        "label": "Code from the organization"
       }
     },
     "modal": {
@@ -657,60 +867,56 @@
   },
   "documents": {
     "contract_prefix": "Contract",
-    "description": "Manage your contracts in the sections below. Download old contracts or sign contracts sent by your organization.",
-    "sections": {
-      "pending": "Contract proposal",
-      "closed": "History of signed contracts"
-    },
+    "certificate_prefix": "Certificate",
+    "description": "The contracts signed with the organization. You can view and download them any time.",
     "contract_status": {
       "active": "active",
-      "closed": "concluded",
-      "not_started": "Unbeaten"
+      "closed": "ended",
+      "not_started": "not started"
+    },
+    "download": "download",
+    "download_error": "We could not download the document. Try again.",
+    "status": {
+      "SIGNED": "Signed",
+      "EXPIRED": "Expired"
+    },
+    "empty": {
+      "title": "No documents yet",
+      "description": "The contracts your organization uploads show up here."
+    },
+    "errors": {
+      "generic": "Error loading your documents"
+    },
+    "expiring_soon": "Expires soon",
+    "period_open": "From {{start}} · no end date",
+    "active_for_one": "active for 1 day",
+    "active_for": "active for {{count}} days",
+    "active_for_de": "active for {{count}} days",
+    "issued_on": "issued on {{date}}",
+    "title_large": "Your contracts",
+    "days_left_one": "1 day left",
+    "days_left": "{{count}} days left",
+    "days_left_de": "{{count}} days left",
+    "featured_action": "View the contract",
+    "view": "open",
+    "download_named": "Download {{name}}",
+    "featured_action_download": "Download the contract",
+    "viewer": {
+      "download": "Download",
+      "share": "Share",
+      "error": "The document could not be opened.",
+      "retry": "Try again",
+      "page": "{{page}} / {{total}}",
+      "page_a11y": "Page {{page}} of {{total}}"
     },
     "contract": {
-      "title": "Contract {{contractNumber}}",
-      "paragraph": {
-        "PENDING_VOLUNTEER": "The contract has been generated and requires your approval. Download the template below and read the document carefully. Please print out a copy of it, which you can sign, scan and upload here.",
-        "PENDING_ADMIN": "You sent a document for signature. The contract has been generated and requires approval from the organization.",
-        "NOT_STARTED": "Not started",
-        "CLOSED": "Closed",
-        "ACTIVE": "Active",
-        "REJECTED": "Rejected"
-      },
-      "disclaimer": {
-        "PENDING_VOLUNTEER": "The contract needs your signature",
-        "PENDING_ADMIN": "The contract requires the signature of the organization"
-      },
-      "actions": {
-        "upload": "Upload signed contract",
-        "cancel": "Cancel and upload another"
-      },
-      "bottom_sheet": {
-        "heading": "Confirm document?",
-        "paragraph": "You have uploaded the document",
-        "label": "Send for signature"
-      },
-      "upload": {
-        "success": "The contract has been sent!"
-      },
-      "cancel": {
-        "success": "The contract has been returned to its original state!"
-      },
       "errors": {
-        "CONTRACT_002": "Contract not found",
-        "CONTRACT_001": "Could not upload the contract",
-        "CONTRACT_003": "Could not delete the document",
-        "CONTRACT_007": "Cannot cancel a contract approved by the admin",
-        "TEMPLATE_002": "Contract template not found!"
+        "CONTRACT_001": "The contract could not be uploaded. Try again.",
+        "CONTRACT_002": "The contract was not found.",
+        "CONTRACT_003": "The contract file could not be deleted.",
+        "CONTRACT_007": "Only a contract waiting for the organization's reply can be cancelled.",
+        "TEMPLATE_002": "The contract template was not found."
       }
-    },
-    "contract_rejected": {
-      "header": "Contract Rejected",
-      "paragraph": "Your contract has been rejected",
-      "label": "Reason for rejection"
-    },
-    "confirmation_modal": {
-      "paragraph": "Are you sure you wish to cancel and upload a different contract?"
     }
   },
   "notifications": {
@@ -726,7 +932,7 @@
       "title": "Receive notifications via",
       "options": {
         "email": "Email",
-        "push": "Push Notifications"
+        "push": "Push notifications"
       }
     },
     "disabled": "Notifications are disabled",
@@ -734,8 +940,10 @@
       "NOTIFICATIONS_002": "Error changing settings!"
     },
     "warning_modal": {
-      "description": "Notifications are currently disabled for this app. To receive important updates and alerts, please enable notifications in your phone's settings.",
-      "btn_label": "Open settings"
+      "description": "Turn them on in your phone settings to know when your hours are approved or a new event comes up.",
+      "btn_label": "Open settings",
+      "title": "Notifications are off",
+      "later": "Later"
     }
   },
   "user": {
@@ -749,34 +957,152 @@
   },
   "news": {
     "header": {
-      "logs": "Updates in Volunteering Hours",
-      "documents": "Update in Documents",
-      "organizations": "Update in Organizations"
+      "logs": "Updates in Volunteer hours",
+      "documents": "Updates in Documents",
+      "organizations": "Updates in Organizations"
     },
     "item": {
       "logs": {
-        "approved": "Registered volunteer hours approved",
-        "rejected": "Registered volunteer hours were rejected"
+        "approved": "Your logged volunteer hours were approved",
+        "rejected": "Your logged volunteer hours were rejected",
+        "at": "Your hours at",
+        "approved_end": "were approved",
+        "rejected_end": "were rejected"
       },
       "documents": {
-        "new": "generated your volunteer contract. Download and sign.",
+        "new": "uploaded a contract for you. You can find it in Documents.",
         "approved_start": "Your contract with",
         "approved_end": "has been approved and signed.",
         "rejected_start": "Your contract with",
         "rejected_end": "was rejected. See reason."
       },
       "organization": {
-        "request": "Application to join the organization",
+        "request": "Your request to join the organization",
         "approved": "has been approved",
         "rejected": "was rejected"
       }
+    },
+    "title": "News",
+    "tabs": {
+      "logs": "Hours",
+      "documents": "Documents",
+      "organizations": "Organizations"
+    },
+    "empty": "No news here yet",
+    "errors": {
+      "generic": "Error loading news"
     }
   },
   "delete_account": {
     "title": "Confirm account deletion",
     "header": "Are you sure you wish to permanently delete your account?",
-    "paragraph": "To delete your account on the VIC application, please confirm your decision below. Deleting your account will result in the permanent loss of your data and access to the application. If you are certain about this action, click the 'Confirm Deletion' button. Keep in mind that this process is irreversible, and you will need to create a new account if you wish to use VIC in the future.",
-    "confirm": "Confirm Deletion",
-    "error": "There was an error trying to delete your account. Please contact us at {{value}} to finalize the process."
+    "paragraph": "Deleting your account is permanent: you lose your data and access to the app, and your hours, documents and links to organizations are deleted as well. If you want to use VIC again, you will need to create a new account.",
+    "confirm": "Confirm deletion",
+    "error": "There was an error trying to delete your account. Please contact us at {{value}} to finalize the process.",
+    "second_confirmation": {
+      "title": "Delete your account for good?",
+      "description": "Your data and your links to organizations are lost. This cannot be undone.",
+      "action": "Yes, delete my account"
+    }
+  },
+  "maintenance": {
+    "heading": "VIC is being updated",
+    "paragraph": "We'll be back in a few minutes. Please try again a little later.",
+    "retry": "Try again"
+  },
+  "update_required": {
+    "heading": "Update the app",
+    "paragraph": "This version of VIC is no longer supported. Install the latest version from the store to continue.",
+    "update": "Update"
+  },
+  "anouncement_response": {
+    "respond": "Reply",
+    "responded": "Your reply: {{comment}}",
+    "title": "Reply to the announcement",
+    "paragraph": "The organization sees your reply with your name. You can reply only once.",
+    "comment": {
+      "label": "Your message",
+      "placeholder": "E.g. I can come on Saturday morning",
+      "required": "Write a message",
+      "max": "The message can have at most 500 characters"
+    },
+    "submit": "Send reply",
+    "sent": "Your reply was sent",
+    "errors": {
+      "ANNOUNCEMENT_006": "Only active volunteers can reply to an active announcement.",
+      "ANNOUNCEMENT_007": "You already replied to this announcement.",
+      "generic": "The reply could not be sent. Please try again."
+    },
+    "your_answer": "Your answer"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get started",
+    "footer": "A Code for Romania project, built by Commit Global",
+    "a11y": {
+      "progress": "Intro {{current}} of {{total}}",
+      "stage": "VIC intro",
+      "stage_hint": "Tap right for the next one, left for the previous one. Hold to pause."
+    },
+    "stories": {
+      "organizations": {
+        "eyebrow": "Organizations",
+        "title": "Join the organizations that matter to you."
+      },
+      "events": {
+        "eyebrow": "Events",
+        "title": "See what's coming and sign up with one tap."
+      },
+      "hours": {
+        "eyebrow": "Volunteer hours",
+        "title": "You send your hours, the organization approves them."
+      },
+      "documents": {
+        "eyebrow": "Documents",
+        "title": "Your contracts and certificates, always with you."
+      }
+    },
+    "sample": {
+      "org1_meta": "Education · Bucharest",
+      "org2_meta": "Environment · Constanța",
+      "org3_meta": "Social · Cluj",
+      "join": "Join",
+      "event_date": "Sat, 22 Nov",
+      "event_title": "Earth Day",
+      "event_meta": "Băneasa Forest · 8 spots left",
+      "going": "I'm going",
+      "joined": "You're in",
+      "hours_year": "hours this year",
+      "log_title": "Training: First aid",
+      "log_meta": "8 Nov · 6 hours",
+      "pending": "Pending",
+      "approved": "Approved",
+      "cert_title": "Volunteering certificate",
+      "cert_meta": "No. 128/2026 · Asociația Exemplu",
+      "signed": "SIGNED"
+    }
+  },
+  "language": {
+    "title": "App language",
+    "hint": "Notifications and emails from VIC come in the language you choose.",
+    "selected": "selected"
+  },
+  "fields": {
+    "optional": "optional",
+    "select": {
+      "placeholder": "Choose",
+      "open_list": "Opens the list of options",
+      "open_menu": "Opens the menu"
+    },
+    "date": {
+      "placeholder": "Choose the date",
+      "empty": "no date chosen",
+      "open_calendar": "Opens the calendar"
+    },
+    "stepper": {
+      "decrease": "Decrease",
+      "increase": "Increase"
+    }
   }
 }

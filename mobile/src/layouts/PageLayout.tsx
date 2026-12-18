@@ -1,19 +1,16 @@
-import React, { ReactNode } from 'react';
-import {
-  Layout,
-  TopNavigation,
-  Icon,
-  TopNavigationAction,
-  Spinner,
-  Text,
-  useTheme,
-} from '@ui-kitten/components';
-import Button from '../components/Button';
-import { View, KeyboardAvoidingView, StyleSheet, Platform, ViewStyle } from 'react-native';
-import { ButtonType } from '../common/enums/button-type.enum';
-import InlineLink from '../components/InlineLink';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
+import React, { ReactNode, useState } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+import { useTranslation } from 'react-i18next';
+import { ButtonType } from '../common/enums/button-type.enum';
+import { useFocusedStatusBarStyle } from '../hooks/useFocusedStatusBarStyle';
+import { FormLayoutBottomOffsetContext } from './FormLayout';
+import { LayoutHeader, RoundIconButton } from './LayoutHeader';
+import { Button, ButtonVariant } from '../design/components/Button';
+import { AppText } from '../design/components/Text';
+import { palette } from '../design/tokens';
 
 interface ActionsOptionsProps {
   primaryActionLabel: string;
@@ -36,20 +33,16 @@ interface PageLayoutProps {
   headerStyle?: ViewStyle;
 }
 
-export const BackIcon = (props: any) => <Icon {...props} name="arrow-left" />;
-const EditIcon = (props: any) => <Icon {...props} name="edit" />;
-const renderTitle = (title: string) => () => (
-  <Text allowFontScaling={ALLOW_FONT_SCALLING} category="h3" style={styles.title}>
-    {title}
-  </Text>
-);
+export const BUTTON_VARIANT: Record<ButtonType, ButtonVariant> = {
+  [ButtonType.PRIMARY]: 'primary',
+  [ButtonType.SECONDARY]: 'outline',
+  [ButtonType.DANGER]: 'destructive',
+};
 
-export const LoadingIndicator = (props: any): React.ReactElement => (
-  <View style={[props.style, styles.indicator]}>
-    <Spinner size="medium" />
-  </View>
-);
-
+/**
+ * „Îndrăzneț” page: paper, a 44pt round white back button, the title in Bricolage, an optional
+ * "Editează" pill, the content, and the actions (one yellow button) that stay above the keyboard.
+ */
 export const PageLayout = ({
   children,
   title,
@@ -58,142 +51,109 @@ export const PageLayout = ({
   actionsOptions,
   headerStyle,
 }: PageLayoutProps) => {
-  const theme = useTheme();
+  const { t } = useTranslation('general');
   const insets = useSafeAreaInsets();
-  const renderLeftControl = () => {
-    if (!onBackButtonPress) {
-      return <></>;
-    }
-
-    return <TopNavigationAction icon={BackIcon} onPress={onBackButtonPress} />;
-  };
-
-  const renderRightControl = () => {
-    if (!onEditButtonPress) {
-      return <></>;
-    }
-
-    return <TopNavigationAction icon={EditIcon} onPress={onEditButtonPress} />;
-  };
+  useFocusedStatusBarStyle('dark');
+  const [actionsHeight, setActionsHeight] = useState(0);
 
   return (
-    <>
-      <TopNavigation
-        title={renderTitle(title)}
-        alignment="start"
-        accessoryLeft={renderLeftControl}
-        accessoryRight={renderRightControl}
-        style={[styles.header, headerStyle]}
+    <View style={styles.screen}>
+      <LayoutHeader
+        title={title}
+        style={headerStyle}
+        leading={
+          onBackButtonPress ? (
+            <RoundIconButton
+              icon="back"
+              onPress={onBackButtonPress}
+              accessibilityLabel={`${t('back')}`}
+              testID="page-back"
+            />
+          ) : undefined
+        }
+        onEditButtonPress={onEditButtonPress}
+        editLabel={t('edit', { item: '' }).trim()}
+        editTestID="page-edit"
       />
-      <Layout style={styles.layout}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardAvoidingContainer}
-          keyboardVerticalOffset={-100} // This is the distance between the top of the user screen and the react native view - because we have put the avoiding view after the navigation
-        >
-          <View style={styles.childrenContainer}>{children}</View>
-        </KeyboardAvoidingView>
+      <View style={styles.childrenContainer}>
+        <FormLayoutBottomOffsetContext.Provider value={actionsHeight}>
+          {children}
+        </FormLayoutBottomOffsetContext.Provider>
+      </View>
 
-        {actionsOptions && (
-          <View style={styles.helperContainer}>
-            <View style={[styles.bottomActionContainer, { paddingBottom: insets.bottom + 16 }]}>
-              {actionsOptions.helperText && (
-                <Text allowFontScaling={ALLOW_FONT_SCALLING} category="p1">
-                  {actionsOptions.helperText}
-                </Text>
-              )}
-              <View style={styles.buttonsContainer}>
-                <Button
-                  onPress={actionsOptions.onPrimaryActionButtonClick}
-                  label={`${actionsOptions.primaryActionLabel}`}
-                  status={actionsOptions.primaryBtnType || 'primary'}
-                  loading={actionsOptions.loading}
-                  disabled={actionsOptions.loading}
-                />
-                {actionsOptions.onSecondaryActionButtonClick &&
-                  actionsOptions.secondaryActionLink && (
-                    <View style={styles.secondaryButtonContainer}>
-                      <Text allowFontScaling={ALLOW_FONT_SCALLING} category="p1">
-                        {actionsOptions.secondaryActionLabel || ''}
-                      </Text>
-                      <InlineLink
-                        style={[
-                          !actionsOptions.secondaryActionLabel && !actionsOptions.secondaryLinkColor
-                            ? { color: theme['color-primary-700'] }
-                            : { color: theme['color-basic-1100'] },
-                          styles.inlineLink,
-                        ]}
-                        onPress={actionsOptions.onSecondaryActionButtonClick}
-                        label={actionsOptions.secondaryActionLink}
-                      />
-                    </View>
-                  )}
+      {actionsOptions && (
+        // moves the buttons above the keyboard; the navigation bar inset is already
+        // covered by the keyboard, so it is left behind it
+        <KeyboardStickyView offset={{ opened: insets.bottom }}>
+          <View
+            style={[styles.actions, { paddingBottom: insets.bottom + 16 }]}
+            onLayout={(event) => setActionsHeight(event.nativeEvent.layout.height)}
+          >
+            {!!actionsOptions.helperText && (
+              <AppText variant="caption" color={palette.ink2} style={styles.center}>
+                {actionsOptions.helperText}
+              </AppText>
+            )}
+            <Button
+              full
+              onPress={() => actionsOptions.onPrimaryActionButtonClick(undefined)}
+              label={`${actionsOptions.primaryActionLabel}`}
+              variant={BUTTON_VARIANT[actionsOptions.primaryBtnType || ButtonType.PRIMARY]}
+              loading={actionsOptions.loading}
+              testID="page-action"
+            />
+            {actionsOptions.onSecondaryActionButtonClick && actionsOptions.secondaryActionLink && (
+              <View style={styles.secondary}>
+                {!!actionsOptions.secondaryActionLabel && (
+                  <AppText variant="caption" color={palette.ink2}>
+                    {actionsOptions.secondaryActionLabel}
+                  </AppText>
+                )}
+                <Pressable
+                  onPress={actionsOptions.onSecondaryActionButtonClick}
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  style={styles.linkHit}
+                  testID="page-secondary"
+                >
+                  <AppText variant="label" style={styles.link}>
+                    {actionsOptions.secondaryActionLink}
+                  </AppText>
+                </Pressable>
               </View>
-            </View>
+            )}
           </View>
-        )}
-      </Layout>
-    </>
+        </KeyboardStickyView>
+      )}
+    </View>
   );
 };
 
 export default PageLayout;
 
-const styles = StyleSheet.create({
-  header: { minHeight: 59 },
-  layout: {
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-  },
-  keyboardAvoidingContainer: { flex: 1 },
+const styles = StyleSheet.create((theme) => ({
+  screen: { flex: 1, backgroundColor: theme.colors.background },
   childrenContainer: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: theme.space.gutter,
+    paddingVertical: theme.space.xs,
   },
-  bottomActionContainer: {
-    width: '100%',
-    minHeight: 120,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: 'gray',
-    backgroundColor: 'white',
-    gap: 16,
-    paddingVertical: 16,
-    ...Platform.select({
-      android: {
-        elevation: 4,
-      },
-      ios: {
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.3,
-        shadowRadius: 4,
-      },
-    }),
+  actions: {
+    gap: theme.space.s,
+    paddingTop: theme.space.m,
+    paddingHorizontal: theme.space.gutter,
+    backgroundColor: theme.colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.colors.line,
   },
-  indicator: {
-    justifyContent: 'center',
-    alignItems: 'center',
+  center: { textAlign: 'center' },
+  secondary: {
     flexDirection: 'row',
-  },
-  helperContainer: {
-    gap: 12,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
+    columnGap: 6,
   },
-  title: {
-    paddingHorizontal: 8,
-  },
-  buttonsContainer: {
-    gap: 16,
-    alignItems: 'center',
-  },
-  secondaryButtonContainer: { flexDirection: 'row', gap: 2 },
-  contentContainer: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  inlineLink: {
-    fontWeight: '500',
-  },
-});
+  linkHit: { minHeight: 36, justifyContent: 'center' },
+  link: { textDecorationLine: 'underline' },
+}));

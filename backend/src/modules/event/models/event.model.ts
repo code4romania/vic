@@ -1,8 +1,7 @@
+import { IEventParticipants } from '../event-participants';
+import { EventRegistrationStatus } from '../enums/event-registration-status.enum';
 import { IBaseModel } from 'src/common/interfaces/base.model';
-import {
-  ActivityTypeTransformer,
-  IActivityTypeModel,
-} from 'src/modules/activity-type/models/activity-type.model';
+import { IActivityTypeModel } from 'src/modules/activity-type/models/activity-type.model';
 import {
   IOrganizationStructureModel,
   OrganizationStructureTransformer,
@@ -12,7 +11,6 @@ import {
   OrganizationTransformer,
 } from 'src/modules/organization/models/organization.model';
 import { EventEntity } from '../entities/event.entity';
-import { EventAttendOptions } from '../enums/event-attendance-options.enum';
 import { EventStatus } from '../enums/event-status.enum';
 import { IBasePaginationFilterModel } from '../../../infrastructure/base/base-pagination-filter.model';
 import { EventState } from '../enums/event-time.enum';
@@ -26,7 +24,8 @@ export interface IEventModel extends IBaseModel {
   name: string;
   description: string;
   location?: string;
-  poster?: string;
+  // Maximum number of registered volunteers; null = no limit
+  capacity?: number;
 
   startDate: Date;
   endDate?: Date;
@@ -34,14 +33,8 @@ export interface IEventModel extends IBaseModel {
   status: EventStatus;
   isPublic: boolean;
 
-  attendanceType: EventAttendOptions;
-  attendanceMention?: string;
-
-  observation?: string;
-
   organization: IOrganizationModel;
   targets?: IOrganizationStructureModel[];
-  tasks: IActivityTypeModel[];
   eventRsvps?: IEventRSVPModel[];
 }
 
@@ -49,6 +42,11 @@ export interface IEventWithVolunteerStatus
   extends Omit<IEventModel, 'eventRsvps'> {
   volunteerStatus: EventVolunteerStatus;
   numberOfPersonsGoingToEvent: number;
+  // #501: the NGO's decision on the volunteer's registration (null when not going)
+  registrationStatus?: EventRegistrationStatus;
+  rejectionReason?: string;
+  // Who is coming, privacy-safe: count + initials of the first ones (see event-participants.ts)
+  participants?: IEventParticipants;
 }
 export interface IEventsListItemModel
   extends Pick<
@@ -61,7 +59,7 @@ export interface IEventsListItemModel
     | 'isPublic'
     | 'targets'
     | 'location'
-    | 'poster'
+    | 'capacity'
   > {
   going: number;
   notGoing: number;
@@ -82,9 +80,15 @@ export type IEventsMobileListItemModel = Pick<
   | 'isPublic'
   | 'targets'
   | 'location'
-  | 'poster'
+  | 'capacity'
 > & {
   organizationLogo?: string;
+  // redesigned mobile list: the organization on each card and an "Înscris" badge
+  organizationId?: string;
+  organizationName?: string;
+  isGoing?: boolean;
+  // the volunteer's "going" registration, null when they have none (or no status was set)
+  registrationStatus?: EventRegistrationStatus | null;
 };
 
 export type CreateEventOptions = Pick<
@@ -95,15 +99,11 @@ export type CreateEventOptions = Pick<
   | 'startDate'
   | 'endDate'
   | 'isPublic'
-  | 'attendanceType'
-  | 'attendanceMention'
-  | 'observation'
-  | 'poster'
+  | 'capacity'
 > & {
   status: EventStatus.DRAFT | EventStatus.PUBLISHED;
   organizationId: string;
   targetsIds: string[];
-  tasksIds: string[];
 };
 
 export type FindOneEventOptions = Pick<IActivityTypeModel, 'id'> & {
@@ -121,12 +121,29 @@ export type FindManyEventOptions = {
   organizationId: IOrganizationModel['id'];
   eventState?: EventState;
   status?: EventStatus;
+  departmentId?: string;
 } & IBasePaginationFilterModel;
 
 export type FindMyEventsOptions = {
   userId: string;
   eventFilter: EventFilterEnum;
+  // mobile search: one organization and/or a start date range (inclusive)
+  organizationId?: string;
+  startFrom?: Date;
+  startTo?: Date;
 } & IBasePaginationFilterModel;
+
+// The mobile segment totals take the list's search and filters, but no segment nor paging
+export type CountMyEventsOptions = Pick<
+  FindMyEventsOptions,
+  'userId' | 'organizationId' | 'startFrom' | 'startTo' | 'search'
+>;
+
+export interface IMyEventsCountsModel {
+  open: number;
+  going: number;
+  organizations: number;
+}
 
 export type FindOngoingAndFinishedEventOptions = {
   organizationId: string;
@@ -161,7 +178,7 @@ export class EventModelTransformer {
       notGoing: entity.notGoing,
       location: entity.location,
 
-      poster: entity.poster,
+      capacity: entity.capacity,
       targets: entity.targets?.map(OrganizationStructureTransformer.fromEntity),
 
       activityLogged: {
@@ -186,9 +203,11 @@ export class EventModelTransformer {
       isPublic: entity.isPublic,
       location: entity.location,
 
-      poster: entity.poster,
+      capacity: entity.capacity,
       targets: entity.targets?.map(OrganizationStructureTransformer.fromEntity),
       organizationLogo: entity.organization?.logo || '',
+      organizationId: entity.organizationId,
+      organizationName: entity.organization?.name,
     };
   }
 
@@ -206,15 +225,10 @@ export class EventModelTransformer {
       status: entity.status,
       isPublic: entity.isPublic,
 
-      poster: entity.poster,
-      attendanceType: entity.attendanceType,
-      attendanceMention: entity.attendanceMention,
-
-      observation: entity.observation,
+      capacity: entity.capacity,
 
       organization: OrganizationTransformer.fromEntity(entity.organization),
       targets: entity.targets?.map(OrganizationStructureTransformer.fromEntity),
-      tasks: entity.tasks?.map(ActivityTypeTransformer.fromEntity),
       eventRsvps: entity.eventRSVPs?.map(EventRSVPModelTransformer.fromEntity),
 
       createdOn: entity.createdOn,
@@ -231,15 +245,57 @@ export class EventModelTransformer {
     entity.location = model.location;
     entity.isPublic = model.isPublic;
     entity.status = model.status;
-    entity.attendanceType = model.attendanceType;
-    entity.attendanceMention = model.attendanceMention;
-    entity.observation = model.observation;
+    entity.capacity = model.capacity ?? null;
     entity.organizationId = model.organizationId;
     entity.targets = model.targetsIds?.map(
       OrganizationStructureTransformer.toEntity,
     );
-    entity.tasks = model.tasksIds?.map(ActivityTypeTransformer.toEntity);
-    entity.poster = model.poster;
     return entity;
   }
+}
+
+// #493: the events page counters (published events only; a draft or archived event is not happening)
+export type EventCountersOptions = {
+  organizationId: string;
+  departmentId?: string;
+};
+
+export interface IEventCountersModel {
+  upcoming: number;
+  ongoing: number;
+  // "going" answers on the upcoming and ongoing events
+  participants: number;
+}
+
+// #496: volunteers the NGO can add to an event (active, with a profile, in the event's departments)
+export type FindEventCandidatesOptions = {
+  eventId: string;
+  organizationId: string;
+  // null or empty: every department
+  departmentIds?: string[];
+  search?: string;
+  volunteerIds?: string[];
+};
+
+export interface IEventCandidateModel {
+  volunteerId: string;
+  userId: string;
+  name: string;
+  email: string;
+  department?: string;
+  // approved hours in the organization
+  totalHours: number;
+  registered: boolean;
+}
+
+// #497: one registered ("going") volunteer of an event, with every exportable field
+export interface IEventRegistrationExportRow {
+  name: string;
+  email: string;
+  phone: string;
+  department?: string;
+  branch?: string;
+  role?: string;
+  hours: number;
+  registeredOn: Date;
 }

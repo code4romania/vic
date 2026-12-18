@@ -1,21 +1,16 @@
-import { BookmarkIcon, PaperAirplaneIcon } from '@heroicons/react/24/outline';
+import { CheckIcon } from '@heroicons/react/24/outline';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import i18n from '../common/config/i18n';
-import { AnnouncementStatus } from '../common/enums/announcement-status.enum';
 import { InternalErrors } from '../common/errors/internal-errors.class';
-import { mapDivisionListItemToSelectItem } from '../common/utils/utils';
 import AnnouncementForm, { AnnouncementFormTypes } from '../components/AnnouncementForm';
-import Button from '../components/Button';
-import CardBody from '../components/CardBody';
-import CardHeader from '../components/CardHeader';
+import AnnouncementFormCard from '../components/AnnouncementFormCard';
 import EmptyContent from '../components/EmptyContent';
 import LoadingContent from '../components/LoadingContent';
 import PageHeader from '../components/PageHeader';
 import { useErrorToast, useSuccessToast } from '../hooks/useToast';
-import Card from '../layouts/CardLayout';
 import PageLayout from '../layouts/PageLayout';
 import {
   useAnnouncement,
@@ -39,8 +34,8 @@ const EditAnnouncement = () => {
   const {
     handleSubmit,
     control,
-    formState: { errors },
     reset,
+    formState: { errors },
   } = useForm<AnnouncementFormTypes>({
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -49,11 +44,13 @@ const EditAnnouncement = () => {
 
   useEffect(() => {
     if (announcement) {
-      const { targets, ...anouncementFormData } = announcement;
       reset({
-        name: anouncementFormData.name,
-        description: anouncementFormData.description,
-        ...(targets ? { targets: targets.map(mapDivisionListItemToSelectItem) } : {}),
+        name: announcement.name,
+        description: announcement.description,
+        type: announcement.type,
+        volunteersNeeded: announcement.volunteersNeeded ?? null,
+        displayStartDate: new Date(announcement.displayStartDate),
+        displayEndDate: announcement.displayEndDate ? new Date(announcement.displayEndDate) : null,
       });
     }
   }, [announcement]);
@@ -66,7 +63,7 @@ const EditAnnouncement = () => {
   }, [announcementError]);
 
   const onBackButtonPress = () => {
-    navigate('/announcements', { replace: true });
+    navigate(id ? `/announcements/${id}` : '/announcements', { replace: true });
   };
 
   const onSubmit = (formValues: AnnouncementFormTypes) => {
@@ -78,11 +75,7 @@ const EditAnnouncement = () => {
         },
         {
           onSuccess: () => {
-            useSuccessToast(
-              formValues.status === AnnouncementStatus.DRAFT
-                ? i18n.t('announcement:submit.messages.draft')
-                : i18n.t('announcement:submit.messages.publish'),
-            );
+            useSuccessToast(i18n.t('announcement:submit.messages.edit'));
             onBackButtonPress();
           },
           onError: (error) => {
@@ -95,45 +88,30 @@ const EditAnnouncement = () => {
     }
   };
 
-  const onSaveDraft = (formValues: AnnouncementFormTypes) => {
-    onSubmit({ ...formValues, status: AnnouncementStatus.DRAFT });
-  };
-
-  const onPublish = (formValues: AnnouncementFormTypes) => {
-    onSubmit({ ...formValues, status: AnnouncementStatus.PUBLISHED });
-  };
+  const isLoading = isAnnouncementLoading || isUpdateAnnouncementLoading;
 
   return (
     <PageLayout>
-      <PageHeader onBackButtonPress={onBackButtonPress}>
-        {i18n.t('general:edit', { item: i18n.t('announcement:name') })}
+      <PageHeader
+        onBackButtonPress={onBackButtonPress}
+        subtitle={announcement?.name ?? `${i18n.t('announcement:page.subtitle')}`}
+      >
+        {i18n.t('announcement:page.title')}
       </PageHeader>
-      {isAnnouncementLoading && isUpdateAnnouncementLoading && <LoadingContent />}
-      {!isUpdateAnnouncementLoading && !isAnnouncementLoading && (
-        <Card>
-          <CardHeader>
-            <h4 className="text-sm sm:text-xl">{i18n.t('announcement:form.title')}</h4>
-            <div className="flex flex-row gap-4">
-              <Button
-                label={i18n.t('general:save_draft')}
-                icon={<BookmarkIcon className="h-5 w-5" />}
-                className="btn-outline-secondary"
-                onClick={handleSubmit(onSaveDraft)}
-              />
-              <Button
-                label={i18n.t('general:publish')}
-                icon={<PaperAirplaneIcon className="h-5 w-5" />}
-                className="btn-primary"
-                onClick={handleSubmit(onPublish)}
-              />
-            </div>
-          </CardHeader>
-          <CardBody>
-            <AnnouncementForm control={control} errors={errors} />
-          </CardBody>
-        </Card>
+      {isLoading && <LoadingContent />}
+      {!isLoading && announcement && (
+        <AnnouncementFormCard
+          title={i18n.t('announcement:edit.title')}
+          subtitle={i18n.t('announcement:edit.subtitle')}
+          submitLabel={i18n.t('general:save_changes')}
+          submitIcon={<CheckIcon className="h-5 w-5" />}
+          onCancel={onBackButtonPress}
+          onSubmit={handleSubmit(onSubmit)}
+        >
+          <AnnouncementForm control={control} errors={errors} isEditForm />
+        </AnnouncementFormCard>
       )}
-      {!announcement && !isAnnouncementLoading && !isUpdateAnnouncementLoading && (
+      {!announcement && !isLoading && (
         <EmptyContent description={i18n.t('general:error.load_entries')} />
       )}
     </PageLayout>

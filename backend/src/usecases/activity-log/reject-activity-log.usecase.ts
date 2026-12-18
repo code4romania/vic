@@ -11,6 +11,9 @@ import { GetOneActivityLogUsecase } from './get-one-activity-log.usecase';
 import RejectHoursEvent from 'src/modules/notifications/events/volunteer-hours/reject-hours.event';
 import { EVENTS } from 'src/modules/notifications/constants/events.constants';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { assertVolunteerEditable } from 'src/modules/volunteer/volunteer-status.rules';
+import { ExceptionsService } from 'src/infrastructure/exceptions/exceptions.service';
+import { ActivityLogExceptionMessages } from 'src/modules/activity-log/exceptions/activity-log.exceptions';
 
 @Injectable()
 export class RejectActivityLogUsecase
@@ -21,6 +24,7 @@ export class RejectActivityLogUsecase
     private readonly activityLogFacade: ActivityLogFacade,
     private readonly actionsArchiveFacade: ActionsArchiveFacade,
     private readonly eventEmitter: EventEmitter2,
+    private readonly exceptionService: ExceptionsService,
   ) {}
 
   public async execute(
@@ -28,8 +32,17 @@ export class RejectActivityLogUsecase
     { rejectionReason }: RejectActivityLogDto,
     admin: IAdminUserModel,
   ): Promise<IActivityLogModel> {
+    // 0. Rejections always carry a reason, shown to the volunteer (#593)
+    if (!rejectionReason?.trim()) {
+      this.exceptionService.badRequestException(
+        ActivityLogExceptionMessages.ACTIVITY_LOG_006,
+      );
+    }
+
     // 1. Check if the log to be updated, exists
     const log = await this.getOneActivityLogUsecase.execute(id);
+    // An inactive or blocked volunteer's hours are read-only
+    assertVolunteerEditable(log.volunteer);
 
     if (log.status === ActivityLogStatus.REJECTED) {
       return log;
@@ -41,7 +54,7 @@ export class RejectActivityLogUsecase
       approvedOn: null,
       rejectedById: admin.id,
       rejectedOn: new Date(),
-      rejectionReason,
+      rejectionReason: rejectionReason.trim(),
     });
 
     // send push notifications and or email
@@ -51,12 +64,15 @@ export class RejectActivityLogUsecase
         rejected.organization.id,
         rejected.volunteer.user.id,
         rejected.organization.name,
-        rejected.volunteer.user.notificationsSettings.notificationsViaPush,
-        rejected.volunteer.user.notificationsSettings.notificationsViaEmail,
+        rejected.volunteer.user.notificationsSettings?.notificationsViaPush ??
+          false,
+        rejected.volunteer.user.notificationsSettings?.notificationsViaEmail ??
+          false,
         rejected.volunteer.user.email,
         rejected.id,
         rejected.hours,
-        rejected.createdOn,
+        rejected.date,
+        rejected.rejectionReason,
       ),
     );
 

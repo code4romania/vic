@@ -3,6 +3,8 @@ import {
   CreateEventOptions,
   FindManyEventOptions,
   FindMyEventsOptions,
+  CountMyEventsOptions,
+  IMyEventsCountsModel,
   FindOneEventOptions,
   FindOngoingAndFinishedEventOptions,
   IEventModel,
@@ -10,6 +12,11 @@ import {
   IEventsMobileListItemModel,
   UpdateEventOptions,
   UpdateStatusOptions,
+  EventCountersOptions,
+  IEventCountersModel,
+  FindEventCandidatesOptions,
+  IEventCandidateModel,
+  IEventRegistrationExportRow,
 } from '../models/event.model';
 
 export interface IEventRepository {
@@ -21,6 +28,14 @@ export interface IEventRepository {
   getMany(
     findOptions: FindManyEventOptions,
   ): Promise<Pagination<IEventsListItemModel>>;
+  countByState(options: EventCountersOptions): Promise<IEventCountersModel>;
+  findCandidates(
+    options: FindEventCandidatesOptions,
+  ): Promise<IEventCandidateModel[]>;
+  countGoing(eventId: string): Promise<number>;
+  findRegistrationsForExport(
+    eventId: string,
+  ): Promise<IEventRegistrationExportRow[]>;
   findOpenEvents(
     findOptions: Omit<FindMyEventsOptions, 'eventFilter'>,
   ): Promise<Pagination<IEventsMobileListItemModel>>;
@@ -30,6 +45,9 @@ export interface IEventRepository {
   findGoingEvents(
     findOptions: Omit<FindMyEventsOptions, 'eventFilter'>,
   ): Promise<Pagination<IEventsMobileListItemModel>>;
+  countMyEvents(
+    findOptions: CountMyEventsOptions,
+  ): Promise<IMyEventsCountsModel>;
   findOngoingAndFinishedEvents(
     findOptions: FindOngoingAndFinishedEventOptions,
   ): Promise<IEventModel[]>;

@@ -1,17 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import './App.css';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import AuthContextProvider from './contexts/auth/AuthContextProvider';
 import Router from './routes/Router';
 import { ToastContainer } from 'react-toastify';
-import { Amplify } from 'aws-amplify';
-import { AMPLIFY_CONFIG } from './common/config/amplify';
+import BrandBand from './components/BrandBand';
 
 import 'react-toastify/dist/ReactToastify.css';
-
-// Configure Amplify for Login
-Amplify.configure(AMPLIFY_CONFIG as any);
+import { TOAST_DURATION } from './hooks/useToast';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,8 +25,16 @@ const queryClient = new QueryClient({
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <BrandBand />
     <AuthContextProvider>
-      <ToastContainer position="top-right" autoClose={30000} limit={3} closeOnClick rtl={false} />
+      {/* bottom right (full width at the bottom on phones): never over the header's buttons */}
+      <ToastContainer
+        position="bottom-right"
+        autoClose={TOAST_DURATION.success}
+        limit={3}
+        closeOnClick
+        rtl={false}
+      />
       <Router />
     </AuthContextProvider>
   </QueryClientProvider>

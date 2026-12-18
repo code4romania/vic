@@ -8,14 +8,15 @@
     "start": "vite --port 3000",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "commit": "git-cz"
+    "commit": "git-cz",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "@aws-amplify/ui-react": "^6.1.13",
     "@headlessui/react": "2.1.2",
     "@heroicons/react": "^2.1.5",
     "@hookform/resolvers": "^3.9.0",
-    "aws-amplify": "^6.4.0",
+    "@sentry/react": "^11.27.0",
     "axios": "^1.7.2",
     "date-fns": "^3.6.0",
     "i18next": "23.11.5",
@@ -28,8 +29,9 @@
     "react-feather": "^2.0.10",
     "react-hook-form": "^7.52.1",
     "react-i18next": "14.1.2",
+    "react-pdf": "~10.5.0",
     "react-query": "^3.39.3",
-    "react-router-dom": "6.24.1",
+    "react-router-dom": "^7.18.5",
     "react-select": "^5.8.0",
     "react-select-async-paginate": "0.7.4",
     "react-toastify": "^10.0.5",
@@ -58,15 +60,19 @@
   "devDependencies": {
     "@tailwindcss/aspect-ratio": "^0.4.2",
     "@tailwindcss/forms": "^0.5.7",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
     "@types/feather-icons": "^4.29.4",
     "@types/lodash.debounce": "^4.0.9",
-    "@types/node": "^20.14.10",
+    "@types/node": "^22.20.5",
     "@types/react": "^18.3.3",
     "@types/react-datepicker": "^6.2.0",
     "@types/react-dom": "^18.3.0",
     "@typescript-eslint/eslint-plugin": "^7.15.0",
     "@typescript-eslint/parser": "^7.15.0",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@vitejs/plugin-react": "^5.2.0",
     "autoprefixer": "^10.4.19",
     "commitizen": "^4.3.0",
     "cz-conventional-changelog": "^3.3.0",
@@ -78,17 +84,24 @@
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
     "husky": "^9.0.11",
+    "jsdom": "^25.0.1",
+    "msw": "^2.7.0",
     "postcss": "^8.4.39",
     "prettier": "^3.3.2",
-    "rollup-plugin-polyfill-node": "^0.13.0",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.3",
-    "vite": "^5.3.3",
-    "vite-plugin-eslint": "^1.8.1"
+    "vite": "^7.3.8",
+    "vite-plugin-eslint": "^1.8.1",
+    "vitest": "^5.1.0"
   },
   "config": {
     "commitizen": {
       "path": "./frontend/node_modules/cz-conventional-changelog"
+    }
+  },
+  "overrides": {
+    "styled-components": {
+      "postcss": "^8.5.32"
     }
   }
 }

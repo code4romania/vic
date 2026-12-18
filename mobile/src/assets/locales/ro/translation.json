@@ -18,8 +18,12 @@
         "join": "Alătură-te",
         "select": "Selectează",
         "sex": "Sex {{sex_type}}",
+        "sex_label": "Sex",
         "male": "Bărbătesc",
         "female": "Feminin",
+        "brand_band": "Un proiect Code for Romania/Commit Global",
+        "non_binary": "Non-binar",
+        "undisclosed": "Prefer să nu spun",
         "register": "Înregistrează-te",
         "continue": "Continuă",
         "save": "Salvează",
@@ -31,20 +35,51 @@
         "error": {
             "load_entries": "Eroare la încărcarea datelor",
             "unknown": "A apărut o eroare necunoscută",
-            "generic_error": "Eroare de procesare a datelor, cod: #{{code}}"
+            "generic_error": "Eroare de procesare a datelor, cod: #{{code}}",
+            "ORG_005": "Organizația nu este validată încă sau este suspendată. Încearcă din nou mai târziu.",
+            "network": "Nu ai conexiune la internet. Verifică și încearcă din nou.",
+            "ACTIVITY_LOG_003": "Orele aprobate sau respinse nu mai pot fi modificate.",
+            "VOLUNTEER_007": "Nu mai ești voluntar activ la această organizație: orele și documentele pot fi doar consultate.",
+            "VOLUNTEER_008": "Organizația te-a marcat ca voluntar inactiv. Doar organizația te poate reactiva.",
+            "USER_007": "Contul nu a putut fi șters. Încearcă din nou sau scrie-ne.",
+            "NOTIFICATIONS_001": "Setările de notificări nu au fost găsite.",
+            "VOLUNTEER_005": "Nu ești încă voluntar la o organizație activă. Alătură-te unei organizații ca să adaugi ore.",
+            "load_hint": "Nu am putut încărca datele. Nu e vina ta, încearcă din nou peste câteva secunde."
         },
-        "back": "Înapoi"
+        "today": "Azi",
+        "yesterday": "Ieri",
+        "back": "Înapoi",
+        "close": "Închide",
+        "cancel": "Anulează",
+        "errors": {
+            "generic": "Eroare la încărcarea datelor"
+        },
+        "search_list": "Caută în listă",
+        "no_results": "Niciun rezultat pentru „{{query}}”",
+        "discard": {
+            "title": "Renunți la modificări?",
+            "message": "Modificările pe care nu le-ai salvat se pierd.",
+            "keep": "Continuă editarea",
+            "leave": "Renunță"
+        }
     },
     "landing": {
-        "message": "Înregistrează-te în aplicație folosind una dintre modalitățile următoare",
-        "registered": "Ai deja cont?",
-        "email": "E-mail sau telefon",
-        "login": "Autentifică-te",
+        "message": "Intră în aplicație sau creează-ți cont folosind una dintre modalitățile următoare",
+        "kicker": "VIC · pentru voluntari",
+        "email": "Continuă cu email",
         "social": {
-            "facebook": "Facebook",
-            "apple": "Apple",
-            "google": "Google"
-        }
+            "google": "Continuă cu Google",
+            "apple": "Continuă cu Apple"
+        },
+        "title": "Voluntariatul tău, într-un singur loc",
+        "subtitle": "Intră cu un cont pe care îl ai deja. Fără parole.",
+        "email_hint": "Îți trimitem un cod de 6 cifre. Dacă e prima dată, îți facem contul pe loc.",
+        "send_code": "Trimite codul",
+        "intro": "Vezi prezentarea",
+        "terms": "Termeni și confidențialitate",
+        "terms_link": "Termeni și condiții",
+        "privacy_link": "Confidențialitate",
+        "footer": "Un proiect Code for Romania, realizat de Commit Global"
     },
     "register": {
         "title": "Creare cont",
@@ -65,24 +100,13 @@
                     "required": "Telefonul este obligatoriu",
                     "pattern": "Numărul de telefon trebuie să conțină doar numere"
                 },
-                "password": {
-                    "label": "Parola",
-                    "placeholder": "Introdu parola",
-                    "required": "Parola este obligatorie",
-                    "pattern": "Parola trebuie să conțină minim 8 caractere, litere mari, litere mici, numere și caractere speciale, fără spații"
-                },
-                "confirm_password": {
-                    "label": "Confirmă parola",
-                    "placeholder": "Confirmați parola",
-                    "required": "Parola este obligatorie",
-                    "match": "Parolele trebuie să fie identice"
-                },
                 "terms": {
-                    "agree": "Sunt de acord cu ",
-                    "conditions": "Termenii și Condițiile",
-                    "and": "cât și cu ",
-                    "privacy_policy": "Politica de Confidențialitate ",
-                    "application": "a aplicației",
+                    "agree": "Am citit și sunt de acord cu ",
+                    "conditions": "Termenii și condițiile",
+                    "and": "și cu ",
+                    "privacy_policy": "Politica de confidențialitate",
+                    "application": " ale aplicației VIC.",
+                    "accessibility": "Accept Termenii și condițiile și Politica de confidențialitate",
                     "required": "Trebuie să accepți Termenii, Condițiile și Politica de Confidențialitate pentru a putea merge mai departe"
                 }
             },
@@ -91,22 +115,9 @@
                 "link": "Autentifică-te"
             }
         },
-        "validate_account": {
-            "heading": "Verificare cod primit prin email",
-            "paragraph": "Completează câmpurile de mai jos pentru înregistrare.",
-            "form": {
-                "code": {
-                    "label": "Introdu codul primit prin email",
-                    "placeholder": "Introdu codul primit prin email",
-                    "required": "Codul este obligatoriu",
-                    "length": "Codul trebuie să aibă o lungime de 6 caractere",
-                    "pattern": "Codul trebuie să conțină doar cifre"
-                }
-            }
-        },
         "create_user": {
-            "heading": "Date utilizator",
-            "paragraph": "Completează câmpurile de mai jos pentru finalizarea înregistrării.",
+            "heading": "Spune-ne cine ești",
+            "paragraph": "Organizațiile au nevoie de datele astea pentru contract și adeverințe.",
             "form": {
                 "first_name": {
                     "label": "Prenume",
@@ -129,30 +140,38 @@
                     "label": "Oraș"
                 },
                 "birthday": {
-                    "label": "Data nașterii"
+                    "label": "Data nașterii",
+                    "required": "Data nașterii este obligatorie"
                 }
             }
         }
     },
     "auth": {
         "errors": {
-            "unauthorized": "Numele de utilizator sau parola sunt greșite",
-            "username_exists": "Există deja un utilizator cu această adresă de email",
-            "signup": "Eroare la înregistrare. Verifică datele de înregistrare și încearcă din nou.",
-            "resend_code": "Eroare la trimiterea codului de confirmare",
             "init_profile": "Eroare la încărcarea profilului",
             "login": "Eroare la autentificare, vă rugăm încercați din nou",
-            "invalid_password": "Parola nu este conformă cu politica de securitate",
-            "password": "Eroare la schimbarea parolei",
             "code_mismatch": "Codul este invalid",
-            "forgot_password": "Eroare la resetarea parolei"
+            "AUTH_001": "Autentificarea nu a reușit. Verifică adresa de email și încearcă din nou.",
+            "AUTH_002": "Prea multe încercări greșite. Contul este blocat 15 minute.",
+            "AUTH_003": "Adresa de email nu este confirmată încă. Verifică-ți emailul.",
+            "AUTH_004": "Contul este dezactivat.",
+            "AUTH_005": "Codul nu este valid sau a expirat.",
+            "AUTH_006": "Prea multe coduri greșite. Cere un cod nou.",
+            "AUTH_007": "Datele trimise nu sunt valide.",
+            "AUTH_008": "Sesiunea a expirat. Autentifică-te din nou.",
+            "AUTH_009": "Există deja un cont cu acest email.",
+            "AUTH_010": "Prea multe cereri. Încearcă din nou peste un minut.",
+            "AUTH_011": "Versiunea aplicației este prea veche. Actualizeaz-o din magazin.",
+            "AUTH_012": "Acesta este un cont de organizație. Folosește VIC pe web.",
+            "AUTH_013": "Autentificarea cu acest cont nu a reușit.",
+            "AUTH_015": "Codul nu este corect. Verifică emailul și încearcă din nou.",
+            "social_failed": "Autentificarea nu a reușit. Încearcă din nou sau intră cu emailul."
         }
     },
     "login": {
-        "title": "Autentificare",
-        "paragraph": "Introdu e-mailul și parola pentru a intra în cont.",
-        "submit": "Intra în cont",
-        "forgot_password": "Ai uitat parola? ",
+        "title": "Intră în cont",
+        "paragraph": "Introdu adresa de email. Îți trimitem un cod de 6 cifre cu care intri în cont. Dacă nu ai cont încă, îl creăm acum.",
+        "submit": "Trimite codul",
         "form": {
             "email": {
                 "label": "E-mail",
@@ -160,68 +179,72 @@
                 "required": "Email-ul este obligatoriu",
                 "pattern": "Formatul email-ului nu este valid"
             },
-            "password": {
-                "label": "Parola",
-                "placeholder": "Introdu parola",
-                "required": "Parola este obligatorie"
-            }
-        }
-    },
-    "forgot_password": {
-        "header": "Resetare parola",
-        "paragraph": "Te rugăm să introduci email-ul sau numărul de telefon al contului pentru a reseta parola.",
-        "form": {
-            "email": {
-                "label": "E-mail",
-                "required": "Email-ul este obligatoriu",
-                "pattern": "Formatul email-ului nu este valid"
-            }
-        },
-        "submit": {
-            "label": "Trimite cod resetare"
-        }
-    },
-    "confirm_password": {
-        "header": "Resetare parola",
-        "form": {
             "code": {
-                "label": "Introdu codul primit prin email",
-                "placeholder": "Introdu codul primit prin email",
+                "label": "Codul primit pe email",
+                "placeholder": "6 cifre",
                 "required": "Codul este obligatoriu",
-                "length": "Codul trebuie să aibă o lungime de 6 caractere",
-                "pattern": "Codul trebuie să conțină doar cifre"
-            },
-            "password": {
-                "label": "Parola",
-                "placeholder": "Introdu parola",
-                "required": "Parola este obligatorie",
-                "pattern": "Parola trebuie să conțină minim 8 caractere, litere mari, litere mici, numere și caractere speciale, fără spații"
-            },
-            "confirm_password": {
-                "label": "Confirma parola",
-                "placeholder": "Confirmați parola",
-                "required": "Parola este obligatorie",
-                "match": "Parolele trebuie să fie identice"
+                "length": "Codul are 6 cifre",
+                "pattern": "Codul conține doar cifre"
             }
         },
-        "submit": {
-            "label": "Salvează modificările"
-        }
+        "code": {
+            "title": "Verifică-ți emailul",
+            "paragraph": "Am trimis un cod de 6 cifre la {{email}}. Codul este valabil 15 minute.",
+            "submit": "Intră în cont",
+            "not_received": "Nu ai primit codul? Uită-te și în Spam sau Promoții.",
+            "resend": "Trimite un cod nou",
+            "resend_in": "Poți cere un cod nou în {{seconds}} s",
+            "resent": "Am trimis un cod nou.",
+            "change_email": "Folosește alt email",
+            "sent_to": "Am trimis un cod de 6 cifre la ",
+            "valid_for": ". Codul e valabil 15 minute și merge o singură dată.",
+            "open_mail": "Deschide aplicația de email",
+            "or_type": "sau scrie codul din email",
+            "other_email": "Alt email",
+            "verifying": "Te conectăm…"
+        },
+        "migration_notice": "Aveai deja cont în VIC? Introdu același email: îți trimitem un cod și intri în contul tău, fără parolă. Dacă intrai cu Google sau Apple, folosește același buton ca înainte."
     },
     "settings": {
         "title": "Setări cont",
-        "heading": "Date cont",
-        "identity": "Date identitate",
-        "password": "Schimbă parola",
-        "notification": "Setări notificări",
-        "information": "Informații",
-        "logout": "Log out",
-        "delete": "Șterge cont"
+        "my_organizations": "Organizațiile mele",
+        "join_organization": "Alătură-te unei organizații",
+        "heading": "Date personale",
+        "notification": "Notificări",
+        "information": "Ajutor și informații",
+        "logout": "Deconectare",
+        "delete": "Șterge contul",
+        "modal": {
+            "confirm_logout": {
+                "heading": "Ești sigur că vrei să te deconectezi?",
+                "paragraph": "Va trebui să te autentifici din nou pentru a folosi aplicația.",
+                "action_label": "Deconectează-te"
+            }
+        },
+        "profile": "Profil",
+        "waiting": "În așteptare",
+        "active": "Activă",
+        "volunteer_profile_missing": "Profil de voluntar incomplet",
+        "stats": {
+            "hours": "ore aprobate",
+            "events": "evenimente",
+            "in_vic": "în VIC",
+            "years_less": "<1 an",
+            "year": "1 an",
+            "years": "{{count}} ani",
+            "years_de": "{{count}} de ani"
+        },
+        "section_settings": "Setări",
+        "your_profile": "Profilul tău"
     },
     "account_data": {
-        "title": "Date cont",
+        "title": "Date personale",
         "profile_picture": "Poza profil",
         "change_profile_picture": "Schimbă poza",
+        "photo_permission": {
+            "title": "Nu avem acces la poze",
+            "description": "Permite accesul la poze din Setări ca să-ți alegi fotografia de profil. Atinge aici."
+        },
         "submit": {
             "success": "Datele au fost modificate!"
         },
@@ -229,59 +252,24 @@
             "USER_006": "Eroare la modificarea fotografiei de profil"
         }
     },
-    "identity_data": {
-        "title": "Date identitate",
-        "description": "Introdu datele din actul de identitate. Acestea vor fi folosite pentru generarea contractului de voluntariat.",
-        "privacy_policy": "Politica de Confidențialitate",
-        "form": {
-            "series": {
-                "label": "Serie document identitate (CI)",
-                "matches": "Seria trebuie să conțină doar litere",
-                "placeholder": "Introdu seria (GZ, RX...)",
-                "length": "Seria trebuie să aibă {{number}} caractere",
-                "required": "Seria este obligatorie"
-            },
-            "number": {
-                "label": "Număr document identitate (CI)",
-                "placeholder": "Introdu numărul din 6 cifre",
-                "matches": "Numărul trebuie să conțină doar cifre",
-                "length": "Numărul trebuie să aibă {{number}} caractere",
-                "required": "Numărul este obligatoriu"
-            },
-            "address": {
-                "label": "Domiciliat în",
-                "placeholder": "Introdu adresa",
-                "required": "Domiciliul este obligatoriu",
-                "helper": "Introdu adresa completa din buletin.",
-                "min": "Domiciliul poate să aibă minim {{value}} caractere",
-                "max": "Domiciliul poate să aibă maxim {{value}} caractere"
-            },
-            "issue_date": {
-                "label": "Data emitere",
-                "required": "Data emiterii este obligatorie"
-            },
-            "expiration_date": {
-                "label": "Data expirare",
-                "required": "Data expirării este obligatorie"
-            },
-            "submit": {
-                "success": "Datele au fost modificate!"
-            }
-        }
-    },
-    "change_password": {
-        "title": "Schimbă parola",
-        "submit": {
-            "success": "Parola a fost schimbata!"
-        }
-    },
     "organizations": {
         "title": "Caută",
         "search": {
-            "placeholder": "Denumirea organizației"
+            "placeholder": "Denumirea organizației",
+            "clear": "Șterge căutarea"
         },
         "errors": {
             "generic": "Eroare la încărcarea datelor"
+        },
+        "heading": "Organizații",
+        "subtitle": "Alătură-te celor care fac lucruri care contează pentru tine.",
+        "count": "{{n}} organizații",
+        "count_one": "1 organizație",
+        "count_de": "{{n}} de organizații",
+        "member": "Membru",
+        "empty": {
+            "title": "Nu există rezultate",
+            "description": "Verifică denumirea organizației."
         }
     },
     "organization_profile": {
@@ -290,25 +278,30 @@
         "email": "Email de contact",
         "phone": "Telefon",
         "address": "Adresa sediu",
-        "area": "Arie de desfășurare a activității",
+        "website": "Website sau pagină socială",
         "events": "Evenimente deschise",
-        "volunteers": "{{number}} voluntari",
+        "volunteers_0": "{{count}} voluntar",
+        "volunteers_1": "{{count}} voluntari",
+        "volunteers_2": "{{count}} de voluntari",
         "join": "Alătură-te organizației",
         "leave": "Părăsește organizația",
-        "rejoin": "Reintra în organizație",
+        "rejoin": "Cere să revii în organizație",
+        "rejoin_requested": "Cererea a fost trimisă. Organizația trebuie să te aprobe din nou.",
         "cancel_request": "Anulează cererea",
         "no_events": "Nu sunt evenimente de afișat",
         "code": "Ai cod de acces?",
         "disclaimer": {
             "access_request_pending": "Înscrierea ta așteaptă aprobare de la organizație",
             "joined_from": "Te-ai alăturat din {{date}}",
-            "volunteer_archived": "Profilul tau de voluntar a fost dezactivat!",
-            "volunteer_blocked": "Accesul tau la organizație a fost restricționat"
+            "volunteer_archived": "Profilul tău de voluntar a fost dezactivat.",
+            "volunteer_blocked": "Accesul tău la organizație a fost restricționat.",
+            "volunteer_inactive": "Organizația te-a marcat ca voluntar inactiv. Poți vedea organizația și descărca documentele.",
+            "volunteer_candidate": "Organizația te-a adăugat ca și candidat. Vei putea participa după ce organizația te activează."
         },
         "modal": {
-            "identity_data_missing": {
+            "birthday_missing": {
                 "heading": "Ups!",
-                "paragraph": "Nu ai completat datele de identitate din Contul meu. Completează pentru a putea să te alături unei organizații.",
+                "paragraph": "Nu ai completat data nașterii în Date personale. Completeaz-o pentru a te putea alătura unei organizații.",
                 "action_label": "Completează datele"
             },
             "confirm_cancel_request": {
@@ -316,6 +309,17 @@
                 "paragraph": "Cererea de înscriere a fost trimisă către coordonatorii organizației. Ești sigur că vrei să retragi cererea?",
                 "action_label": "Anulează cererea"
             }
+        },
+        "about": "Despre",
+        "bar": {
+            "pending": "Cerere trimisă",
+            "pending_hint": "Te anunțăm când organizația răspunde.",
+            "withdraw": "Retrage",
+            "member": "Membru",
+            "member_since": "din {{date}}",
+            "see_events": "Vezi evenimente",
+            "have_code": "Am un cod",
+            "join": "Vreau să ajut"
         }
     },
     "join_ngo": {
@@ -340,12 +344,12 @@
             }
         },
         "errors": {
-            "ACCESS_CODE_001": "Codul de access este invalid",
-            "ACCESS_REQUEST_001": "Există deja un request de access pentru aceasta organizație",
+            "ACCESS_CODE_001": "Codul de acces nu este valid",
+            "ACCESS_REQUEST_001": "Ai trimis deja o cerere de înscriere la această organizație",
             "ORG_001": "Organizația nu a fost găsită",
             "USER_001": "Utilizatorul nu a fost găsit",
             "VOLUNTEER_002": "Utilizatorul este deja parte a organizației",
-            "USER_005": "Utilizatorul nu are datele de identificare completate"
+            "USER_005": "Completează data nașterii în Date personale pentru a te alătura unei organizații."
         },
         "modal": {
             "success": {
@@ -361,17 +365,20 @@
         "paragraph": "Cererea ta de acces din data {{date}} a fost respinsă.",
         "reason": "Motivul respingerii",
         "errors": {
-            "ACCESS_REQUEST_002": "Request-ul nu a fost găsit"
+            "ACCESS_REQUEST_002": "Cererea nu a fost găsită"
         }
     },
     "leave_ngo": {
         "header": "Părăsește organizația",
-        "paragraph": "Daca părăsești organizația, aceasta îți va șterge datele.",
+        "paragraph": "Dacă părăsești organizația, nu o mai vezi în aplicație și nu mai poți trimite ore sau documente. Orele și documentele tale rămân la organizație.",
         "action_btn": "Părăsește organizația",
+        "errors": {
+            "generic": "Ceva nu a mers. Încearcă din nou."
+        },
         "modal": {
             "confirm_leave_organization": {
-                "heading": "Ești sigur ca dorești să părăsești organizația?",
-                "paragraph": "Daca părăsești organizația, aceasta îți va șterge datele, inclusiv orele înregistrate și documentele de voluntar. Pentru mai multe detalii, poți contacta organizația.",
+                "heading": "Ești sigur că vrei să părăsești organizația?",
+                "paragraph": "Orele și documentele tale rămân la organizație. Poți cere oricând să te alături din nou.",
                 "action_label": "Părăsește organizația"
             }
         }
@@ -399,7 +406,8 @@
         },
         "menu_items": {
             "organization_profile": {
-                "title": "Profil organizație"
+                "title": "Profil organizație",
+                "subtitle": "Despre, contact, evenimente deschise"
             },
             "activity_log": {
                 "title": "Ore de voluntariat",
@@ -409,16 +417,16 @@
                 }
             },
             "documents": {
-                "title": "Documente",
-                "subtitle": "{{number}} documente așteaptă răspuns"
+                "title": "Documente"
             },
             "volunteer_profile": {
                 "title": "Profil voluntar",
-                "subtitle": "Profil incomplet"
+                "subtitle": "Profil incomplet",
+                "details": "Rol, departament, filială"
             }
         },
         "age": "{{years}} de ani",
-        "county": ", jud {{name}}",
+        "county": ", jud. {{name}}",
         "information": "Informații voluntar",
         "email": "Email de contact",
         "active_since": "Voluntar din",
@@ -430,9 +438,21 @@
             "VOLUNTEER_005": "Utilizatorul nu are profil de organizație pentru acest ONG"
         },
         "missing_profile": {
-            "heading": "Nu ai creat încă un profil de utilizator",
+            "heading": "Nu ai creat încă un profil de voluntar",
+            "paragraph": "Completează profilul de voluntar ca organizația să te poată contacta și ca să poți adăuga ore.",
             "action_btn": "Creează profil"
-        }
+        },
+        "leave": "Părăsește organizația",
+        "stats": {
+            "pending_logs": "cereri de ore în așteptare",
+            "signed_documents": "contracte active"
+        },
+        "prompt": {
+            "title": "Completează profilul de voluntar",
+            "description": "Ca să poți adăuga ore, organizația are nevoie de emailul de contact și data de la care ești voluntar.",
+            "action": "Completează acum"
+        },
+        "no_org_description": "Caută o organizație și trimite o cerere de înscriere."
     },
     "create_volunteer": {
         "heading": "Completează profil voluntar",
@@ -465,39 +485,76 @@
     "events": {
         "header": "Evenimente",
         "search": {
-            "placeholder": "Caută"
+            "placeholder": "Caută",
+            "title": "Caută evenimente",
+            "filters": "Filtre",
+            "close": "Închide",
+            "what": "Ce",
+            "what_title": "Ce vrei să faci?",
+            "what_placeholder": "Copaci, alimente, copii…",
+            "any_activity": "Orice activitate",
+            "when": "Când",
+            "when_title": "Când?",
+            "when_options": {
+                "any": "Oricând",
+                "week": "Săptămâna asta",
+                "month": "Luna asta"
+            },
+            "organization": "Organizație",
+            "organization_title": "Organizație",
+            "all_organizations": "Toate",
+            "clear": "Șterge tot",
+            "show": "Arată evenimentele",
+            "show_one": "Arată 1 eveniment",
+            "show_count": "Arată {{n}} evenimente",
+            "filters_count": "Filtre, {{n}} active",
+            "filters_count_one": "Filtre, 1 activ"
         },
         "tabs": {
             "going": "Particip",
-            "organizations": "Ale organizațiilor mele",
+            "organizations": "Organizațiile mele",
             "open": "Deschise"
+        },
+        "duration": "{{hours}} ore",
+        "duration_one": "1 oră",
+        "retry": "Încearcă din nou",
+        "errors": {
+            "generic": "Nu am putut încărca evenimentele."
+        },
+        "card": {
+            "public": "public",
+            "members": "doar membri",
+            "going": "Înscris",
+            "pending": "În așteptare",
+            "rejected": "Respinsă",
+            "finished": "Încheiat",
+            "public_tag": "Public",
+            "members_tag": "Doar membri"
+        },
+        "empty": {
+            "filtered_title": "Niciun eveniment pentru filtrele alese",
+            "filtered_description": "Încearcă altă perioadă sau altă organizație.",
+            "open_title": "Niciun eveniment deschis acum",
+            "open_description": "Revino mai târziu sau alătură-te unei organizații.",
+            "going_title": "Nu participi încă la niciun eveniment",
+            "going_description": "Când te înscrii la un eveniment, îl găsești aici.",
+            "organizations_title": "Organizațiile tale nu au evenimente acum",
+            "organizations_description": "Le vezi aici imediat ce le publică."
         }
     },
     "event": {
-        "join": {
-            "header": "Doresc să particip",
-            "form": {
-                "mention": {
-                    "label": "Mențiune",
-                    "required": "Mențiunea este obligatorie",
-                    "min": "Mențiunea poate să aibă minim {{value}} caractere",
-                    "max": "Mențiunea poate să aibă maxim {{value}} caractere",
-                    "helper": "Completează câmpul pentru a te înscrie."
-                }
-            }
-        },
         "details": "Detalii eveniment",
         "date": "Data și ora",
         "name": "Denumire eveniment",
-        "target": "Target",
+        "target": "Public țintă",
         "location": "Locație",
         "description": "Descriere eveniment",
-        "tasks": "Task-uri asociate",
         "attending": "{{numberOfVolunteer}} persoane participă!",
         "attending_of": "{{numberOfVolunteer}} de persoane participă!",
         "attending_one": "O persoană participă!",
-        "attending_few": "",
-        "attending_other": "",
+        "participants_label": "{{n}} persoane participă",
+        "participants_label_of": "{{n}} de persoane participă",
+        "participants_label_one": "O persoană participă",
         "type": {
             "public": "Eveniment public",
             "all_organization": "Toată organizația"
@@ -507,9 +564,15 @@
             "EVENT_RSVP_006": "Evenimentul nu este încă publicat",
             "EVENT_RSVP_007": "Evenimentul este încheiat",
             "EVENT_RSVP_003": "Profilul de voluntar nu este activ",
-            "EVENT_RSVP_005": "Te rugăm să completezi profilul de voluntar înainte da a te alătura evenimentului",
+            "EVENT_RSVP_005": "Te rugăm să completezi profilul de voluntar înainte de a te alătura evenimentului",
             "EVENT_RSVP_002": "Trebuie să fii voluntar în organizație pentru a putea să participi la acest eveniment",
-            "EVENT_RSVP_004": "Pentru acest eveniment este obligatorie mențiunea"
+            "EVENT_RSVP_004": "Pentru acest eveniment este obligatorie mențiunea",
+            "EVENT_RSVP_008": "Evenimentul este complet: nu mai sunt locuri libere."
+        },
+        "not_found": {
+            "title": "Evenimentul nu mai există",
+            "description": "Organizația l-a șters sau nu mai este disponibil pentru tine.",
+            "action": "Vezi evenimentele"
         },
         "rsvp": {
             "going": "Particip",
@@ -520,6 +583,36 @@
             "title": "Ups!",
             "description": "Încă nu ți-ai completat profilul de voluntar. Adaugă datele pentru a putea participa la eveniment.",
             "action_btn_label": "Completează datele"
+        },
+        "capacity": "Capacitate",
+        "capacity_unlimited": "Fără limită",
+        "registration": {
+            "label": "Înscrierea ta",
+            "pending": "Așteaptă aprobarea organizației",
+            "approved": "Aprobată",
+            "rejected": "Respinsă",
+            "rejected_reason": "Respinsă. Motiv: {{reason}}",
+            "reason": "Motiv: {{reason}}"
+        },
+        "open_in_maps": "Deschide în Hărți",
+        "organized_by": "Organizat de {{name}}",
+        "capacity_places": "{{places}} locuri",
+        "capacity_place": "1 loc",
+        "capacity_places_de": "{{places}} de locuri",
+        "about": "Despre",
+        "confirm": {
+            "title": "Te-ai înscris",
+            "description": "Organizația te așteaptă. Dacă nu mai poți ajunge, anulează din eveniment, ca locul să ajungă la altcineva.",
+            "pending_title": "Cererea a fost trimisă",
+            "pending_description": "Organizația îți confirmă înscrierea. Primești o notificare când decide.",
+            "done": "Gata"
+        },
+        "organized_by_caption": "Organizat de",
+        "bar": {
+            "open": "Deschis tuturor",
+            "members": "Doar membri",
+            "going": "Ești înscris",
+            "not_going": "Nu participi"
         }
     },
     "activity_logs": {
@@ -527,7 +620,7 @@
         "tabs": {
             "pending": "În așteptare",
             "approved": "Aprobate",
-            "rejected": "Refuzate"
+            "rejected": "Respinse"
         },
         "search": {
             "placeholder": "Caută"
@@ -536,10 +629,39 @@
             "title": "Ups!",
             "description": "Încă nu ți-ai completat profilul de voluntar. Adaugă datele pentru a putea adăuga ore de voluntariat.",
             "action_btn_label": "Completează datele"
-        }
+        },
+        "add": "Adaugă ore",
+        "add_short": "Adaugă",
+        "sent_toast": "{{n}}h trimise spre aprobare",
+        "at": "La {{name}}",
+        "totals": {
+            "approved": "aprobate",
+            "pending": "în așteptare",
+            "rejected": "respinse",
+            "approved_singular": "aprobată",
+            "rejected_singular": "respinsă"
+        },
+        "errors": {
+            "generic": "Eroare la încărcarea orelor"
+        },
+        "empty": {
+            "pending": {
+                "title": "Nimic în așteptare",
+                "description": "Orele trimise apar aici până le aprobă organizația."
+            },
+            "approved": {
+                "title": "Încă nu ai ore aprobate",
+                "description": "Orele aprobate de organizație apar aici."
+            },
+            "rejected": {
+                "title": "Nicio înregistrare refuzată",
+                "description": "Dacă organizația refuză ore, vezi aici motivul."
+            }
+        },
+        "switch_organization": "Schimbă organizația"
     },
     "activity_log": {
-        "title": "Log",
+        "title": "Ore de voluntariat",
         "add_title": "Adaugă ore de voluntariat",
         "rejection_reason": "Motiv respingere",
         "other": "Altă opțiune",
@@ -547,32 +669,43 @@
         "disclaimer": {
             "approved": "Aprobată la {{date}}",
             "pending": "Necesită aprobare din partea organizației",
-            "rejected": "Respins la {{date}}"
+            "rejected": "Respinsă la {{date}}",
+            "pending_editable": "Necesită aprobare din partea organizației. Până atunci o poți edita sau șterge.",
+            "approved_undated": "Aprobată",
+            "rejected_undated": "Respinsă"
         },
         "form": {
             "event": {
-                "label": "Eveniment"
+                "label": "Eveniment",
+                "placeholder": "Alege un eveniment",
+                "none": "Fără eveniment"
             },
             "task": {
-                "label": "Task",
-                "required": "Alegerea task-ului este obligatorie"
+                "label": "Activitate",
+                "required": "Alegerea activității este obligatorie"
             },
             "date": {
                 "label": "Data",
-                "required": "Data este obligatorie"
+                "required": "Data este obligatorie",
+                "future": "Data nu poate fi în viitor"
             },
             "hours": {
                 "label": "Număr de ore",
                 "number": "Numărul trebuie să conțină doar cifre",
                 "placeholder": "Adaugă numărul de ore",
                 "required": "Numărul de ore este obligatoriu",
-                "min": "Numărul de ore trebuie să fie mai mare ca {{value}}",
-                "max": "Numărul de ore trebuie să fie mai mic ca {{value}}",
-                "integer": "Numărul de ore trebuie să fie întreg"
+                "min": "Numărul de ore trebuie să fie cel puțin {{value}}",
+                "max": "Poți înregistra cel mult {{value}} de ore pe zi",
+                "integer": "Numărul de ore trebuie să fie întreg",
+                "spoken_one": "o oră",
+                "spoken": "{{hours}} ore",
+                "spoken_de": "{{hours}} de ore",
+                "one_less": "O oră mai puțin",
+                "one_more": "O oră în plus"
             },
             "mentions": {
                 "label": "Mențiuni",
-                "placeholder": "Adaugă mențiune",
+                "placeholder": "Ce-ai făcut? Ceva ce ar trebui să știe coordonatorul?",
                 "min": "Mențiunea poate să aibă minim {{value}} caractere",
                 "max": "Mențiunea poate să aibă maxim {{value}} caractere"
             }
@@ -580,16 +713,40 @@
         "errors": {
             "ACTIVITY_LOG_001": "Nu există înregistrarea de logare ore",
             "ACTIVITY_LOG_002": "Voluntarul nu are profilul completat",
-            "ACTIVITY_LOG_004": "Nu se pot anula request-uri aprobate sau respinse",
+            "ACTIVITY_LOG_004": "Nu se pot anula cereri aprobate sau respinse",
+            "ACTIVITY_LOG_007": "Nu poți înregistra ore pentru o dată din viitor.",
+            "ACTIVITY_LOG_008": "Nu se pot înregistra mai mult de 24 de ore într-o zi.",
+            "ACTIVITY_LOG_009": "Aceste ore sunt deja înregistrate pentru aceeași zi, același eveniment și aceeași activitate.",
+            "ACTIVITY_LOG_010": "Nu se pot înregistra ore pentru un eveniment care nu este publicat.",
             "VOLUNTEER_001": "Voluntarul nu există",
             "EVENT_001": "Evenimentul nu există",
-            "ACTIVITY_TYPE_001": "Tipul activității nu există"
+            "ACTIVITY_TYPE_001": "Tipul activității nu există",
+            "not_found": "Înregistrarea nu mai există. Poate a fost ștearsă.",
+            "generic": "Nu am putut încărca înregistrarea."
         },
         "confirmation_modal": {
-            "paragraph": " Ești sigur că vrei să ștergi această înregistrare?"
+            "paragraph": " Ești sigur că vrei să ștergi această înregistrare?",
+            "heading": "Ștergi înregistrarea?",
+            "description_0": "Ora de la {{title}} nu mai ajunge la organizație.",
+            "description_1": "Cele {{hours}} ore de la {{title}} nu mai ajung la organizație.",
+            "description_2": "Cele {{hours}} ore de la {{title}} nu mai ajung la organizație.",
+            "description_de_2": "Cele {{hours}} de ore de la {{title}} nu mai ajung la organizație."
         },
         "toast": {
-            "success": "Înregistrarea a fost ștearsă cu success."
+            "success": "Înregistrarea a fost ștearsă cu succes."
+        },
+        "edit_title": "Editează orele",
+        "status": {
+            "pending": "În așteptare",
+            "approved": "Aprobat",
+            "rejected": "Respins"
+        },
+        "submit": "Trimite spre aprobare",
+        "success": {
+            "title": "Trimis spre aprobare",
+            "description_0": "O oră la {{name}}. Primești notificare când coordonatorul o aprobă.",
+            "description_1": "{{count}} ore la {{name}}. Primești notificare când coordonatorul le aprobă.",
+            "description_2": "{{count}} de ore la {{name}}. Primești notificare când coordonatorul le aprobă."
         }
     },
     "tabs": {
@@ -597,7 +754,12 @@
         "volunteer": "Voluntar",
         "events": "Evenimente",
         "search": "Caută",
-        "account_settings": "Setări cont"
+        "account_settings": "Setări cont",
+        "hours": "Ore",
+        "organizations": "Organizații",
+        "documents": "Documente",
+        "profile": "Profil",
+        "expand_hint": "Arată toate tab-urile"
     },
     "home": {
         "greeting": "Salut, {{name}}!",
@@ -609,27 +771,80 @@
         "statistics": {
             "events": {
                 "title": "{{number}} evenimente",
-                "description": "luna asta"
+                "description": "luna aceasta",
+                "short": "evenimente luna aceasta",
+                "short_one": "eveniment luna aceasta"
             },
             "hours": {
                 "title": "{{number}} actualizări",
-                "description": "în ore voluntariat"
+                "description": "în ore voluntariat",
+                "short": "actualizări la ore",
+                "short_one": "actualizare la ore"
             },
             "documents": {
                 "title": "{{number}} actualizări",
-                "description": "în documente"
+                "description": "în documente",
+                "short": "actualizări la documente",
+                "short_one": "actualizare la documente"
             },
             "organizations": {
                 "title": "{{number}} actualizări",
-                "description": "în organizații"
+                "description": "în organizații",
+                "short": "actualizări la organizații",
+                "short_one": "actualizare la organizații"
             }
         },
         "anouncements": {
             "section": {
                 "header": "Ultimele noutăți",
                 "see_all": "Vezi toate",
-                "empty_list": "Nu aveți anunțuri noi!"
+                "empty_list": "Nu aveți anunțuri noi!",
+                "title": "Anunțuri"
             }
+        },
+        "hello": "Bună, {{name}}",
+        "news": "Noutăți",
+        "news_unread": "Noutăți, {{n}} necitite",
+        "news_unread_one": "Noutăți, 1 necitită",
+        "join_ngo_short": "Caută organizații",
+        "see_all": "Toate",
+        "next": {
+            "title": "Urmează"
+        },
+        "todo": {
+            "title": "De făcut",
+            "contracts": {
+                "title": "Contracte de semnat: {{count}}"
+            },
+            "profile": {
+                "title": "Completează profilul de voluntar",
+                "subtitle": "Ca să poți trimite ore"
+            },
+            "hours": {
+                "title": "Trimite orele de voluntariat",
+                "subtitle": "La {{name}}"
+            }
+        },
+        "org": {
+            "overline": "Organizația ta",
+            "switch": "Schimbă organizația",
+            "sheet_title": "Organizațiile tale",
+            "active": "Activă"
+        },
+        "impact": {
+            "overline": "Impactul tău",
+            "label": "ore aprobate",
+            "label_singular": "oră aprobată",
+            "pending_chip": "{{n}}h în așteptare",
+            "rejected_chip": "{{n}}h respinse",
+            "rejected_chip_singular": "{{n}}h respinsă",
+            "a11y_approved": "{{n}} ore aprobate",
+            "a11y_approved_de": "{{n}} de ore aprobate",
+            "a11y_approved_singular": "1 oră aprobată",
+            "a11y_pending": "{{n}} în așteptare",
+            "a11y_rejected": "{{n}} respinse",
+            "a11y_open": "Deschide Ore",
+            "a11y_rejected_singular": "1 respinsă"
         }
     },
     "access_code": {
@@ -641,7 +856,8 @@
                 "required": "Codul de acces este obligatoriu",
                 "invalid": "Codul introdus nu este valid.",
                 "min": "Codul poate să aibă minim {{value}} caractere",
-                "max": "Codul poate să aibă maxim {{value}} caractere"
+                "max": "Codul poate să aibă maxim {{value}} caractere",
+                "label": "Codul primit de la organizație"
             }
         },
         "modal": {
@@ -655,60 +871,56 @@
     },
     "documents": {
         "contract_prefix": "Contract",
-        "description": "Gestionează contractele tale din secțiunile de mai jos. Descarcă contracte vechi, sau semnează contractele trimise de organizație.",
-        "sections": {
-            "pending": "Propunere contract",
-            "closed": "Istoric contracte semnate"
-        },
+        "certificate_prefix": "Adeverință",
+        "description": "Contractele semnate cu organizația. Le poți vedea și descărca oricând.",
         "contract_status": {
             "active": "activ",
             "closed": "încheiat",
             "not_started": "neînceput"
         },
+        "download": "descarcă",
+        "download_error": "Nu am putut descărca documentul. Încearcă din nou.",
+        "status": {
+            "SIGNED": "Semnat",
+            "EXPIRED": "Expirat"
+        },
+        "empty": {
+            "title": "Niciun document încă",
+            "description": "Contractele încărcate de organizație apar aici."
+        },
+        "errors": {
+            "generic": "Eroare la încărcarea documentelor"
+        },
+        "expiring_soon": "Expiră în curând",
+        "period_open": "Din {{start}} · fără dată de final",
+        "active_for_one": "activ de o zi",
+        "active_for": "activ de {{count}} zile",
+        "active_for_de": "activ de {{count}} de zile",
+        "issued_on": "emisă la {{date}}",
+        "title_large": "Contractele tale",
+        "days_left_one": "1 zi rămasă",
+        "days_left": "{{count}} zile rămase",
+        "days_left_de": "{{count}} de zile rămase",
+        "featured_action": "Vezi contractul",
+        "view": "deschide",
+        "download_named": "Descarcă {{name}}",
+        "featured_action_download": "Descarcă contractul",
+        "viewer": {
+            "download": "Descarcă",
+            "share": "Partajează",
+            "error": "Nu am putut deschide documentul.",
+            "retry": "Încearcă din nou",
+            "page": "{{page}} / {{total}}",
+            "page_a11y": "Pagina {{page}} din {{total}}"
+        },
         "contract": {
-            "title": "Contract {{contractNumber}}",
-            "paragraph": {
-                "PENDING_VOLUNTEER": "Contractul a fost generat și necesită aprobarea ta. Descarcă modelul de mai jos și citește documentul cu atenție. Te rugăm să printezi o copie a acestuia, pe care să o semnezi, scanezi și încarci aici.",
-                "PENDING_ADMIN": "Ai trimis un document spre semnare. Contractul a fost generat și necesită aprobarea organizației.",
-                "NOT_STARTED": "Neînceput",
-                "CLOSED": "Închis",
-                "ACTIVE": "Activ",
-                "REJECTED": "Respins"
-            },
-            "disclaimer": {
-                "PENDING_VOLUNTEER": "Contractul necesită semnătura ta",
-                "PENDING_ADMIN": "Contractul necesită semnătura organizației"
-            },
-            "actions": {
-                "upload": "Încarcă contract semnat",
-                "cancel": "Anulează și încarcă altul"
-            },
-            "bottom_sheet": {
-                "heading": "Confirmi documentul?",
-                "paragraph": "Ai încărcat documentul",
-                "label": "Trimite spre semnare"
-            },
-            "upload": {
-                "success": "Contractul a fost trimis!"
-            },
-            "cancel": {
-                "success": "Contractul a fost întors la starea inițială!"
-            },
             "errors": {
-                "CONTRACT_002": "Contractul nu a fost găsit",
-                "CONTRACT_001": "Nu s-a putut încărca contractul",
-                "CONTRACT_003": "Nu s-a putut șterge documentul",
-                "CONTRACT_007": "Nu se poate anula un contract aprobat de admin",
-                "TEMPLATE_002": "Template-ul contractului nu a fost găsit!"
+                "CONTRACT_001": "Contractul nu a putut fi încărcat. Încearcă din nou.",
+                "CONTRACT_002": "Contractul nu a fost găsit.",
+                "CONTRACT_003": "Fișierul contractului nu a putut fi șters.",
+                "CONTRACT_007": "Poți anula doar un contract care așteaptă răspunsul organizației.",
+                "TEMPLATE_002": "Modelul de contract nu a fost găsit."
             }
-        },
-        "contract_rejected": {
-            "header": "Contract Respins",
-            "paragraph": "Contractul tău a fost respins",
-            "label": "Motivul respingerii"
-        },
-        "confirmation_modal": {
-            "paragraph": "Ești sigur că vrei să anulezi și să încarci un contract diferit?"
         }
     },
     "notifications": {
@@ -724,7 +936,7 @@
             "title": "Primește notificări prin",
             "options": {
                 "email": "Email",
-                "push": "Push Notifications"
+                "push": "Notificări push"
             }
         },
         "disabled": "Notificările sunt dezactivate",
@@ -732,8 +944,10 @@
             "NOTIFICATIONS_002": "Eroare la modificarea setărilor!"
         },
         "warning_modal": {
-            "description": "Notificările sunt dezactivate pentru această aplicație. Pentru a primi actualizări și alerte importante, te rugăm să le activezi din setările telefonului.",
-            "btn_label": "Deschide setările"
+            "description": "Pornește-le din setările telefonului ca să afli când îți sunt aprobate orele sau când apare un eveniment nou.",
+            "btn_label": "Deschide setările",
+            "title": "Notificările sunt oprite",
+            "later": "Mai târziu"
         }
     },
     "user": {
@@ -748,16 +962,19 @@
     "news": {
         "header": {
             "logs": "Actualizări în Ore de voluntariat",
-            "documents": "Actualizați în Documente",
-            "organizations": "Actualizați în Organizații"
+            "documents": "Actualizări în Documente",
+            "organizations": "Actualizări în Organizații"
         },
         "item": {
             "logs": {
                 "approved": "Orele de voluntariat înregistrate au fost aprobate",
-                "rejected": "Orele de voluntariat înregistrate au fost respinse"
+                "rejected": "Orele de voluntariat înregistrate au fost respinse",
+                "at": "Orele tale de la",
+                "approved_end": "au fost aprobate",
+                "rejected_end": "au fost respinse"
             },
             "documents": {
-                "new": "ți-a generat contractul de voluntariat. Descarcă și semnează.",
+                "new": "ți-a încărcat un contract. Îl găsești în Documente.",
                 "approved_start": "Contractul tău cu",
                 "approved_end": "a fost aprobat și semnat.",
                 "rejected_start": "Contractul tău cu",
@@ -768,13 +985,128 @@
                 "approved": "a fost aprobată",
                 "rejected": "a fost respinsă"
             }
+        },
+        "title": "Noutăți",
+        "tabs": {
+            "logs": "Ore",
+            "documents": "Documente",
+            "organizations": "Organizații"
+        },
+        "empty": "Nicio noutate aici încă",
+        "errors": {
+            "generic": "Eroare la încărcarea noutăților"
         }
     },
     "delete_account": {
-        "title": "Confirma ștergerea contului",
+        "title": "Confirmă ștergerea contului",
         "header": "Ești sigur că vrei să ștergi permanent contul?",
-        "paragraph": "Pentru a șterge contul tău în aplicația VIC, te rugăm să confirmi decizia mai jos. Ștergerea contului va duce la pierderea permanentă a datelor tale și a accesului la aplicație. Dacă ești sigur în privința acestei acțiuni, apasă butonul 'Confirmă Ștergerea'. Menționează că acest proces este ireversibil și va trebui să creezi un cont nou dacă dorești să utilizezi VIC în viitor.",
-        "confirm": "Confirmă Ștergerea",
+        "paragraph": "Ștergerea contului este definitivă: pierzi datele și accesul la aplicație, iar orele, documentele și legătura cu organizațiile se șterg și ele. Dacă vrei să folosești VIC din nou, va trebui să îți creezi un cont nou.",
+        "confirm": "Confirmă ștergerea",
+        "second_confirmation": {
+            "title": "Ștergi contul definitiv?",
+            "description": "Datele tale și legătura cu organizațiile se pierd. Acțiunea nu poate fi anulată.",
+            "action": "Da, șterge contul"
+        },
         "error": "A apărut o eroare la ștergerea contului. Contactează-ne la adresa de e-mail {{value}}, și te vom ajuta să finalizezi procesul."
+    },
+    "maintenance": {
+        "heading": "VIC se actualizează",
+        "paragraph": "Revenim în câteva minute. Te rugăm să încerci din nou puțin mai târziu.",
+        "retry": "Încearcă din nou"
+    },
+    "update_required": {
+        "heading": "Actualizează aplicația",
+        "paragraph": "Această versiune a aplicației VIC nu mai este acceptată. Instalează ultima versiune din magazin pentru a continua.",
+        "update": "Actualizează"
+    },
+    "anouncement_response": {
+        "respond": "Răspunde",
+        "responded": "Răspunsul tău: {{comment}}",
+        "title": "Răspunde la anunț",
+        "paragraph": "Organizația vede răspunsul tău împreună cu numele tău. Poți răspunde o singură dată.",
+        "comment": {
+            "label": "Mesajul tău",
+            "placeholder": "Ex: Pot veni sâmbătă dimineața",
+            "required": "Scrie un mesaj",
+            "max": "Mesajul poate avea cel mult 500 de caractere"
+        },
+        "submit": "Trimite răspunsul",
+        "sent": "Răspunsul a fost trimis",
+        "errors": {
+            "ANNOUNCEMENT_006": "Doar voluntarii activi pot răspunde la un anunț activ.",
+            "ANNOUNCEMENT_007": "Ai răspuns deja la acest anunț.",
+            "generic": "Răspunsul nu a putut fi trimis. Încearcă din nou."
+        },
+        "your_answer": "Răspunsul tău"
+    },
+    "onboarding": {
+        "skip": "Sari peste",
+        "next": "Mai departe",
+        "start": "Începe",
+        "footer": "Un proiect Code for Romania, realizat de Commit Global",
+        "a11y": {
+            "progress": "Prezentarea {{current}} din {{total}}",
+            "stage": "Prezentare VIC",
+            "stage_hint": "Atinge în dreapta pentru următoarea, în stânga pentru cea dinainte. Ține apăsat ca să oprești."
+        },
+        "stories": {
+            "organizations": {
+                "eyebrow": "Organizații",
+                "title": "Alătură-te organizațiilor care contează pentru tine."
+            },
+            "events": {
+                "eyebrow": "Evenimente",
+                "title": "Vezi ce urmează și înscrie-te dintr-o atingere."
+            },
+            "hours": {
+                "eyebrow": "Ore de voluntariat",
+                "title": "Trimiți orele, organizația le aprobă."
+            },
+            "documents": {
+                "eyebrow": "Documente",
+                "title": "Contractele și adeverințele tale, mereu la tine."
+            }
+        },
+        "sample": {
+            "org1_meta": "Educație · București",
+            "org2_meta": "Mediu · Constanța",
+            "org3_meta": "Social · Cluj",
+            "join": "Alătură-te",
+            "event_date": "Sâm, 22 nov",
+            "event_title": "Ziua Pământului",
+            "event_meta": "Pădurea Băneasa · 8 locuri libere",
+            "going": "Particip",
+            "joined": "Te-ai înscris",
+            "hours_year": "ore anul ăsta",
+            "log_title": "Training: Prim ajutor",
+            "log_meta": "8 nov · 6 ore",
+            "pending": "În așteptare",
+            "approved": "Aprobat",
+            "cert_title": "Adeverință de voluntariat",
+            "cert_meta": "Nr. 128/2026 · Asociația Exemplu",
+            "signed": "SEMNATĂ"
+        }
+    },
+    "language": {
+        "title": "Limba aplicației",
+        "hint": "Notificările și emailurile de la VIC vin în limba aleasă.",
+        "selected": "selectată"
+    },
+    "fields": {
+        "optional": "opțional",
+        "select": {
+            "placeholder": "Alege",
+            "open_list": "Deschide lista de opțiuni",
+            "open_menu": "Deschide meniul"
+        },
+        "date": {
+            "placeholder": "Alege data",
+            "empty": "nicio dată aleasă",
+            "open_calendar": "Deschide calendarul"
+        },
+        "stepper": {
+            "decrease": "Scade",
+            "increase": "Crește"
+        }
     }
 }

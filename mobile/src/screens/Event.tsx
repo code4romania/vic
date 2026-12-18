@@ -1,308 +1,677 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import PageLayout from '../layouts/PageLayout';
-import { Icon, Text, useTheme } from '@ui-kitten/components';
-import { StyleSheet } from 'react-native';
-import FormLayout from '../layouts/FormLayout';
-import OrganizationIdentity from '../components/OrganizationIdentity';
-import ReadOnlyElement from '../components/ReadOnlyElement';
-import TaskPill from '../components/TaskPill';
-import { View } from 'react-native';
+import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import * as Linking from 'expo-linking';
+import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 import {
   useCancelRsvpMutation,
   useEventQuery,
   useSetRsvpEventMutation,
 } from '../services/event/event.service';
-import { mapEventType } from '../common/utils/helpers';
-import Toast from 'react-native-toast-message';
-import { InternalErrors } from '../common/errors/internal-errors.class';
-import { useTranslation } from 'react-i18next';
+import { useActivateOrganization } from '../services/organization/organization.service';
+import {
+  findEventOrganization,
+  isProfileIncompleteError,
+  rsvpErrorMessage,
+} from '../common/utils/event-rsvp-error';
+import { romanianNeedsDe } from '../common/utils/plural';
 import { EventVolunteerStatus } from '../common/enums/event-volunteer-status.enum';
-import { ButtonType } from '../common/enums/button-type.enum';
+import { EventRegistrationStatus } from '../common/enums/event-registration-status.enum';
+import { mapEventType } from '../common/utils/helpers';
+import { formatEventSpan, formatEventWhen, formatLongDay } from '../common/utils/event-format';
 import { useEvent } from '../store/event/event.selector';
-import useStore from '../store/store';
-import { AttendanceType } from '../common/enums/attendance-type.enum';
-import EventSkeleton from '../components/skeleton/event-skeleton';
-import ImageWithPreload from '../components/ImageWithPreload';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
-import { formatEventDate } from '../common/utils/event.helper';
-import { usePaddingTop } from '../hooks/usePaddingTop';
 import { useUserProfile } from '../store/profile/profile.selector';
-import BottomSheet from '@gorhom/bottom-sheet';
-import { renderBackdrop } from '../components/BottomSheet';
-import { useReducedMotion } from 'react-native-reanimated';
-import { SvgXml } from 'react-native-svg';
-import upsIcon from '../assets/svg/ups-icon';
-import Paragraph from '../components/Paragraph';
-import Button from '../components/Button';
-import InlineLink from '../components/InlineLink';
-import { useSwitchOrganizationMutation } from '../services/organization/organization.service';
+import useStore from '../store/store';
+import { useFocusedStatusBarStyle } from '../hooks/useFocusedStatusBarStyle';
+import EventSkeleton from '../components/skeleton/event-skeleton';
+import MissingEntity from './MissingEntity';
+import { TAB_ROUTES } from '../routes/tab-routes';
+import { CollapsingHeader, Sheet, useCollapsingHeader } from '../components/ui';
+import { GlassSurface, useBarBottom } from '../components/navigation/GlassTabBar';
+import { DateBlock } from '../components/events/EventCard';
+
+import ParticipantAvatars from '../components/events/ParticipantAvatars';
+import { AppText, Button, HexAvatar, StatusChip, statusKind } from '../design/components';
+import {
+  CalendarIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  GlobeIcon,
+  ICON_STROKE,
+  LockIcon,
+  LucideIcon,
+  PinIcon,
+  UsersIcon,
+} from '../design/icons';
+import { elevation, palette } from '../design/tokens';
+import { duration, enter, spring } from '../design/motion';
+import { haptics } from '../design/haptics';
+
+/**
+ * The hero enters like the handbook's .dhero: date block, then the title 60 ms later, then the
+ * chips at 110 ms (gentle spring, 16pt lift); Reduce Motion fades.
+ */
+const heroEnter = (delay: number, reduced: boolean) =>
+  reduced
+    ? FadeIn.duration(duration.reduced)
+    : FadeInDown.withInitialValues({ opacity: 0, transform: [{ translateY: 16 }] })
+        .springify()
+        .stiffness(spring.gentle.stiffness)
+        .damping(spring.gentle.damping)
+        .delay(delay);
+
+/** A fact on a white card: a yellow 44pt icon tile, a bold line and a caption. */
+const InfoRow = ({
+  icon: Icon,
+  leading,
+  title,
+  caption,
+  captionUnderline,
+  captionFirst,
+  chevron,
+  trailing,
+  below,
+  onPress,
+  accessibilityLabel,
+  testID,
+}: {
+  icon?: LucideIcon;
+  /** replaces the icon tile (the organization's hexagon) */
+  leading?: ReactNode;
+  title: string;
+  caption?: string;
+  /** the caption is the row's action ("Deschide în Hărți") */
+  captionUnderline?: boolean;
+  /** the caption reads first ("Organizat de" above the organization) */
+  captionFirst?: boolean;
+  /** a chevron at the end: the row opens a page */
+  chevron?: boolean;
+  /** at the end of the row (the participants' faces) */
+  trailing?: ReactNode;
+  /** under the caption, inside the text column (the faces at large text sizes) */
+  below?: ReactNode;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  testID?: string;
+}) => {
+  const content = (
+    <>
+      {leading ??
+        (Icon ? (
+          <View style={styles.iconTile}>
+            <Icon size={22} color={palette.navy} strokeWidth={ICON_STROKE} />
+          </View>
+        ) : null)}
+      <View style={[styles.infoText, captionFirst ? styles.infoTextReversed : null]}>
+        <AppText variant="bodyStrong" style={styles.infoTitle}>
+          {title}
+        </AppText>
+        {!!caption && (
+          <AppText
+            variant="caption"
+            color={captionUnderline ? palette.ink : palette.ink2}
+            style={captionUnderline ? styles.underline : styles.infoCaption}
+          >
+            {caption}
+          </AppText>
+        )}
+        {below ? <View style={styles.infoBelow}>{below}</View> : null}
+      </View>
+      {trailing}
+      {chevron && <ChevronRightIcon size={18} color={palette.navy} strokeWidth={ICON_STROKE} />}
+    </>
+  );
+  if (onPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={({ pressed }) => [styles.info, pressed ? styles.infoPressed : null]}
+        testID={testID}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+  return (
+    <View
+      style={styles.info}
+      accessible={!!accessibilityLabel}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+    >
+      {content}
+    </View>
+  );
+};
+
+/**
+ * Event page „Îndrăzneț”: a navy hero flush to the top (glass back button, the big date block,
+ * the title and chips entering one after the other), the facts on white cards (organizer, when,
+ * where (opens Maps), places, who it is for), the description, and a floating glass bar with the
+ * volunteer's status and "Particip" / "Retrage răspuns". Joining shows a confirmation sheet, and
+ * #501 registrations that wait for the organization say so.
+ */
+// the expanded header's height before it is measured (one-line title, chips)
+const HEADER_ESTIMATE = 220;
 
 const Event = ({ navigation, route }: any) => {
   const { t } = useTranslation('event');
-
-  const theme = useTheme();
-  const paddingTop = usePaddingTop();
+  // Romanian: "1 loc", "5 locuri", but "20 de locuri"
+  const capacityLabel = (places: number) => {
+    if (places === 1) {
+      return t('capacity_place');
+    }
+    return t(romanianNeedsDe(places) ? 'capacity_places_de' : 'capacity_places', { places });
+  };
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  // at large text sizes the action bar stacks: status above, buttons below (nothing is cut)
+  const { fontScale } = useWindowDimensions();
+  const stackedBar = fontScale >= 1.25;
+  // the white Code for Romania band sits under the status bar: dark icons
+  useFocusedStatusBarStyle('dark');
   const { userProfile } = useUserProfile();
   const { eventId } = route.params;
-  const { event } = useEvent();
-  // get the current event's organization from the list of the user's organizations
+  const { event: storedEvent } = useEvent();
+  // the store keeps the last event opened: never show another event while this one loads
+  const event = storedEvent?.id === eventId ? storedEvent : undefined;
+  const { scrollY, onScroll, headerHeight, setHeaderHeight } = useCollapsingHeader();
+  const { declineEvent, canceRsvp, joinEvent } = useStore();
+  const { activate } = useActivateOrganization();
+  const confirmRef = useRef<BottomSheetModal>(null);
+  const profileRef = useRef<BottomSheetModal>(null);
+  const [justJoined, setJustJoined] = useState(false);
+
+  // the event's organization among the user's organizations
   const currentEventOrganization = useMemo(
-    () =>
-      userProfile?.myOrganizations.find(
-        //TODO: use the organization 'id' instead of 'name' when the backend returns it
-        (organization) => organization.name === event?.organizationName,
-      ),
+    () => findEventOrganization(userProfile?.myOrganizations, event),
     [userProfile, event],
   );
-  const { setActiveOrganization } = useStore();
-  const { mutate: switchOrganization } = useSwitchOrganizationMutation();
 
-  // bottom sheet ref
-  const bottomSheetRef = useRef<BottomSheet>(null);
-  // bottom sheet snap points
-  const snapPoints = useMemo(() => [1, 410], []);
-  const reducedMotion = useReducedMotion();
-
-  const { declineEvent, canceRsvp, joinEvent } = useStore();
-
-  const { isFetching: isLoadingEvent, error: getEventError } = useEventQuery(eventId);
-
+  const {
+    isFetching: isLoadingEvent,
+    error: getEventError,
+    refetch: refetchEvent,
+  } = useEventQuery(eventId);
   const { mutate: setRsvpEvent, isLoading: isResponding } = useSetRsvpEventMutation();
+  const { mutate: cancelRsvp, isLoading: isCancelingRsvp } = useCancelRsvpMutation();
 
-  const { mutate: canceRsvpResponse, isLoading: isCancelingRsvp } = useCancelRsvpMutation();
+  // deleted (or no longer visible): this can be the first screen, opened from a push
+  const eventGone = [403, 404].includes((getEventError as any)?.response?.status);
 
+  // after "Particip": the confirmation sheet once the registration status is known (#501)
   useEffect(() => {
-    // if the event request failed go back and show toast
-    if (getEventError) {
-      navigation.goBack();
-      Toast.show({
-        type: 'error',
-        text1: `${InternalErrors.EVENT_ERRORS.getError(
-          (getEventError as any).response?.data.code_error,
-        )}`,
-      });
+    if (justJoined && !isLoadingEvent && event?.volunteerStatus === EventVolunteerStatus.JOINED) {
+      setJustJoined(false);
+      haptics.success();
+      confirmRef.current?.present();
     }
-  }, [getEventError, navigation]);
+  }, [justJoined, isLoadingEvent, event?.volunteerStatus]);
 
-  const onRsvpReponsePress = (going: boolean) => {
-    if (going && event?.attendanceType === AttendanceType.MENTION) {
-      navigation.navigate('join-event', { eventId });
-    } else {
-      setRsvpEvent(
-        {
-          eventId,
-          rsvp: {
-            going,
-          },
-        },
-        {
-          onSuccess: going ? joinEvent : declineEvent,
-          onError: (error: any) => {
-            //if we don't have a volunteerProfileId for this organization -> open error bottom sheet that will redirect the user to the volunteer profile page
-            if (userProfile && event) {
-              if (!currentEventOrganization?.volunteerProfileId) {
-                return bottomSheetRef.current?.expand();
-              }
-            }
-            Toast.show({
-              type: 'error',
-              text1: `${InternalErrors.EVENT_ERRORS.getError(error.response?.data.code_error)}`,
-            });
-          },
-        },
-      );
-    }
+  const showRsvpError = (error: any) => {
+    haptics.error();
+    Toast.show({ type: 'error', text1: rsvpErrorMessage(error) });
   };
 
-  const onCancelRsvpResponse = () => {
-    canceRsvpResponse(
-      { eventId },
+  // VIC 2.0 (#492): every event uses a simple registration (no mention)
+  const onRsvp = (going: boolean) => {
+    setRsvpEvent(
+      { eventId, rsvp: { going } },
       {
-        onSuccess: canceRsvp,
-        onError: (error: any) =>
-          Toast.show({
-            type: 'error',
-            text1: `${InternalErrors.EVENT_ERRORS.getError(error.response?.data.code_error)}`,
-          }),
+        onSuccess: () => {
+          if (going) {
+            joinEvent();
+            setJustJoined(true);
+            // #501: get the registration's status (approved right away or waiting for the NGO)
+            refetchEvent();
+          } else {
+            declineEvent();
+          }
+        },
+        onError: (error: any) => {
+          // no volunteer profile for this organization yet: offer to complete it
+          if (isProfileIncompleteError(error) && currentEventOrganization) {
+            profileRef.current?.present();
+            return;
+          }
+          showRsvpError(error);
+        },
       },
     );
   };
 
-  const mapNumberOfPersonsToHelper = () => {
-    if (!event?.numberOfPersonsGoingToEvent && event?.numberOfPersonsGoingToEvent !== 0) {
+  const onCancelRsvp = () => {
+    cancelRsvp(
+      { eventId },
+      {
+        onSuccess: () => {
+          canceRsvp();
+          // the participants' faces: the preview may still hold the volunteer's own initials
+          refetchEvent();
+        },
+        onError: showRsvpError,
+      },
+    );
+  };
+
+  const onCompleteProfile = async () => {
+    profileRef.current?.dismiss();
+    if (!currentEventOrganization) {
+      return;
+    }
+    try {
+      // the volunteer profile belongs to the active organization: switch first, then open it
+      await activate(currentEventOrganization);
+    } catch (error) {
+      showRsvpError(error);
+      return;
+    }
+    navigation.navigate('volunteer-profile');
+  };
+
+  const openInMaps = () => {
+    if (!event?.location) {
+      return;
+    }
+    const query = encodeURIComponent(event.location);
+    const url = Platform.OS === 'ios' ? `maps://?q=${query}` : `geo:0,0?q=${query}`;
+    Linking.openURL(url).catch(() =>
+      Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`),
+    );
+  };
+
+  // the faces' spoken label: „18 persoane participă” (no exclamation, no names)
+  const participantsLabel = (n: number) => {
+    if (n === 1) {
+      return `${t('participants_label_one')}`;
+    }
+    return `${t(romanianNeedsDe(n) ? 'participants_label_of' : 'participants_label', { n })}`;
+  };
+
+  const attendees = () => {
+    const n = event?.numberOfPersonsGoingToEvent;
+    if (n === undefined || n === null) {
       return '';
-    } else if (event.numberOfPersonsGoingToEvent === 1) {
-      return t('attending_one');
-    } else if (event.numberOfPersonsGoingToEvent < 20) {
-      return t('attending', { numberOfVolunteer: event.numberOfPersonsGoingToEvent });
-    } else {
-      return t('attending_of', { numberOfVolunteer: event.numberOfPersonsGoingToEvent });
     }
+    if (n === 1) {
+      return `${t('attending_one')}`;
+    }
+    return `${t(romanianNeedsDe(n) ? 'attending_of' : 'attending', { numberOfVolunteer: n })}`;
   };
 
-  const onRedirectToVolunteerProfile = () => {
-    //check if the organization for the current event is the active organization for the user
-    if (userProfile && currentEventOrganization) {
-      if (userProfile.activeOrganization?.id === currentEventOrganization.id) {
-        //redirect to volunteer profile
-        onCloseBottomSheet();
-        navigation.navigate('volunteer-profile');
-      } else {
-        //switch the active organization for the user to the current event's organization and redirect to volunteer-profile
-        onCloseBottomSheet();
-        setActiveOrganization(currentEventOrganization!);
-        switchOrganization({
-          organizationId: currentEventOrganization.id,
-        });
-        navigation.navigate('volunteer-profile');
-      }
-    }
-  };
+  const joined = event?.volunteerStatus === EventVolunteerStatus.JOINED;
+  const responded = event?.volunteerStatus !== EventVolunteerStatus.NO_RESPONSE;
+  const finished = event?.displayStatus === 'finished';
+  const registration = event?.registrationStatus;
+  const busy = isLoadingEvent || isResponding || isCancelingRsvp;
 
-  const onCloseBottomSheet = () => {
-    bottomSheetRef.current?.close();
-  };
+  // the bar floats where the tab bar sits on the tab screens, above Android's navigation bar
+  const barBottom = useBarBottom();
+  // the bar's own height (it grows with Dynamic Type and stacks at large sizes)
+  const [barHeight, setBarHeight] = useState(64);
+  const barSpace = event && !finished ? barBottom + barHeight + 24 : insets.bottom + 24;
+
+  if (!event && !isLoadingEvent && getEventError) {
+    return eventGone ? (
+      <MissingEntity
+        heading={`${t('not_found.title')}`}
+        paragraph={`${t('not_found.description')}`}
+        actionBtnLabel={`${t('not_found.action')}`}
+        onActionBtnPress={() => navigation.navigate(TAB_ROUTES.EVENTS)}
+        onBackButtonPress={navigation.canGoBack() ? navigation.goBack : undefined}
+      />
+    ) : (
+      <MissingEntity
+        kind="error"
+        heading={`${t('general:error.load_entries')}`}
+        paragraph=""
+        actionBtnLabel={`${t('events:retry')}`}
+        onActionBtnPress={() => refetchEvent()}
+        onBackButtonPress={navigation.canGoBack() ? navigation.goBack : undefined}
+      />
+    );
+  }
+
+  // beside the facts there is room for three faces; under them (large text), for all five
+  const participantFaces = event?.participants?.total ? (
+    <ParticipantAvatars
+      participants={event.participants}
+      max={stackedBar ? 5 : 3}
+      accessibilityLabel={participantsLabel(event.participants.total)}
+    />
+  ) : null;
+
+  const barStatus = !responded
+    ? event?.isPublic
+      ? t('bar.open')
+      : t('bar.members')
+    : joined
+      ? registration
+        ? t(`registration.${registration}`)
+        : t('bar.going')
+      : t('bar.not_going');
+
+  // under the header's title: the Public / Doar membri and status chips, and a rejection reason
+  const heroExtra = event ? (
+    <>
+      <Animated.View entering={heroEnter(110, reduced)} style={styles.heroChips}>
+        {event.isPublic ? (
+          <StatusChip
+            kind="glass"
+            label={`${t('type.public')}`}
+            icon={<GlobeIcon size={14} color={palette.white} />}
+          />
+        ) : (
+          <StatusChip
+            kind="glass"
+            label={`${t('bar.members')}`}
+            icon={<LockIcon size={14} color={palette.white} />}
+          />
+        )}
+        {finished && <StatusChip kind="exp" label={`${t('events:card.finished')}`} />}
+        {!finished && joined && registration && (
+          <StatusChip
+            kind={statusKind(registration)}
+            label={`${t(`registration.${registration}`)}`}
+          />
+        )}
+        {!finished && joined && !registration && (
+          <StatusChip kind="ok" label={`${t('events:card.going')}`} />
+        )}
+      </Animated.View>
+      {joined && registration === EventRegistrationStatus.REJECTED && !!event.rejectionReason && (
+        <Animated.View entering={heroEnter(150, reduced)}>
+          <AppText variant="caption" color="rgba(255,255,255,0.8)" style={styles.reason}>
+            {t('registration.reason', { reason: event.rejectionReason })}
+          </AppText>
+        </Animated.View>
+      )}
+    </>
+  ) : null;
 
   return (
-    <>
-      <PageLayout
-        title={t('details')}
-        headerStyle={{ paddingTop }}
-        onBackButtonPress={navigation.goBack}
-        actionsOptions={{
-          loading: isLoadingEvent || isResponding || isCancelingRsvp,
-          primaryActionLabel:
-            event?.volunteerStatus !== EventVolunteerStatus.NO_RESPONSE
-              ? `${t('rsvp.cancel')}`
-              : `${t('rsvp.going')}`,
-          onPrimaryActionButtonClick:
-            event?.volunteerStatus !== EventVolunteerStatus.NO_RESPONSE
-              ? onCancelRsvpResponse
-              : onRsvpReponsePress.bind(null, true),
-          primaryBtnType:
-            event?.volunteerStatus !== EventVolunteerStatus.NO_RESPONSE
-              ? ButtonType.DANGER
-              : ButtonType.PRIMARY,
-          ...(event?.volunteerStatus === EventVolunteerStatus.NO_RESPONSE && !isResponding
-            ? {
-                secondaryActionLink: `${t('rsvp.not_going')}`,
-                onSecondaryActionButtonClick: onRsvpReponsePress.bind(null, false),
-              }
-            : {}),
-          helperText: mapNumberOfPersonsToHelper(),
+    <View style={styles.screen}>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingTop: headerHeight || insets.top + HEADER_ESTIMATE,
+          paddingBottom: barSpace,
         }}
+        showsVerticalScrollIndicator={false}
+        testID="event-scroll"
       >
-        {isLoadingEvent && <EventSkeleton />}
-        {event && !isLoadingEvent && (
-          <FormLayout>
-            {event.poster ? (
-              <ImageWithPreload source={event.poster} styles={styles.image} />
-            ) : (
-              <View style={{ ...styles.image, backgroundColor: theme['cool-gray-100'] }}>
-                <Icon
-                  name="calendar"
-                  style={{ ...styles.imagePlaceholder, color: theme['cool-gray-500'] }}
-                />
-              </View>
-            )}
-            <OrganizationIdentity
-              uri={event.organizationLogo || ''}
-              name={event.organizationName || ''}
-            />
-            <ReadOnlyElement
-              label={t('date')}
-              value={formatEventDate(event.startDate, event.endDate)}
-            />
-            <ReadOnlyElement label={t('name')} value={event.name} />
-            <ReadOnlyElement label={t('target')} value={mapEventType(event)} />
-            <ReadOnlyElement label={t('location')} value={event.location} />
-            <ReadOnlyElement label={t('description')} value={event.description} />
-            <View style={styles.container}>
-              <Text allowFontScaling={ALLOW_FONT_SCALLING} category="c1" appearance="hint">{`${t(
-                'tasks',
-              )}`}</Text>
-              <View style={styles.taskContainer}>
-                {event.tasks.map((task) => (
-                  <TaskPill key={task.id} label={task.name} />
-                ))}
-              </View>
-            </View>
-          </FormLayout>
+        {isLoadingEvent && !event && (
+          <View style={styles.skeleton}>
+            <EventSkeleton />
+          </View>
         )}
-      </PageLayout>
-      {/* error bottom sheet -> displayed when the user tries to attend the event but doesn't have a volunteer profile for the event's organization */}
-      <BottomSheet
-        backdropComponent={renderBackdrop}
-        ref={bottomSheetRef}
-        index={-1}
-        snapPoints={snapPoints}
-        animateOnMount={reducedMotion ? false : true}
-      >
-        <View style={styles.bottomSheetContainer}>
-          <SvgXml xml={upsIcon} height={100} width={100} />
-          <View style={styles.textContainer}>
-            <Text allowFontScaling={ALLOW_FONT_SCALLING} category="h1">
-              {`${t('error_modal.title')}`}
-            </Text>
-            <Paragraph style={styles.bottomSheetParagraph}>
-              {`${t('error_modal.description')}`}
-            </Paragraph>
+
+        {event && (
+          <View style={styles.cards}>
+            <Animated.View entering={enter(3, reduced)} style={styles.card}>
+              <InfoRow
+                leading={<HexAvatar name={event.organizationName || ''} />}
+                title={event.organizationName || ''}
+                caption={`${t('organized_by_caption')}`}
+                captionFirst
+                chevron={!!event.organizationId}
+                onPress={
+                  event.organizationId
+                    ? () =>
+                        navigation.navigate('organization-profile', {
+                          organizationId: event.organizationId,
+                        })
+                    : undefined
+                }
+                accessibilityLabel={`${t('organized_by', { name: event.organizationName })}`}
+                testID="event-organizer"
+              />
+            </Animated.View>
+
+            <Animated.View entering={enter(4, reduced)} style={styles.card}>
+              <InfoRow
+                icon={CalendarIcon}
+                title={formatLongDay(event.startDate)}
+                caption={formatEventSpan(event.startDate, event.endDate)}
+                testID="event-when"
+              />
+              {!!event.location && (
+                <>
+                  <View style={styles.line} />
+                  <InfoRow
+                    icon={PinIcon}
+                    title={event.location}
+                    caption={`${t('open_in_maps')}`}
+                    captionUnderline
+                    onPress={openInMaps}
+                    accessibilityLabel={`${event.location}, ${t('open_in_maps')}`}
+                    testID="event-where"
+                  />
+                </>
+              )}
+              <View style={styles.line} />
+              <InfoRow
+                icon={UsersIcon}
+                title={
+                  event.capacity ? `${capacityLabel(event.capacity)}` : `${t('capacity_unlimited')}`
+                }
+                caption={attendees() || `${t('capacity')}`}
+                // large text: the faces go under the caption so the title and caption keep the width
+                trailing={stackedBar ? undefined : participantFaces}
+                below={stackedBar ? participantFaces : undefined}
+                testID="event-capacity"
+              />
+              {!event.isPublic && (
+                <>
+                  <View style={styles.line} />
+                  <InfoRow icon={LockIcon} title={mapEventType(event)} caption={`${t('target')}`} />
+                </>
+              )}
+            </Animated.View>
+
+            {!!event.description && (
+              <Animated.View entering={enter(5, reduced)} style={[styles.card, styles.about]}>
+                <AppText variant="title" accessibilityRole="header" style={styles.aboutTitle}>
+                  {t('about')}
+                </AppText>
+                <AppText variant="body" color={palette.ink2}>
+                  {event.description}
+                </AppText>
+              </Animated.View>
+            )}
           </View>
-          <View style={styles.buttonsContainer}>
+        )}
+      </Animated.ScrollView>
+      {event ? (
+        <CollapsingHeader
+          testID="event-header"
+          scrollY={scrollY}
+          title={event.name}
+          subtitle={formatEventWhen(event.startDate, event.endDate)}
+          trailing={<DateBlock date={event.startDate} tone="yellow" />}
+          titleLines={3}
+          extra={heroExtra}
+          onBack={navigation.goBack}
+          backTestID="event-back"
+          backLabel={`${t('general:back')}`}
+          onExpandedHeight={setHeaderHeight}
+        />
+      ) : (
+        <CollapsingHeader
+          testID="event-header"
+          scrollY={scrollY}
+          title=""
+          onBack={navigation.goBack}
+          backTestID="event-back"
+          backLabel={`${t('general:back')}`}
+        />
+      )}
+
+      {event && !finished && (
+        <Animated.View
+          entering={enter(4, reduced)}
+          style={[styles.bar, stackedBar ? styles.barStacked : null, { bottom: barBottom }]}
+          onLayout={(e) => setBarHeight(Math.round(e.nativeEvent.layout.height))}
+          testID="event-bar"
+        >
+          <GlassSurface radius={30} />
+          <View style={[styles.barText, stackedBar ? styles.barTextStacked : null]}>
+            <AppText variant="headline" numberOfLines={2} style={styles.barStatus}>
+              {barStatus}
+            </AppText>
+            <AppText variant="caption" color={palette.ink2} numberOfLines={2} style={styles.barSub}>
+              {formatEventWhen(event.startDate, event.endDate)}
+            </AppText>
+          </View>
+          {responded ? (
             <Button
-              label={`${t('error_modal.action_btn_label')}`}
-              status={'primary'}
-              onPress={onRedirectToVolunteerProfile}
+              variant="outline"
+              size="M"
+              label={`${t('rsvp.cancel')}`}
+              onPress={onCancelRsvp}
+              loading={busy}
+              testID="event-cancel"
             />
-            <InlineLink
-              label={t('general:back')}
-              style={{ color: theme['cool-gray-700'] }}
-              onPress={onCloseBottomSheet}
-            />
-          </View>
+          ) : (
+            <View style={styles.barActions}>
+              <Pressable
+                onPress={() => onRsvp(false)}
+                hitSlop={12}
+                disabled={busy}
+                accessibilityRole="button"
+                testID="event-not-going"
+              >
+                <AppText variant="bodyStrong" style={styles.underline}>
+                  {t('rsvp.not_going')}
+                </AppText>
+              </Pressable>
+              <Button
+                size="M"
+                label={`${t('rsvp.going')}`}
+                onPress={() => onRsvp(true)}
+                loading={busy}
+                testID="event-going"
+              />
+            </View>
+          )}
+        </Animated.View>
+      )}
+
+      <Sheet ref={confirmRef} testID="event-confirm">
+        <View style={styles.confirmIcon}>
+          <CheckIcon size={30} color={palette.white} strokeWidth={3} />
         </View>
-      </BottomSheet>
-    </>
+        <AppText variant="title" style={styles.confirmTitle}>
+          {registration === EventRegistrationStatus.PENDING
+            ? t('confirm.pending_title')
+            : t('confirm.title')}
+        </AppText>
+        <AppText variant="body" color={palette.ink2}>
+          {registration === EventRegistrationStatus.PENDING
+            ? t('confirm.pending_description')
+            : t('confirm.description')}
+        </AppText>
+        <Button
+          variant="secondary"
+          full
+          label={`${t('confirm.done')}`}
+          onPress={() => confirmRef.current?.dismiss()}
+        />
+      </Sheet>
+
+      <Sheet
+        ref={profileRef}
+        title={`${t('error_modal.title')}`}
+        subtitle={`${t('error_modal.description')}`}
+        testID="event-profile-missing"
+      >
+        <Button
+          full
+          label={`${t('error_modal.action_btn_label')}`}
+          onPress={onCompleteProfile}
+          testID="event-complete-profile"
+        />
+        <Button
+          variant="outline"
+          full
+          label={`${t('general:back')}`}
+          onPress={() => profileRef.current?.dismiss()}
+        />
+      </Sheet>
+    </View>
   );
 };
 
 export default Event;
 
-const styles = StyleSheet.create({
-  image: {
-    borderRadius: 16,
-    width: '100%',
-    aspectRatio: '16/9',
+const styles = StyleSheet.create((theme) => ({
+  screen: { flex: 1, backgroundColor: theme.colors.paper },
+  heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  reason: { marginTop: 8 },
+  skeleton: { paddingHorizontal: theme.space.gutter, paddingTop: theme.space.gutter },
+  cards: { paddingHorizontal: theme.space.gutter, paddingTop: theme.space.gutter, gap: 10 },
+  card: { backgroundColor: theme.colors.card, borderRadius: theme.radius.card, overflow: 'hidden' },
+  // handbook: a full-width 1px line between the facts of a card
+  line: { height: 1, backgroundColor: theme.colors.line },
+  info: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 72 },
+  infoPressed: { backgroundColor: theme.colors.paper },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    backgroundColor: theme.colors.yellow,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  container: {
-    gap: 4,
+  infoText: { flex: 1, minWidth: 0, gap: 1 },
+  infoTextReversed: { flexDirection: 'column-reverse' },
+  infoBelow: { marginTop: 8, alignSelf: 'flex-start' },
+  infoTitle: { fontFamily: theme.fontFamily.textHeavy, fontSize: 15.5, lineHeight: 21 },
+  infoCaption: { fontFamily: theme.fontFamily.text },
+  underline: { textDecorationLine: 'underline', fontFamily: theme.fontFamily.textBold },
+  about: { padding: 16, gap: 6 },
+  aboutTitle: { fontSize: 20, lineHeight: 24 },
+  bar: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    borderRadius: 30,
+    paddingVertical: 10,
+    paddingLeft: 18,
+    paddingRight: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    ...elevation.float,
   },
-  taskContainer: {
+  barStacked: { flexDirection: 'column', alignItems: 'stretch', paddingRight: 18, paddingTop: 14 },
+  barText: { flex: 1, minWidth: 0 },
+  barTextStacked: { flex: 0 },
+  barStatus: { fontSize: 15 },
+  // handbook .dbar .ss: 12.5 / 600
+  barSub: { fontSize: 12.5, lineHeight: 17 },
+  barActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-  },
-  imagePlaceholder: { width: 48, height: 48 },
-  bottomSheetContainer: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 24,
-    paddingVertical: 24,
-    paddingHorizontal: 20,
-  },
-  textContainer: {
-    gap: 4,
     alignItems: 'center',
     justifyContent: 'flex-end',
+    gap: 14,
   },
-  bottomSheetParagraph: {
-    textAlign: 'center',
-  },
-  buttonsContainer: {
-    gap: 16,
-    justifyContent: 'center',
+  confirmIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: theme.colors.green,
     alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
   },
-});
+  confirmTitle: { fontSize: 26, lineHeight: 30 },
+}));

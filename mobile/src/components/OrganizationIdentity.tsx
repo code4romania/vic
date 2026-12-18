@@ -1,27 +1,39 @@
-import { StyleService, Text, useStyleSheet } from '@ui-kitten/components';
 import React from 'react';
-import { Image, ImageStyle, View } from 'react-native';
-import { ALLOW_FONT_SCALLING } from '../common/constants/constants';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { Avatar } from './ui/Avatar';
+import { HexAvatar } from '../design/components/ListRow';
+import { AppText } from '../design/components/Text';
 
 interface OrganizationIdentityProps {
   name: string;
-  uri: string;
+  uri?: string | null;
+  /** on a white card of its own (join / leave screens on paper); false inside another card */
+  card?: boolean;
 }
 
-const OrganizationIdentity = ({ name, uri }: OrganizationIdentityProps) => {
-  const styles = useStyleSheet(themedStyles);
-
-  return (
-    <View style={styles.container}>
-      <Image source={{ uri }} style={styles.image as ImageStyle} />
-      <Text allowFontScaling={ALLOW_FONT_SCALLING}>{name}</Text>
-    </View>
-  );
-};
+/**
+ * Organization logo (the navy hexagon with its initials when it has none) and name, at the top of
+ * the join / leave / volunteer profile screens.
+ */
+const OrganizationIdentity = ({ name, uri, card = false }: OrganizationIdentityProps) => (
+  <View style={[styles.container, card && styles.card]}>
+    {uri ? <Avatar name={name} uri={uri} size={44} shape="rounded" /> : <HexAvatar name={name} />}
+    <AppText variant="headline" style={styles.name} numberOfLines={2}>
+      {name}
+    </AppText>
+  </View>
+);
 
 export default OrganizationIdentity;
 
-const themedStyles = StyleService.create({
-  image: { width: 32, height: 32, borderRadius: 32, borderWidth: 1, borderColor: '$cool-gray-200' },
-  container: { gap: 4, flexDirection: 'row', alignItems: 'center' },
-});
+const styles = StyleSheet.create((theme) => ({
+  container: { gap: theme.space.m, flexDirection: 'row', alignItems: 'center' },
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.card,
+    paddingVertical: theme.space.m,
+    paddingHorizontal: theme.space.l,
+  },
+  name: { flex: 1 },
+}));

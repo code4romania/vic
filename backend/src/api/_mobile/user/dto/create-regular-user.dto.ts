@@ -24,20 +24,24 @@ export class CreateRegularUserDto {
   @MaxLength(50)
   lastName: string;
 
+  // Ignored: the profile takes the login's confirmed email. Optional so the 1.1.0 app can leave it
+  // out (it does not know the email of a social login); 1.0.x builds still send it.
+  @IsOptional()
   @IsEmail()
-  @IsNotEmpty()
-  email: string;
+  email?: string;
 
+  // Optional since VIC 2.0
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
-  phone: string; //TODO: check ONGHUb for phone validations if needed
+  phone?: string;
 
   @IsNumber()
   @IsOptional()
   locationId: number;
 
+  // Mandatory since VIC 2.0 (it replaces the ID card data)
   @IsDate()
-  @IsOptional()
   birthday: Date;
 
   @IsEnum(SEX)

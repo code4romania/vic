@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import {
   Control,
   Controller,
@@ -8,19 +8,14 @@ import {
   UseFormWatch,
 } from 'react-hook-form';
 import i18n from '../common/config/i18n';
-import { AttendanceType } from '../common/enums/attendance-type.enum';
-import FormLayout from '../layouts/FormLayout';
 import FormDatePicker from './FormDatePicker';
 import FormInput from './FormInput';
 import FormTextarea from './FormTextarea';
 import { SelectItem } from './Select';
 import FormRadioGroup from './FormRadioGroup';
-import Paragraph from './Paragraph';
 import { DATE_FORMAT } from '../common/constants/patterns';
 import TargetsMultiSelect from '../containers/TargetsMultiSelect';
-import ActivityTypesSelect from '../containers/ActivityTypesSelect';
 import { EventStatus } from '../common/enums/event-status';
-import FileUpload from './FileUpload';
 
 export enum TargetType {
   PUBLIC = 'public',
@@ -31,21 +26,22 @@ export enum TargetType {
 const TargetRadioOptions = [
   {
     key: TargetType.PUBLIC,
-    value: i18n.t('events:form.target.public'),
+    get value() {
+      return i18n.t('events:form.target.public');
+    },
   },
   {
     key: TargetType.ALL,
-    value: i18n.t('events:form.target.all'),
+    get value() {
+      return i18n.t('events:form.target.all');
+    },
   },
   {
     key: TargetType.SELECT,
-    value: i18n.t('general:select', { item: i18n.t('volunteer:form.department.label') }),
+    get value() {
+      return i18n.t('events:form.target.select');
+    },
   },
-];
-
-const RadioOptions = [
-  { key: AttendanceType.SIMPLE, value: i18n.t('events:form.noting.simple') },
-  { key: AttendanceType.MENTION, value: i18n.t('events:form.noting.mention') },
 ];
 
 interface EventFormProps {
@@ -63,20 +59,26 @@ export type EventFormTypes = {
   description: string;
   location?: string;
   endDate?: Date;
-
-  observation?: string;
+  // Maximum number of registered volunteers; empty = no limit
+  capacity?: number | null;
 
   targetType: TargetType;
   targets?: SelectItem<string>[];
 
-  tasks: SelectItem<string>[];
-
-  attendanceType: AttendanceType;
-  attendanceMention?: string;
   status?: EventStatus;
-  logo?: File;
 };
 
+// One group of fields with a small title
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <fieldset className="flex flex-col gap-5">
+    <legend className="mb-4 text-xs font-robotoMedium uppercase tracking-wide text-cool-gray-500">
+      {title}
+    </legend>
+    {children}
+  </fieldset>
+);
+
+// Every field has its own id, so each label points at its input (screen readers, clicking the label)
 const EventForm = ({
   control,
   errors,
@@ -86,20 +88,6 @@ const EventForm = ({
   eventStatus,
 }: EventFormProps) => {
   const targetType = watch && watch('targetType');
-  const attendanceType = watch && watch('attendanceType');
-  const observation = watch && watch('observation');
-
-  useEffect(() => {
-    if (attendanceType === AttendanceType.SIMPLE) {
-      resetField && resetField('attendanceMention');
-    }
-  }, [attendanceType]);
-
-  useEffect(() => {
-    if (!observation) {
-      resetField && resetField('observation');
-    }
-  }, [observation]);
 
   useEffect(() => {
     if (targetType !== TargetType.SELECT) {
@@ -108,8 +96,8 @@ const EventForm = ({
   }, [targetType]);
 
   return (
-    <FormLayout>
-      <form>
+    <form className="flex flex-col gap-8" onSubmit={(event) => event.preventDefault()} noValidate>
+      <Section title={i18n.t('events:form_page.details')}>
         <Controller
           key="name"
           name="name"
@@ -119,7 +107,8 @@ const EventForm = ({
               <FormInput
                 type="text"
                 label={`${i18n.t('events:form.name.label')}*`}
-                value={value}
+                placeholder={`${i18n.t('events:form_page.placeholders.name')}`}
+                value={value ?? ''}
                 errorMessage={errors.name?.message}
                 onChange={onChange}
                 id="events-form__name"
@@ -128,45 +117,71 @@ const EventForm = ({
           }}
         />
         <Controller
-          key="startDate"
-          name="startDate"
+          name="description"
+          key="description"
           control={control}
           render={({ field: { onChange, value } }) => {
             return (
-              <FormDatePicker
-                name="startDate"
-                label={`${i18n.t('events:form.start_date.label')}*`}
+              <FormTextarea
+                id="events-form__description"
+                label={`${i18n.t('events:form.description.label')}*`}
+                placeholder={`${i18n.t('events:form_page.placeholders.description')}`}
+                value={value ?? ''}
+                rows={4}
                 onChange={onChange}
-                value={value}
-                errorMessage={errors.startDate?.message}
-                dateFormat={DATE_FORMAT.DD_MM_YY_HH_MM}
-                showTimeSelect
-                timeIntervals={15}
-                timeFormat={DATE_FORMAT.HH_MM}
+                errorMessage={errors.description?.message}
               />
             );
           }}
         />
-        <Controller
-          key="endDate"
-          name="endDate"
-          control={control}
-          render={({ field: { onChange, value } }) => {
-            return (
-              <FormDatePicker
-                name="endDate"
-                label={i18n.t('events:form.end_date.label') as string}
-                onChange={onChange}
-                value={value}
-                errorMessage={errors.endDate?.message}
-                dateFormat={DATE_FORMAT.DD_MM_YY_HH_MM}
-                showTimeSelect
-                timeIntervals={15}
-                timeFormat={DATE_FORMAT.HH_MM}
-              />
-            );
-          }}
-        />
+      </Section>
+      <Section title={i18n.t('events:form_page.when_where')}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Controller
+            key="startDate"
+            name="startDate"
+            control={control}
+            render={({ field: { onChange, value } }) => {
+              return (
+                <FormDatePicker
+                  id="events-form__start-date"
+                  name="startDate"
+                  label={`${i18n.t('events:form.start_date.label')}*`}
+                  placeholder={`${i18n.t('events:form_page.placeholders.start_date')}`}
+                  onChange={onChange}
+                  value={value}
+                  errorMessage={errors.startDate?.message}
+                  dateFormat={DATE_FORMAT.DD_MM_YY_HH_MM}
+                  showTimeSelect
+                  timeIntervals={15}
+                  timeFormat={DATE_FORMAT.HH_MM}
+                />
+              );
+            }}
+          />
+          <Controller
+            key="endDate"
+            name="endDate"
+            control={control}
+            render={({ field: { onChange, value } }) => {
+              return (
+                <FormDatePicker
+                  id="events-form__end-date"
+                  name="endDate"
+                  label={i18n.t('events:form.end_date.label') as string}
+                  placeholder={`${i18n.t('events:form_page.placeholders.end_date')}`}
+                  onChange={onChange}
+                  value={value}
+                  errorMessage={errors.endDate?.message}
+                  dateFormat={DATE_FORMAT.DD_MM_YY_HH_MM}
+                  showTimeSelect
+                  timeIntervals={15}
+                  timeFormat={DATE_FORMAT.HH_MM}
+                />
+              );
+            }}
+          />
+        </div>
         <Controller
           key="location"
           name="location"
@@ -176,16 +191,19 @@ const EventForm = ({
               <FormInput
                 type="text"
                 readOnly={false}
-                value={value}
+                value={value ?? ''}
+                placeholder={`${i18n.t('events:form_page.placeholders.location')}`}
                 errorMessage={errors.location?.message}
                 label={`${i18n.t('events:form.location.label')}`}
                 onChange={onChange}
-                id="events-form__name"
+                id="events-form__location"
               />
             );
           }}
         />
-        <div className="flex flex-col gap-2">
+      </Section>
+      <Section title={i18n.t('events:form_page.audience')}>
+        <div className="flex flex-col gap-3">
           <Controller
             key="targetType"
             name="targetType"
@@ -213,6 +231,8 @@ const EventForm = ({
             render={({ field: { onChange, value } }) => {
               return (
                 <TargetsMultiSelect
+                  inputId="events-form__targets"
+                  label={`${i18n.t('events:detail.departments')}`}
                   placeholder={`${i18n.t('events:form.target.placeholder')}`}
                   onChange={onChange}
                   selected={value}
@@ -225,7 +245,11 @@ const EventForm = ({
                     errors.targets?.message ? (
                       <p className="text-red-500">{errors.targets?.message}</p>
                     ) : (
-                      i18n.t('announcement:form.target.disclaimer')
+                      <small className="text-cool-gray-500">
+                        {isEditForm && eventStatus !== EventStatus.DRAFT
+                          ? i18n.t('events:form.target.locked')
+                          : i18n.t('events:form.target.disclaimer')}
+                      </small>
                     )
                   }
                 />
@@ -233,130 +257,37 @@ const EventForm = ({
             }}
           />
         </div>
-        <Controller
-          name="description"
-          key="description"
-          control={control}
-          render={({ field: { onChange, value } }) => {
-            return (
-              <FormTextarea
-                label={`${i18n.t('events:form.description.label')}*`}
-                defaultValue={value}
-                onChange={onChange}
-                errorMessage={errors.description?.message}
-              />
-            );
-          }}
-        />
-        <Controller
-          key="logo"
-          name="logo"
-          control={control}
-          render={({ field: { onChange } }) => {
-            return (
-              <FileUpload
-                label={`${i18n.t('events:form.logo.label')}`}
-                onChange={onChange}
-                errorMessage={errors['logo']?.message as string}
-                type="image"
-              />
-            );
-          }}
-        />
-        <hr className="border-cool-gray-200 mb-2 mt-10" />
-        <Paragraph title={i18n.t('events:form.noting.label')}>
-          {i18n.t('events:form.noting.description')}
-        </Paragraph>
-        <Controller
-          key="attendanceType"
-          name="attendanceType"
-          control={control}
-          render={({ field: { onChange, value } }) => {
-            return (
-              <FormRadioGroup
-                name="attendanceType"
-                readOnly={false}
-                options={RadioOptions}
-                value={value}
-                errorMessage={errors.attendanceType?.message}
-                label={`${i18n.t('events:form.noting.label')}`}
-                onChange={onChange}
-                defaultValue={value}
-              />
-            );
-          }}
-        />
-        <Controller
-          key="attendanceMention"
-          name="attendanceMention"
-          control={control}
-          render={({ field: { onChange, value } }) => {
-            return (
-              <FormTextarea
-                label={i18n.t('events:form.mention.label')}
-                defaultValue={value}
-                onChange={onChange}
-                errorMessage={errors.attendanceMention?.message}
-                disabled={attendanceType === AttendanceType.SIMPLE}
-                helper={
-                  <small className="text-cool-gray-500">
-                    {i18n.t('events:form.mention.description')}
-                  </small>
-                }
-              />
-            );
-          }}
-        />
-        <hr className="border-cool-gray-200 mb-2 mt-10" />
-        <Paragraph title={i18n.t('events:form.task.title')}>
-          {i18n.t('events:form.task.description')}
-        </Paragraph>
-        <Controller
-          key="tasks"
-          name="tasks"
-          control={control}
-          render={({ field: { onChange, value } }) => {
-            return (
-              <ActivityTypesSelect
-                label={`${i18n.t('events:form.task.label')}*`}
-                placeholder={`${i18n.t('events:form.target.placeholder')}`}
-                selected={value}
-                onChange={onChange}
-                helper={
-                  errors.tasks?.message ? (
-                    <p className="text-red-500">{errors.tasks?.message}</p>
-                  ) : (
+        <div className="md:w-1/2 md:pr-2.5">
+          <Controller
+            key="capacity"
+            name="capacity"
+            control={control}
+            render={({ field: { onChange, value } }) => {
+              return (
+                <FormInput
+                  type="number"
+                  min={1}
+                  readOnly={false}
+                  value={value ?? ''}
+                  placeholder={`${i18n.t('events:form_page.placeholders.capacity')}`}
+                  errorMessage={errors.capacity?.message}
+                  label={`${i18n.t('events:form.capacity.label')}`}
+                  helper={
                     <small className="text-cool-gray-500">
-                      {i18n.t('events:form.task.helper')}
+                      {i18n.t('events:form.capacity.helper')}
                     </small>
-                  )
-                }
-                aria-invalid={!!errors.tasks?.message}
-              />
-            );
-          }}
-        />
-        <hr className="border-cool-gray-200 mb-2 mt-10" />
-        <Paragraph title={i18n.t('events:form.observation.title')}>
-          {i18n.t('events:form.observation.description')}
-        </Paragraph>
-        <Controller
-          key="observation"
-          name="observation"
-          control={control}
-          render={({ field: { onChange, value } }) => {
-            return (
-              <FormTextarea
-                label={i18n.t('events:form.observation.label')}
-                defaultValue={value}
-                onChange={onChange}
-                errorMessage={errors.observation?.message}
-              />
-            );
-          }}
-        />
-      </form>
-    </FormLayout>
+                  }
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                    onChange(event.target.value === '' ? null : Number(event.target.value))
+                  }
+                  id="events-form__capacity"
+                />
+              );
+            }}
+          />
+        </div>
+      </Section>
+    </form>
   );
 };
 

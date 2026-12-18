@@ -1,15 +1,19 @@
 import { AxiosError } from 'axios';
 import { useMutation, useQuery } from 'react-query';
-import { AgeRangeEnum } from '../../common/enums/age-range.enum';
-import { OrderDirection } from '../../common/enums/order-direction.enum';
-import { VolunteerStatus } from '../../common/enums/volunteer-status.enum';
 import { VOLUNTEER_ERRORS } from '../../common/errors/entities/volunteer.errors';
 import { IBusinessException } from '../../common/interfaces/business-exception.interface';
 import {
+  IVolunteersFilters,
   activateVolunteer,
+  addVolunteer,
+  importVolunteers,
   archiveVolunteer,
+  deleteVolunteer,
+  updateVolunteerDetails,
   blockVolunteer,
   getVolunteer,
+  getVolunteerEvents,
+  getVolunteerStats,
   getVolunteerLineChart,
   getVolunteerPieChart,
   getVolunteers,
@@ -17,71 +21,65 @@ import {
   updateVolunteer,
 } from './volunteer.api';
 import { VolunteerFormTypes } from '../../pages/EditVolunteer';
+import { AddVolunteerFormTypes } from '../../pages/AddVolunteer';
 import { LineChartOption } from '../../common/constants/line-chart-options';
 import { PieChartOption } from '../../common/constants/pie-chart-options';
 
 export const useVolunteersQuery = (
-  status: VolunteerStatus,
-  limit: number,
-  page: number,
-  orderBy?: string,
-  orderDirection?: OrderDirection,
-  search?: string,
-  age?: AgeRangeEnum,
-  branch?: string,
-  department?: string,
-  role?: string,
-  city?: string,
-  county?: string,
-  start?: Date,
-  end?: Date,
+  filters: IVolunteersFilters & { limit: number; page: number },
 ) => {
-  return useQuery(
-    [
-      'volunteers',
-      status,
-      limit,
-      page,
-      orderBy,
-      orderDirection,
-      search,
-      age,
-      branch,
-      department,
-      role,
-      city,
-      county,
-      start,
-      end,
-    ],
-    () =>
-      getVolunteers(
-        status,
-        limit,
-        page,
-        orderBy,
-        orderDirection,
-        search,
-        age,
-        branch,
-        department,
-        role,
-        city,
-        county,
-        start,
-        end,
-      ),
-    {
-      enabled: !!(status && limit && page),
-      onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => error,
-    },
-  );
+  return useQuery(['volunteers', filters], () => getVolunteers(filters), {
+    enabled: !!(filters.limit && filters.page),
+    onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => error,
+  });
 };
 
 export const useVolunteer = (id: string) => {
   return useQuery(['volunteer', id], () => getVolunteer(id), {
     enabled: !!id,
     onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => error,
+  });
+};
+
+export const useVolunteerStatsQuery = (id: string) => {
+  return useQuery(['volunteer-stats', id], () => getVolunteerStats(id), {
+    enabled: !!id,
+    onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => error,
+  });
+};
+
+export const useVolunteerEventsQuery = (id: string) => {
+  return useQuery(['volunteer-events', id], () => getVolunteerEvents(id), {
+    enabled: !!id,
+    onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => error,
+  });
+};
+
+export const useAddVolunteerMutation = () => {
+  return useMutation((data: AddVolunteerFormTypes) => addVolunteer(data), {
+    onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => Promise.resolve(error),
+  });
+};
+
+export const useImportVolunteersMutation = () => {
+  return useMutation((file: File) => importVolunteers(file), {
+    onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => Promise.resolve(error),
+  });
+};
+
+export const useUpdateVolunteerDetailsMutation = () => {
+  return useMutation(
+    ({ id, data }: { id: string; data: { source?: string | null; isFavorite?: boolean } }) =>
+      updateVolunteerDetails(id, data),
+    {
+      onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => Promise.resolve(error),
+    },
+  );
+};
+
+export const useDeleteVolunteerMutation = () => {
+  return useMutation((id: string) => deleteVolunteer(id), {
+    onError: (error: AxiosError<IBusinessException<VOLUNTEER_ERRORS>>) => Promise.resolve(error),
   });
 };
 

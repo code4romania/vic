@@ -11,6 +11,7 @@ import PageHeader from '../components/PageHeader';
 import ProfileCard from '../components/ProfileCard';
 import VolunteerRequest from '../components/VolunteerRequest';
 import { useErrorToast, useSuccessToast } from '../hooks/useToast';
+import { useValidationGate } from '../hooks/useValidationGate';
 import PageLayout from '../layouts/PageLayout';
 import Button from '../components/Button';
 import RejectTextareaModal from '../components/RejectTextareaModal';
@@ -27,6 +28,7 @@ const AccessRequest = () => {
   // navigation state
   const navigate = useNavigate();
   const { id } = useParams();
+  const { gate } = useValidationGate();
 
   // modal state
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -38,10 +40,10 @@ const AccessRequest = () => {
     refetch,
   } = useAccessRequestQuery(id as string);
 
-  const { mutateAsync: rejectAccessRequestMutation, isLoading: isRejectAccessRequestLoading } =
+  const { mutate: rejectAccessRequestMutation, isLoading: isRejectAccessRequestLoading } =
     useRejectAccessRequestMutation();
 
-  const { mutateAsync: approveAccessRequestMutation, isLoading: isApproveAccessRequestLoading } =
+  const { mutate: approveAccessRequestMutation, isLoading: isApproveAccessRequestLoading } =
     useApproveAccessRequestMutation();
 
   useEffect(() => {
@@ -55,7 +57,7 @@ const AccessRequest = () => {
   }, [accessRequestError]);
 
   const onBackButtonPress = () => {
-    navigate('/volunteers/requests', { replace: true });
+    navigate('/approvals/volunteers', { replace: true });
   };
 
   const approveAccessRequest = () => {
@@ -67,10 +69,13 @@ const AccessRequest = () => {
               option: i18n.t('volunteer:registration.confirmation_options.approved'),
             }),
           );
-          onBackButtonPress();
+          if (accessRequest.status === RequestStatus.PENDING) onBackButtonPress();
+          else refetch();
         },
         onError: (error) => {
-          InternalErrors.ACCESS_REQUEST_ERRORS.getError(error?.response?.data.code_error);
+          useErrorToast(
+            InternalErrors.ACCESS_REQUEST_ERRORS.getError(error?.response?.data.code_error),
+          );
         },
       });
   };
@@ -89,7 +94,9 @@ const AccessRequest = () => {
             refetch();
           },
           onError: (error) => {
-            InternalErrors.ACCESS_REQUEST_ERRORS.getError(error?.response?.data.code_error);
+            useErrorToast(
+              InternalErrors.ACCESS_REQUEST_ERRORS.getError(error?.response?.data.code_error),
+            );
           },
           onSettled: () => {
             setShowRejectModal(false);
@@ -129,14 +136,46 @@ const AccessRequest = () => {
                     className="btn-primary w-full xs:w-auto"
                     icon={<CheckIcon className="w-5 h-5" />}
                     onClick={approveAccessRequest}
+                    {...gate}
                   />
                 </div>
               </div>
+            )}
+            {accessRequest.status === RequestStatus.APPROVED && (
+              <Card>
+                <CardBody>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
+                    <div className="flex gap-1 sm:gap-2 items-center">
+                      <CheckIcon className="w-6 h-6 text-green-500" />
+                      <h2>
+                        {i18n.t('access_requests:approved_message', {
+                          date: formatDate(accessRequest.updatedOn),
+                        })}
+                      </h2>
+                    </div>
+                    <Button
+                      label={i18n.t('access_requests:popover.change_to_rejected')}
+                      className="btn-outline-secondary w-full xs:w-auto"
+                      icon={<XMarkIcon className="w-5 h-5" />}
+                      onClick={setShowRejectModal.bind(null, true)}
+                    />
+                  </div>
+                </CardBody>
+              </Card>
             )}
             {accessRequest.status === RequestStatus.REJECTED && (
               <Card>
                 <CardBody>
                   <div className="flex flex-col gap-2 sm:gap-4 py-2">
+                    <div className="flex justify-end">
+                      <Button
+                        label={i18n.t('access_requests:popover.change_to_approved')}
+                        className="btn-outline-secondary w-full xs:w-auto"
+                        icon={<CheckIcon className="w-5 h-5" />}
+                        onClick={approveAccessRequest}
+                        {...gate}
+                      />
+                    </div>
                     <div className="flex gap-1 sm:gap-2 items-center">
                       <XMarkIcon className="w-6 h-6 text-red-600" />
                       <h2>
@@ -187,6 +226,7 @@ const AccessRequest = () => {
           title={i18n.t('reject_modal:title')}
           onClose={setShowRejectModal.bind(null, false)}
           onConfirm={confirmReject}
+          requireReason
         />
       )}
     </PageLayout>

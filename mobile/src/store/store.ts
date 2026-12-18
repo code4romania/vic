@@ -9,19 +9,15 @@ import { eventSlice } from './event/event.slice';
 import { IActivityLogCounters } from '../common/interfaces/activity-log-counters.interface';
 import { activityLogsSlice } from './activity-log/activity-log.slice';
 import { IActivityLog } from '../common/interfaces/activity-log.interface';
-import {
-  INotificationsSettings,
-  IUserPersonalData,
-  IUserProfile,
-} from '../common/interfaces/user-profile.interface';
+import { INotificationsSettings, IUserProfile } from '../common/interfaces/user-profile.interface';
 import { profileSlice } from './profile/profile.slice';
 import { IOrganizationVolunteer } from '../common/interfaces/organization-list-item.interface';
+import { appSlice } from './app/app.slice';
 
 interface UserProfileState {
   userProfile: IUserProfile | null;
   setUserProfile: (userProfile: IUserProfile | null) => void;
   setActiveOrganization: (organization: IOrganizationVolunteer) => void;
-  setIdentityData: (personalData: IUserPersonalData) => void;
   updateSettings: (newSettings: INotificationsSettings) => void;
 }
 
@@ -52,6 +48,13 @@ interface ActivityLogState {
   setSelectedActivityLog: (activityLog: IActivityLog) => void;
 }
 
+interface AppState {
+  maintenance: boolean;
+  updateRequired: boolean;
+  setMaintenance: (maintenance: boolean) => void;
+  setUpdateRequired: (updateRequired: boolean) => void;
+}
+
 interface BottomSheetState {
   isOpen: boolean;
   open: () => void;
@@ -64,7 +67,8 @@ const useStore = create<
     VolunteerProfileState &
     EventState &
     ActivityLogState &
-    UserProfileState
+    UserProfileState &
+    AppState
 >()((set: any) => ({
   ...organizationSlice(set),
   ...bottomSheetSlice(set),
@@ -72,6 +76,21 @@ const useStore = create<
   ...eventSlice(set),
   ...activityLogsSlice(set),
   ...profileSlice(set),
+  ...appSlice(set),
 }));
 
 export default useStore;
+
+// Everything that belongs to the logged-in user. The app flags (maintenance, update required)
+// stay: they describe the backend, not the account.
+export const resetUserState = (): void => {
+  useStore.setState({
+    userProfile: null,
+    organization: undefined,
+    volunteer: undefined,
+    event: undefined,
+    counters: { approved: 0, pending: 0, rejected: 0 },
+    selectedActivityLog: undefined,
+    isOpen: false,
+  });
+};

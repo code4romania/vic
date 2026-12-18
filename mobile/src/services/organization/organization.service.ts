@@ -10,6 +10,9 @@ import { OrderDirection } from '../../common/enums/order-direction.enum';
 import useStore from '../../store/store';
 import { IOrganization } from '../../common/interfaces/organization.interface';
 import { getUserProfile } from '../user/user.api';
+import { queryClient } from '../query-client';
+import { queryKeys } from '../query-keys';
+import { IOrganizationVolunteer } from '../../common/interfaces/organization-list-item.interface';
 
 export const useOrganizationsInfiniteQuery = (orderDirection: OrderDirection, search: string) => {
   return useInfiniteQuery(
@@ -42,6 +45,39 @@ export const useSwitchOrganizationMutation = () => {
   );
 };
 
+// Makes an organization the active one and resolves once the backend has it too, so the next
+// screen asks for that organization's data (not the previous one's). On failure the previous one
+// comes back and the promise rejects with the API error.
+export const useActivateOrganization = () => {
+  const { mutateAsync, isLoading } = useSwitchOrganizationMutation();
+  const activate = async (organization: IOrganizationVolunteer): Promise<void> => {
+    const { userProfile, setActiveOrganization } = useStore.getState();
+    const previous = userProfile?.activeOrganization;
+    if (previous?.id === organization.id) {
+      return;
+    }
+    setActiveOrganization(organization);
+    try {
+      await mutateAsync({ organizationId: organization.id });
+    } catch (error) {
+      if (previous) {
+        setActiveOrganization(previous);
+      }
+      throw error;
+    }
+    // These endpoints answer for the active organization saved on the server, not for the one in
+    // the request. The screens asked again as soon as the local switch above changed their keys,
+    // before the server had it, and cached the previous organization's answers under the new
+    // keys („Impactul tău” kept the old hours). Now that the server has it, ask once more.
+    await Promise.all([
+      queryClient.invalidateQueries(queryKeys.activityLogCountersAll),
+      queryClient.invalidateQueries(queryKeys.activityLogsAll),
+      queryClient.invalidateQueries(queryKeys.contractHistoryAll),
+    ]);
+  };
+  return { activate, isLoading };
+};
+
 export const useLeaveOrganizationMutation = () => {
   const { setOrganization, setUserProfile } = useStore();
   return useMutation(
@@ -61,29 +97,15 @@ export const useLeaveOrganizationMutation = () => {
   );
 };
 
+// #500: asking to rejoin sends a request the organization has to approve; until then the
+// organization is not one of the volunteer's organizations.
 export const useRejoinOrganizationMutation = () => {
   const { setOrganization } = useStore();
-  const { userProfile, setUserProfile } = useStore();
   return useMutation(
     ['rejoin-organization'],
     ({ volunteerId }: { volunteerId: string }) => rejoinOrganization(volunteerId),
     {
-      onSuccess: (data: IOrganization, { volunteerId }) => {
-        setOrganization(data);
-        if (userProfile) {
-          const activeOrganization = {
-            id: data.id,
-            name: data.name,
-            logo: data.logo,
-            volunteerId,
-          };
-          setUserProfile({
-            ...userProfile,
-            activeOrganization,
-            myOrganizations: [...userProfile.myOrganizations, activeOrganization],
-          });
-        }
-      },
+      onSuccess: (data: IOrganization) => setOrganization(data),
     },
   );
 };

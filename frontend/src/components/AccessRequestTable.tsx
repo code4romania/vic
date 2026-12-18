@@ -7,7 +7,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { AxiosError } from 'axios';
-import { SortOrder, TableColumn } from 'react-data-table-component';
+import { Media, SortOrder, TableColumn } from 'react-data-table-component';
 import { UseQueryResult } from 'react-query';
 import { OrderDirection } from '../common/enums/order-direction.enum';
 import { InternalErrors } from '../common/errors/internal-errors.class';
@@ -28,6 +28,7 @@ import LocationSelect from '../containers/LocationSelect';
 import { ListItem } from '../common/interfaces/list-item.interface';
 import { downloadAccessRequests } from '../services/access-requests/access-requests.api';
 import { useErrorToast, useSuccessToast } from '../hooks/useToast';
+import { useValidationGate } from '../hooks/useValidationGate';
 import Card from '../layouts/CardLayout';
 import {
   useApproveAccessRequestMutation,
@@ -66,28 +67,41 @@ interface AccessRequestTableProps extends AccessRequestsTableProps {
 const PendingAccessRequestsTableHeader = [
   {
     id: 'requestedBy.name',
-    name: i18n.t('general:name'),
+    get name() {
+      return i18n.t('general:name');
+    },
     sortable: true,
+    grow: 2,
     cell: (row: IAccessRequest) => (
       <MediaCell logo={row.requestedBy.profilePicture || ''} title={row.requestedBy.name} />
     ),
   },
   {
     id: 'requestedBy.email',
-    name: i18n.t('general:contact'),
+    hide: Media.SM,
+    get name() {
+      return i18n.t('general:contact');
+    },
     sortable: true,
-    minWidth: '14rem',
-    selector: (row: IAccessRequest) => `${row.requestedBy.email}\n${row.requestedBy.phone}`,
+    minWidth: '12rem',
+    selector: (row: IAccessRequest) =>
+      [row.requestedBy.email, row.requestedBy.phone].filter(Boolean).join('\n'),
   },
   {
     id: 'location.name',
-    name: i18n.t('general:location'),
+    hide: Media.SM,
+    get name() {
+      return i18n.t('general:location');
+    },
     sortable: true,
     selector: (row: IAccessRequest) => formatLocation(row.requestedBy.location),
   },
   {
     id: 'createdOn',
-    name: i18n.t('access_requests:date'),
+    hide: Media.SM,
+    get name() {
+      return i18n.t('access_requests:date');
+    },
     sortable: true,
     cell: (row: IAccessRequest) => <CellLayout>{formatDate(row.createdOn)}</CellLayout>,
   },
@@ -97,7 +111,24 @@ const RejectedAccessRequestsTableHeader = [
   ...PendingAccessRequestsTableHeader,
   {
     id: 'updatedOn',
-    name: i18n.t('access_requests:rejected_date'),
+    hide: Media.SM,
+    get name() {
+      return i18n.t('access_requests:rejected_date');
+    },
+    sortable: true,
+    cell: (row: IAccessRequest) => <CellLayout>{formatDate(row.updatedOn)}</CellLayout>,
+  },
+];
+
+// #500: the decision can be changed, so the date the request was decided on is shown on both tabs
+const ApprovedAccessRequestsTableHeader = [
+  ...PendingAccessRequestsTableHeader,
+  {
+    id: 'updatedOn',
+    hide: Media.SM,
+    get name() {
+      return i18n.t('access_requests:approved_date');
+    },
     sortable: true,
     cell: (row: IAccessRequest) => <CellLayout>{formatDate(row.updatedOn)}</CellLayout>,
   },
@@ -140,14 +171,17 @@ const AccessRequestTable = ({
     query?.rejectedOnEnd,
   );
 
+  // approving brings a member in: only for a validated organization (decision 1)
+  const { gate } = useValidationGate();
+
   // actions
-  const { mutateAsync: approveAccessRequest, isLoading: isApprovingRequest } =
+  const { mutate: approveAccessRequest, isLoading: isApprovingRequest } =
     useApproveAccessRequestMutation();
 
-  const { mutateAsync: rejectAccessRequest, isLoading: isRejectingAccessRequest } =
+  const { mutate: rejectAccessRequest, isLoading: isRejectingAccessRequest } =
     useRejectAccessRequestMutation();
 
-  const { mutateAsync: deleteAccessRequest, isLoading: isDeletingAccessRequest } =
+  const { mutate: deleteAccessRequest, isLoading: isDeletingAccessRequest } =
     useDeleteAccessRequestMutation();
 
   useEffect(() => {
@@ -171,6 +205,7 @@ const AccessRequestTable = ({
         label: i18n.t('access_requests:popover.approve'),
         icon: <CheckIcon className="menu-icon" />,
         onClick: onApprove,
+        ...gate,
       },
       {
         label: i18n.t('access_requests:popover.reject'),
@@ -183,9 +218,46 @@ const AccessRequestTable = ({
     return {
       name: '',
       cell: (row: IAccessRequest) => (
-        <Popover<IAccessRequest> row={row} items={pendingAccessRequestsMenuItems} />
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="btn-outline-secondary py-1.5"
+            aria-label={`${i18n.t('approvals:review')} ${row.requestedBy.name}`}
+            onClick={() => onView(row)}
+          >
+            <EyeIcon className="w-4 h-4" aria-hidden="true" />
+            {i18n.t('approvals:review')}
+          </button>
+          <Popover<IAccessRequest> row={row} items={pendingAccessRequestsMenuItems} />
+        </div>
       ),
-      width: '50px',
+      minWidth: '11rem',
+      right: true,
+      allowOverflow: true,
+    };
+  };
+
+  const buildApprovedAccessRequestsActionColumn = (): TableColumn<IAccessRequest> => {
+    const approvedAccessRequestsMenuItems = [
+      {
+        label: i18n.t('access_requests:popover.view'),
+        icon: <EyeIcon className="menu-icon" />,
+        onClick: onView,
+      },
+      {
+        label: i18n.t('access_requests:popover.change_to_rejected'),
+        icon: <XMarkIcon className="menu-icon" />,
+        onClick: onReject,
+        alert: true,
+      },
+    ];
+
+    return {
+      name: '',
+      cell: (row: IAccessRequest) => (
+        <Popover<IAccessRequest> row={row} items={approvedAccessRequestsMenuItems} />
+      ),
+      width: '64px',
       allowOverflow: true,
     };
   };
@@ -196,6 +268,12 @@ const AccessRequestTable = ({
         label: i18n.t('access_requests:popover.view'),
         icon: <EyeIcon className="menu-icon" />,
         onClick: onView,
+      },
+      {
+        label: i18n.t('access_requests:popover.change_to_approved'),
+        icon: <CheckIcon className="menu-icon" />,
+        onClick: onApprove,
+        ...gate,
       },
       {
         label: i18n.t('access_requests:popover.delete'),
@@ -210,15 +288,20 @@ const AccessRequestTable = ({
       cell: (row: IAccessRequest) => (
         <Popover<IAccessRequest> row={row} items={rejectedAccessRequestsMenuItems} />
       ),
-      width: '50px',
+      width: '64px',
       allowOverflow: true,
     };
   };
 
-  const buildAccessRequestActionColumns = () =>
-    status === RequestStatus.REJECTED
-      ? buildRejectedAccessRequestsActionColumn()
-      : buildPendingAccessRequestsActionColumn();
+  const buildAccessRequestActionColumns = () => {
+    if (status === RequestStatus.REJECTED) return buildRejectedAccessRequestsActionColumn();
+    if (status === RequestStatus.APPROVED) return buildApprovedAccessRequestsActionColumn();
+    return buildPendingAccessRequestsActionColumn();
+  };
+
+  const onActionError = (code?: ACCESS_REQUEST_ERRORS) => {
+    useErrorToast(InternalErrors.ACCESS_REQUEST_ERRORS.getError(code));
+  };
 
   // pagination
   const onRowsPerPageChange = (limit: number) => {
@@ -248,6 +331,7 @@ const AccessRequestTable = ({
           direction.toLocaleUpperCase() === OrderDirection.ASC
             ? OrderDirection.ASC
             : OrderDirection.DESC,
+        page: 1,
       },
       'replaceIn',
     );
@@ -255,7 +339,7 @@ const AccessRequestTable = ({
 
   // row actions
   const onView = (row: IAccessRequest) => {
-    navigate(row.id);
+    navigate(`/volunteers/requests/${row.id}`);
   };
 
   const onReject = (row: IAccessRequest) => {
@@ -276,9 +360,7 @@ const AccessRequestTable = ({
         );
         refetch();
       },
-      onError: (error) => {
-        InternalErrors.ACCESS_REQUEST_ERRORS.getError(error.response?.data.code_error);
-      },
+      onError: (error) => onActionError(error.response?.data.code_error),
     });
   };
 
@@ -298,9 +380,7 @@ const AccessRequestTable = ({
             );
             refetch();
           },
-          onError: (error) => {
-            InternalErrors.ACCESS_REQUEST_ERRORS.getError(error.response?.data.code_error);
-          },
+          onError: (error) => onActionError(error.response?.data.code_error),
           onSettled: () => {
             setShowRejectAccessRequest(null);
           },
@@ -319,9 +399,7 @@ const AccessRequestTable = ({
           );
           refetch();
         },
-        onError: (error) => {
-          InternalErrors.ACCESS_REQUEST_ERRORS.getError(error.response?.data.code_error);
-        },
+        onError: (error) => onActionError(error.response?.data.code_error),
         onSettled: () => {
           setShowDeleteAccessRequest(null);
         },
@@ -330,7 +408,7 @@ const AccessRequestTable = ({
 
   const onResetFilters = () => {
     setLocation(undefined);
-    setQuery({ requestStatus: query.requestStatus }, 'push');
+    setQuery({ requestStatus: query.requestStatus }, 'replace');
   };
 
   const onLocationChange = (location: ListItem) => {
@@ -338,6 +416,7 @@ const AccessRequestTable = ({
     setQuery(
       {
         location: location.label.split(', '),
+        page: 1,
       },
       'replaceIn',
     );
@@ -347,6 +426,7 @@ const AccessRequestTable = ({
     setQuery(
       {
         search,
+        page: 1,
       },
       'replaceIn',
     );
@@ -357,6 +437,7 @@ const AccessRequestTable = ({
       {
         createdOnStart,
         createdOnEnd,
+        page: 1,
       },
       'replaceIn',
     );
@@ -367,6 +448,7 @@ const AccessRequestTable = ({
       {
         rejectedOnStart,
         rejectedOnEnd,
+        page: 1,
       },
       'replaceIn',
     );
@@ -395,6 +477,18 @@ const AccessRequestTable = ({
         onSearch={onSearch}
         searchValue={query?.search}
         onResetFilters={onResetFilters}
+        results={
+          <>
+            {/* the count is in the table's title; only the export here */}
+            <span />
+            <Button
+              label={i18n.t('general:download_table')}
+              icon={<ArrowDownTrayIcon className="h-5 w-5 text-cool-gray-600" />}
+              className="btn-text-primary px-2"
+              onClick={onExport}
+            />
+          </>
+        }
       >
         <DateRangePicker
           label={i18n.t('access_requests:filters.access_request_range')}
@@ -428,19 +522,22 @@ const AccessRequestTable = ({
       </DataTableFilters>
       <Card>
         <CardHeader>
-          <Button
-            label={i18n.t('general:download_table')}
-            icon={<ArrowDownTrayIcon className="h-5 w-5 text-cool-gray-600" />}
-            className="btn-outline-secondary ml-auto"
-            onClick={onExport}
-          />
+          <h2>
+            {`${i18n.t(
+              `access_requests:tabs.${
+                status === RequestStatus.PENDING ? 'requests' : `${status}_requests`
+              }`,
+            )} (${accessRequests?.meta?.totalItems ?? 0})`}
+          </h2>
         </CardHeader>
         <CardBody>
           <DataTableComponent
             columns={[
               ...(status === RequestStatus.REJECTED
                 ? RejectedAccessRequestsTableHeader
-                : PendingAccessRequestsTableHeader),
+                : status === RequestStatus.APPROVED
+                  ? ApprovedAccessRequestsTableHeader
+                  : PendingAccessRequestsTableHeader),
               buildAccessRequestActionColumns(),
             ]}
             data={accessRequests?.items}
@@ -450,6 +547,8 @@ const AccessRequestTable = ({
               isRejectingAccessRequest ||
               isDeletingAccessRequest
             }
+            error={accessCodeRequestError}
+            onRetry={refetch}
             pagination
             paginationPerPage={query.limit}
             paginationTotalRows={accessRequests?.meta?.totalItems}
@@ -465,6 +564,7 @@ const AccessRequestTable = ({
             title={i18n.t('reject_modal:title')}
             onClose={setShowRejectAccessRequest.bind(null, null)}
             onConfirm={confirmReject}
+            requireReason
           />
         )}
         {showDeleteAccessRequest && (

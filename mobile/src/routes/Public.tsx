@@ -1,24 +1,35 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
-import CreateAccount from '../screens/CreateAccount';
-import ForgotPassword from '../screens/ForgotPassword';
+import { Platform } from 'react-native';
+import { WithWindowInsets } from '../components/brand/BrandBand';
 import Landing from '../screens/Landing';
 import Login from '../screens/Login';
-import ValidateAccount from '../screens/ValidateAccount';
 import CreateUser from '../screens/CreateUser';
-import ConfirmPassword from '../screens/ConfirmPassword';
+import Onboarding from '../screens/Onboarding';
 
 const { Navigator, Screen } = createNativeStackNavigator();
+
+// On iOS the full-screen modal covers the Code for Romania band: it needs the real status bar inset
+const OnboardingOverBand = (props: any) =>
+  Platform.OS === 'ios' ? (
+    <WithWindowInsets>
+      <Onboarding {...props} />
+    </WithWindowInsets>
+  ) : (
+    <Onboarding {...props} />
+  );
 
 const Public = () => (
   <Navigator screenOptions={{ headerShown: false }}>
     <Screen name="landing" component={Landing} />
     <Screen name="login" component={Login} />
-    <Screen name="create-account" component={CreateAccount} />
-    <Screen name="validate-account" component={ValidateAccount} />
-    <Screen name="forgot-password" component={ForgotPassword} />
-    <Screen name="confirm-password" component={ConfirmPassword} />
     <Screen name="create-user" component={CreateUser} />
+    {/* first-run intro stories, over Landing */}
+    <Screen
+      name="onboarding"
+      component={OnboardingOverBand}
+      options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+    />
   </Navigator>
 );
 

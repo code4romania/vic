@@ -1,3 +1,5 @@
+import { VolunteerStatus } from 'src/modules/volunteer/enums/volunteer-status.enum';
+import { ActivityLogSource } from '../enums/activity-log-source.enum';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { OrderDirection } from 'src/common/enums/order-direction.enum';
@@ -23,6 +25,8 @@ import {
 } from '../models/activity-log.model';
 import { DATE_CONSTANTS } from 'src/common/constants/constants';
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class ActivityLogRepositoryService
   extends RepositoryWithPagination<ActivityLogEntity>
@@ -38,6 +42,11 @@ export class ActivityLogRepositoryService
   findMany(
     findOptions: FindManyActivityLogsOptions,
   ): Promise<Pagination<IActivityLogListItemModel>> {
+    const direction = findOptions.orderDirection || OrderDirection.ASC;
+    const orderBy = this.buildOrderByQuery(
+      findOptions.orderBy || 'createdOn',
+      'activityLog',
+    );
     let query = this.activityLogRepo // TODO: strong type queries to use only the resulting select
       .createQueryBuilder('activityLog')
       .leftJoinAndMapOne('activityLog.event', 'activityLog.event', 'event')
@@ -90,13 +99,13 @@ export class ActivityLogRepositoryService
       .where('activityLog.organizationId = :organizationId', {
         organizationId: findOptions.organizationId,
       })
-      .orderBy(
-        this.buildOrderByQuery(
-          findOptions.orderBy || 'createdOn',
-          'activityLog',
-        ),
-        findOptions.orderDirection || OrderDirection.ASC,
-      );
+      .orderBy(orderBy, direction);
+
+    // Break ties consistently so logs with the same date have stable pagination.
+    if (orderBy !== 'activityLog.createdOn') {
+      query.addOrderBy('activityLog.createdOn', direction);
+    }
+    query.addOrderBy('activityLog.id', direction);
 
     if (findOptions.search) {
       query.andWhere(
@@ -117,11 +126,27 @@ export class ActivityLogRepositoryService
       });
     }
 
+    if (findOptions.source === ActivityLogSource.ACTIVITY) {
+      query.andWhere('activityLog.eventId IS NULL');
+    } else if (findOptions.source === ActivityLogSource.EVENT) {
+      query.andWhere('activityLog.eventId IS NOT NULL');
+    }
+
+    // no resolutionStatus: every status (#481)
     if (findOptions.resolutionStatus === ActivityLogResolutionStatus.NEW) {
       query.andWhere('activityLog.status = :status', {
         status: ActivityLogStatus.PENDING,
       });
-    } else {
+      // M10: the organization's "to decide" list (and its counter) leaves out the hours of
+      // inactive or blocked volunteers, which are read-only; a volunteer's own tab keeps them
+      if (!findOptions.volunteerId) {
+        query.andWhere('volunteer.status = :editableVolunteerStatus', {
+          editableVolunteerStatus: VolunteerStatus.ACTIVE,
+        });
+      }
+    } else if (
+      findOptions.resolutionStatus === ActivityLogResolutionStatus.SOLVED
+    ) {
       // Only APPROVED or REJECTED can be filtered by STATUS
       if (findOptions.status) {
         query.andWhere('activityLog.status = :status', {
@@ -138,9 +163,13 @@ export class ActivityLogRepositoryService
       }
     }
 
+    // The admin's id (two admins can share a name); a name is still accepted from older clients
     if (findOptions.approvedOrRejectedBy) {
+      const byId = UUID.test(findOptions.approvedOrRejectedBy);
       query.andWhere(
-        '(approvedBy.name = :approvedOrRejectedBy OR rejectedBy.name = :approvedOrRejectedBy)',
+        byId
+          ? '(approvedBy.id = :approvedOrRejectedBy OR rejectedBy.id = :approvedOrRejectedBy)'
+          : '(approvedBy.name = :approvedOrRejectedBy OR rejectedBy.name = :approvedOrRejectedBy)',
         {
           approvedOrRejectedBy: findOptions.approvedOrRejectedBy,
         },

@@ -1,235 +1,252 @@
-import React, { useCallback } from 'react';
-import PageLayout from '../layouts/PageLayout';
-import { Divider, Text, useTheme } from '@ui-kitten/components';
-import OrganizationIdentity from '../components/OrganizationIdentity';
-import { Platform, StyleSheet } from 'react-native';
-import { View } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import {
-  useContractHistoryInfiniteQuery,
-  usePendingContractsInfiniteQuery,
-} from '../services/contract/contract.service';
-import { IContractListItem } from '../common/interfaces/contract-list-item.interface';
-import ContractItem from '../components/ContractItem';
-import GrayIcon from '../components/GreyIcon';
-import SectionWrapper from '../components/SectionWrapper';
+import React, { useCallback, useMemo } from 'react';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
+import Animated, { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet } from 'react-native-unistyles';
+import { useContractHistoryInfiniteQuery } from '../services/contract/contract.service';
 import { useUserProfile } from '../store/profile/profile.selector';
-import * as FileSystem from 'expo-file-system';
-import { shareAsync } from 'expo-sharing';
-import { ALLOW_FONT_SCALLING, MIME_TYPES } from '../common/constants/constants';
-import DocumentSkeletonList from '../components/skeleton/documents-skeleton-list';
-import { mapContractStatus } from '../common/utils/helpers';
-import ScrollViewLayout from '../layouts/ScrollViewLayout';
-import SeeAllAction from '../components/SeeAllAction';
-import { ListEmptyComponent } from '../layouts/InfiniteListLayout';
-import { usePaddingTop } from '../hooks/usePaddingTop';
+import { useFocusedStatusBarStyle } from '../hooks/useFocusedStatusBarStyle';
+import { isTabRoute } from '../routes/tab-routes';
+import { useTabBarScroll } from '../components/navigation/TabBarScroll';
+import { useGlassTabBarInset } from '../components/navigation/GlassTabBar';
+import {
+  DocumentRow,
+  FeaturedContract,
+  pickExpiringSoon,
+} from '../components/documents/DocumentRow';
+import { useDownloadContract } from '../components/documents/useDownloadContract';
+import { isPdfViewerAvailable } from '../components/documents/pdf-viewer-available';
+import { isPdfContract } from '../common/utils/is-pdf-contract';
+import { IContractListItem } from '../common/interfaces/contract-list-item.interface';
+import { BackButton, CompactTitleBar, useLargeTitleCollapse } from '../components/ui/ScreenChrome';
+import { StatusBarScrim } from '../components/ui/StatusBarScrim';
+import { EmptyState } from '../components/ui';
+import { AppText } from '../design/components/Text';
+import { enter } from '../design/motion';
+import { palette, space } from '../design/tokens';
 
-interface ContractsProps {
-  navigation: any;
-  volunteerId: string;
-}
+/** Three white cards in the shape of contract rows while the first page loads. */
+const DocumentsSkeleton = () => (
+  <View style={styles.skeleton} testID="documents-loading">
+    {[0, 1, 2].map((key) => (
+      <View key={key} style={styles.skeletonRow}>
+        <View style={[styles.skeletonLine, styles.skeletonTitle]} />
+        <View style={[styles.skeletonLine, styles.skeletonPeriod]} />
+        <View style={styles.skeletonBar} />
+      </View>
+    ))}
+  </View>
+);
 
-export const DocumentIcon = ({
-  color,
-  backgroundColor,
-}: {
-  backgroundColor?: string;
-  color?: string;
-}) => {
-  const theme = useTheme();
-  return (
-    <GrayIcon
-      name={'file-text'}
-      backgroundColor={backgroundColor}
-      style={{
-        color: theme[color || 'gray-50'],
-      }}
-    />
-  );
-};
-
-const Contracts = ({ volunteerId, navigation }: ContractsProps) => {
-  // translations
+/**
+ * Documente „Îndrăzneț” (handbook prototype "Documente"): „Contractele tale” as a large title that
+ * scrolls away under a compact glass bar; the contract that expires soonest as an orange card with
+ * the days left; the others as white rows with a status chip and a validity bar. Contracts load in
+ * pages of 15 (#486, #488). A tap opens one in the viewer, the round button downloads it (#727).
+ */
+const Documents = ({ navigation, route }: any) => {
   const { t } = useTranslation('documents');
+  const insets = useSafeAreaInsets();
+  const bottomInset = useGlassTabBarInset();
+  const reduced = useReducedMotion();
+  useFocusedStatusBarStyle('dark');
+  const scrollY = useSharedValue(0);
+  const onScroll = useTabBarScroll(scrollY);
+  const titleStyle = useLargeTitleCollapse(scrollY);
+  const { userProfile } = useUserProfile();
+  const organization = userProfile?.activeOrganization;
+  const volunteerId: string | undefined = route.params?.volunteerId || organization?.volunteerId;
+  const { downloadingId, download } = useDownloadContract();
+  const isTab = isTabRoute(route);
 
-  const {
-    data: pendingContracts,
-    isFetching: isFetchingPendingContracts,
-    refetch: reloadPendingContracts,
-  } = usePendingContractsInfiniteQuery(volunteerId);
-
-  const {
-    data: closedActiveContracts,
-    isFetching: isLoadingClosedActiveContracts,
-    refetch: reloadHistory,
-  } = useContractHistoryInfiniteQuery(volunteerId);
-
-  useFocusEffect(
-    useCallback(() => {
-      // Your onInit logic goes here
-      reloadPendingContracts();
-      reloadHistory();
-    }, [reloadPendingContracts, reloadHistory]),
+  // #727: a PDF opens in the viewer; a Word contract (#688), or a binary without the viewer's native
+  // code (an over-the-air update to an older build), downloads as before
+  const open = useCallback(
+    (contract: IContractListItem) => {
+      if (isPdfContract(contract) && isPdfViewerAvailable()) {
+        navigation.navigate('document-viewer', { contract });
+      } else {
+        download(contract);
+      }
+    },
+    [navigation, download],
   );
 
-  const onDownloadContract = async (contract: IContractListItem) => {
-    if (contract) {
-      let LocalPath = FileSystem.documentDirectory + contract.contractFileName;
-      const file = await FileSystem.downloadAsync(contract?.path, LocalPath);
-      save(
-        file.uri,
-        contract.contractFileName,
-        MIME_TYPES[contract.contractFileName.split('.')[1]] as string,
+  const history = useContractHistoryInfiniteQuery(volunteerId);
+  const { reloadFirstPage: reloadHistory } = history;
+
+  const reload = useCallback(() => {
+    reloadHistory();
+  }, [reloadHistory]);
+
+  useFocusEffect(reload);
+
+  const items = useMemo(
+    () => (history.data?.pages ?? []).flatMap((page) => page.items),
+    [history.data],
+  );
+  const featured = useMemo(() => pickExpiringSoon(items), [items]);
+  const rows = useMemo(
+    () => (featured ? items.filter((item) => item.id !== featured.id) : items),
+    [items, featured],
+  );
+  const isLoading = history.isFetching && !history.data;
+
+  const renderEmpty = () => {
+    if (!volunteerId) {
+      return (
+        <EmptyState
+          title={`${t('volunteer:no_org_added')}`}
+          description={`${t('volunteer:no_org_description')}`}
+          actionLabel={`${t('volunteer:join_organization')}`}
+          onAction={() => navigation.navigate('search')}
+          testID="documents-no-organization"
+        />
       );
     }
-  };
-
-  const save = async (uri: string, fileName: string, mimetype: string) => {
-    // This has support only for Android 11 or more as expo requires to eject project in order to save to downloads
-    if (Platform.OS === 'android' && Platform.Version >= 30) {
-      const permissions =
-        await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
-
-      if (permissions.granted) {
-        const base64 = await FileSystem.readAsStringAsync(uri, {
-          encoding: FileSystem.EncodingType.Base64,
-        });
-        await FileSystem.StorageAccessFramework.createFileAsync(
-          permissions.directoryUri,
-          fileName,
-          mimetype,
-        )
-          .then(async (resultUri) => {
-            await FileSystem.writeAsStringAsync(resultUri, base64, {
-              encoding: FileSystem.EncodingType.Base64,
-            });
-          })
-          .catch(console.log);
-      } else {
-        shareAsync(uri);
-      }
-    } else {
-      shareAsync(uri);
+    if (isLoading) {
+      return <DocumentsSkeleton />;
     }
-  };
-
-  const onPendingContractPress = (id: string) => {
-    navigation.navigate('contract', { id });
-  };
-
-  const onSeeAllPendingActionPress = () => {
-    navigation.navigate('pending-contracts');
-  };
-
-  const onSeeAllSignedActionPress = () => {
-    navigation.navigate('contract-history');
-  };
-
-  const onRenderHistoryContractListItem = ({ item }: { item: IContractListItem }) => {
-    const layoutProps = mapContractStatus(item.status);
     return (
-      <ContractItem
-        id={item.id}
-        title={item.contractNumber}
-        info={layoutProps?.label ? `${t(layoutProps?.label)}` : ''}
-        leftIcon={
-          <DocumentIcon color={layoutProps?.color} backgroundColor={layoutProps?.backgroundColor} />
-        }
-        startDate={item.startDate}
-        endDate={item.endDate}
-        rightIconName={'download'}
-        onPress={onDownloadContract.bind(null, item)}
+      <EmptyState
+        title={`${history.error ? t('errors.generic') : t('empty.title')}`}
+        error={!!history.error}
+        description={history.error ? undefined : `${t('empty.description')}`}
+        actionLabel={history.error ? `${t('events:retry')}` : undefined}
+        onAction={history.error ? reload : undefined}
+        testID="documents-empty"
       />
     );
   };
 
-  if (isFetchingPendingContracts || isLoadingClosedActiveContracts) {
-    return <DocumentSkeletonList />;
-  }
-
-  return (
-    <ScrollViewLayout>
-      {pendingContracts?.pages[0].meta.totalItems !== 0 && (
-        <SectionWrapper
-          title={t('sections.pending')}
-          action={<SeeAllAction onPress={onSeeAllPendingActionPress} />}
-        >
-          <View>
-            {pendingContracts?.pages[0].items.map((item, index) => (
-              <View key={item.id}>
-                <ContractItem
-                  id={item.id}
-                  title={item.contractNumber}
-                  leftIcon={<DocumentIcon color="yellow-500" backgroundColor="yellow-50" />}
-                  startDate={item.startDate}
-                  endDate={item.endDate}
-                  rightIconName={'chevron-right'}
-                  onPress={onPendingContractPress.bind(null, item.id)}
-                />
-                {index < pendingContracts.pages[0].items.length - 1 && <Divider />}
-              </View>
-            ))}
-          </View>
-        </SectionWrapper>
-      )}
-      <SectionWrapper
-        title={t('sections.closed')}
-        action={<SeeAllAction onPress={onSeeAllSignedActionPress} />}
+  const header = (
+    <>
+      <Animated.View
+        entering={enter(0, reduced)}
+        // the first row (back button or title) 20 under the band
+        style={[styles.header, { paddingTop: insets.top + space.top }]}
+        testID="documents-header"
       >
-        <View>
-          {closedActiveContracts?.pages[0].items.map((item, index) => (
-            <View key={item.id}>
-              <View>{onRenderHistoryContractListItem({ item })}</View>
-              {index < closedActiveContracts.pages[0].items.length - 1 && <Divider />}
-            </View>
-          ))}
-          {closedActiveContracts?.pages[0].items.length === 0 && <ListEmptyComponent />}
-        </View>
-      </SectionWrapper>
-    </ScrollViewLayout>
+        {/* Opened from the volunteer page: a back button above the title. As a tab: none. */}
+        {!isTab && <BackButton onPress={navigation.goBack} testID="documents-back" />}
+        {/* Two lines like the handbook („Contractele<br>tale”): break before the last word. */}
+        <Animated.View style={[styles.titleWrap, titleStyle]}>
+          <AppText
+            variant="largeTitle"
+            accessibilityRole="header"
+            accessibilityLabel={`${t('title_large')}`}
+            style={[styles.title, !isTab && styles.titleUnderBack]}
+          >
+            {`${t('title_large')}`.replace(/ (?=\S+$)/, '\n')}
+          </AppText>
+        </Animated.View>
+        {!!organization && (
+          <AppText variant="overline" color={palette.ink2} numberOfLines={2}>
+            {t('activity_logs:at', { name: organization.name })}
+          </AppText>
+        )}
+      </Animated.View>
+      {featured && (
+        <Animated.View entering={enter(1, reduced)} style={styles.featured}>
+          <FeaturedContract
+            contract={featured}
+            onPress={open}
+            onDownload={download}
+            busy={downloadingId === featured.id}
+          />
+        </Animated.View>
+      )}
+    </>
   );
-};
-
-const Documents = ({ navigation, route }: any) => {
-  // translations
-  const { t } = useTranslation('documents');
-  const paddingTop = usePaddingTop();
-
-  const { userProfile } = useUserProfile();
 
   return (
-    <PageLayout
-      onBackButtonPress={navigation.goBack}
-      title={t('general:documents')}
-      headerStyle={{ paddingTop: paddingTop }}
-    >
-      <View style={styles.container}>
-        {userProfile?.activeOrganization && (
-          <OrganizationIdentity
-            name={userProfile?.activeOrganization.name}
-            uri={userProfile?.activeOrganization?.logo || ''}
-          />
+    <View style={styles.screen} testID="documents">
+      <Animated.FlatList
+        data={rows}
+        keyExtractor={(item) => item.id}
+        extraData={downloadingId}
+        ListHeaderComponent={header}
+        renderItem={({ item, index }) => (
+          <Animated.View entering={enter(index + 2, reduced)} style={styles.item}>
+            <DocumentRow
+              contract={item}
+              onPress={open}
+              onDownload={download}
+              busy={downloadingId === item.id}
+            />
+          </Animated.View>
         )}
-        <Text category="p1" allowFontScaling={ALLOW_FONT_SCALLING}>{`${t(
-          'documents:description',
-        )}`}</Text>
-        <Contracts
-          navigation={navigation}
-          volunteerId={
-            route.params?.volunteerId || (userProfile?.activeOrganization?.volunteerId as string)
+        ListEmptyComponent={items.length ? null : renderEmpty}
+        ListFooterComponent={
+          history.hasNextPage && history.isFetchingNextPage ? (
+            <View style={styles.more}>
+              <ActivityIndicator
+                size="small"
+                color={palette.navy}
+                testID="documents-loading-more"
+              />
+            </View>
+          ) : null
+        }
+        onEndReached={() => {
+          if (history.hasNextPage && !history.isFetchingNextPage && !history.isFetching) {
+            history.fetchNextPage();
           }
-        />
-      </View>
-    </PageLayout>
+        }}
+        onEndReachedThreshold={0.5}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl
+            refreshing={!isLoading && history.isRefetching && !history.isFetchingNextPage}
+            onRefresh={reload}
+            progressViewOffset={insets.top}
+          />
+        }
+        contentContainerStyle={[styles.content, { paddingBottom: bottomInset }]}
+        showsVerticalScrollIndicator={false}
+        testID="documents-list"
+      />
+      <StatusBarScrim color={palette.paper} />
+      <CompactTitleBar
+        title={`${t('general:documents')}`}
+        scrollY={scrollY}
+        testID="documents-compact-bar"
+      />
+    </View>
   );
 };
 
 export default Documents;
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    gap: 16,
+const styles = StyleSheet.create((theme) => ({
+  screen: { flex: 1, backgroundColor: theme.colors.background },
+  content: { paddingHorizontal: theme.space.gutter, flexGrow: 1 },
+  // handbook .lt margin 14 0 16 before the orange card
+  header: { paddingBottom: 16, gap: 4 },
+  // handbook .lt: Bricolage 44, line height .96 (42), 14pt above; no font padding on Android
+  title: { lineHeight: 42, includeFontPadding: false },
+  titleUnderBack: { marginTop: theme.space.l },
+  titleWrap: { transformOrigin: 'left bottom' },
+  featured: { marginBottom: theme.space.s },
+  item: { marginBottom: theme.space.s },
+  more: { paddingVertical: 20, alignItems: 'center', justifyContent: 'center' },
+  skeleton: { gap: theme.space.s },
+  skeletonRow: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.row,
+    padding: theme.space.l,
+    gap: theme.space.xs,
   },
-});
+  skeletonLine: { height: 12, borderRadius: 6, backgroundColor: theme.colors.paper },
+  skeletonTitle: { width: '55%', height: 16 },
+  skeletonPeriod: { width: '70%' },
+  skeletonBar: {
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: theme.colors.paper,
+    marginTop: theme.space.xs,
+  },
+}));

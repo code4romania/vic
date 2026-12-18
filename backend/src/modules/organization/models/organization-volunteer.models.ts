@@ -1,9 +1,15 @@
+import { VolunteerStatus } from 'src/modules/volunteer/enums/volunteer-status.enum';
 import { OrganizationEntity } from '../entities/organization.entity';
-import { IOrganizationModel } from './organization.model';
+import {
+  IOrganizationModel,
+  OrganizationTransformer,
+} from './organization.model';
 
 export interface IOrganizationVolunteerModel extends IOrganizationModel {
   volunteerId: string;
   volunteerProfileId: string;
+  // Active; Candidate until the NGO activates them; Inactive when the organization made them inactive.
+  volunteerStatus: VolunteerStatus;
 }
 
 export class OrganizationVolunteerTransformer {
@@ -18,16 +24,10 @@ export class OrganizationVolunteerTransformer {
     );
 
     return {
-      id: organizationEntity.id,
-      name: organizationEntity.name,
-      email: organizationEntity.email,
-      phone: organizationEntity.phone,
-      address: organizationEntity.address,
-      activityArea: organizationEntity.activityArea,
-      logo: organizationEntity.logo,
-      description: organizationEntity.description,
+      ...OrganizationTransformer.fromEntity(organizationEntity),
       volunteerId: volunteer?.id,
       volunteerProfileId: volunteer?.volunteerProfileId,
+      volunteerStatus: volunteer?.status,
     };
   }
 }

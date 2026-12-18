@@ -10,7 +10,6 @@ import { RSVPGoingEnum } from '../../common/enums/rsvp.enum';
 import RsvpTable from '../../components/RsvpTable';
 
 export interface RsvpTableQueryProps extends IPaginationQueryParams {
-  activeTab?: string;
   search?: string;
   branch?: string;
   department?: string;
@@ -24,10 +23,15 @@ export type RsvpTableBasicProps = IHOCQueryProps<RsvpTableQueryProps>;
 const DEFAULT_QUERY_PARAMS = getPaginationQueryParams({});
 
 // set defaults (if needed) for other specific filter params
-const RsvpTableWithQueryParams = ({ eventId }: { eventId: string }) => {
+const RsvpTableWithQueryParams = ({
+  eventId,
+  eventName,
+}: {
+  eventId: string;
+  eventName?: string;
+}) => {
   const queryConfig = {
     ...DEFAULT_QUERY_PARAMS,
-    activeTab: StringParam,
     search: StringParam,
     branch: StringParam,
     department: StringParam,
@@ -38,7 +42,7 @@ const RsvpTableWithQueryParams = ({ eventId }: { eventId: string }) => {
   return (
     <QueryParams config={queryConfig}>
       {(props: any) => {
-        return <RsvpTable {...props} eventId={eventId} />;
+        return <RsvpTable {...props} eventId={eventId} eventName={eventName} />;
       }}
     </QueryParams>
   );

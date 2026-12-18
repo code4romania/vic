@@ -14,6 +14,7 @@ import {
   useUpdateAccessCodeMutation,
 } from '../services/organization/organization.service';
 import { useErrorToast, useSuccessToast } from '../hooks/useToast';
+import { useValidationGate } from '../hooks/useValidationGate';
 import { InternalErrors } from '../common/errors/internal-errors.class';
 import LoadingContent from '../components/LoadingContent';
 import PageHeader from '../components/PageHeader';
@@ -22,6 +23,7 @@ import { AddAccessCodeValidationSchema } from './AddAccessCode';
 
 const EditAccessCode = () => {
   const navigate = useNavigate();
+  const { gate } = useValidationGate();
   const { id } = useParams();
 
   const { data: accessCode, error: accessCodeError } = useAccessCodeQuery(id as string);
@@ -73,19 +75,28 @@ const EditAccessCode = () => {
 
   return (
     <PageLayout>
-      <PageHeader onBackButtonPress={onNavigateBack}>
-        {i18n.t('general:edit', { item: i18n.t('access_code:name').toLocaleLowerCase() })}
+      <PageHeader
+        onBackButtonPress={onNavigateBack}
+        subtitle={i18n.t('access_code:page.edit_subtitle')}
+      >
+        {i18n.t('access_code:page.edit_title')}
       </PageHeader>
       {isLoading && <LoadingContent />}
       {!isLoading && (
         <Card>
           <CardHeader>
-            <h4 className="text-sm sm:text-xl">{i18n.t('access_code:name')}</h4>
+            <div>
+              <h2>{i18n.t('access_code:page.form_title')}</h2>
+              <p className="text-sm text-cool-gray-500">
+                {i18n.t('access_code:page.form_subtitle')}
+              </p>
+            </div>
             <Button
               label={i18n.t('general:save_changes')}
               className="btn-primary"
               icon={<CloudArrowUpIcon className="h-5 w-5 md:hidden" />}
               onClick={handleSubmit(onSubmit)}
+              {...gate}
             />
           </CardHeader>
           <CardBody>

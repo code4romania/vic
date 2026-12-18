@@ -15,7 +15,14 @@ import {
   getEvents,
   getRsvps,
   publishEvent,
+  getEventCounters,
+  getEventCandidates,
+  addVolunteersToEvent,
+  getEventRegistrations,
+  approveEventRegistration,
+  rejectEventRegistration,
 } from './event.api';
+import { EventRegistrationStatus } from '../../common/enums/event-registration-status.enum';
 
 export const useEventsQuery = (
   limit: number,
@@ -23,10 +30,12 @@ export const useEventsQuery = (
   eventState: EventState,
   orderByColumn?: string,
   orderDirection?: OrderDirection,
+  departmentId?: string,
+  search?: string,
 ) => {
   return useQuery(
-    ['events', limit, page, orderByColumn, orderDirection, eventState],
-    () => getEvents(limit, page, eventState, orderByColumn, orderDirection),
+    ['events', limit, page, orderByColumn, orderDirection, eventState, departmentId, search],
+    () => getEvents(limit, page, eventState, orderByColumn, orderDirection, search, departmentId),
     {
       enabled: !!(limit && page && eventState),
       onError: (error: AxiosError<IBusinessException<EVENT_ERRORS>>) => error,
@@ -117,4 +126,53 @@ export const useDeleteEventMutation = () => {
   return useMutation((id: string) => deleteEvent(id), {
     onError: (error: AxiosError<IBusinessException<EVENT_ERRORS>>) => Promise.resolve(error),
   });
+};
+
+export const useEventCountersQuery = (departmentId?: string) => {
+  return useQuery(['event-counters', departmentId], () => getEventCounters(departmentId));
+};
+
+export const useEventCandidatesQuery = (eventId: string, search?: string) => {
+  return useQuery(
+    ['event-candidates', eventId, search],
+    () => getEventCandidates(eventId, search),
+    {
+      keepPreviousData: true,
+    },
+  );
+};
+
+export const useAddVolunteersToEventMutation = () => {
+  return useMutation(
+    ({ eventId, volunteerIds }: { eventId: string; volunteerIds: string[] }) =>
+      addVolunteersToEvent(eventId, volunteerIds),
+    {
+      onError: (error: AxiosError<IBusinessException<EVENT_ERRORS>>) => Promise.resolve(error),
+    },
+  );
+};
+
+// #501
+export const useEventRegistrationsQuery = (params: {
+  status: EventRegistrationStatus;
+  page: number;
+  limit: number;
+  search?: string;
+  // one event's registrations (event page, pending count in the events list)
+  eventId?: string;
+}) => {
+  return useQuery(['event-registrations', params], () => getEventRegistrations(params), {
+    keepPreviousData: true,
+    onError: (error: AxiosError<IBusinessException<EVENT_ERRORS>>) => error,
+  });
+};
+
+export const useDecideEventRegistrationMutation = () => {
+  return useMutation(
+    ({ id, reason }: { id: string; reason?: string }) =>
+      reason === undefined ? approveEventRegistration(id) : rejectEventRegistration(id, reason),
+    {
+      onError: (error: AxiosError<IBusinessException<EVENT_ERRORS>>) => Promise.resolve(error),
+    },
+  );
 };

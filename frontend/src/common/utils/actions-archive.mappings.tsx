@@ -88,6 +88,9 @@ export const mapEventDataToActionDescription = (
           }}
         />
       );
+    // #484: the volunteer is gone, so no link
+    case TrackedEventName.DELETE_VOLUNTEER:
+      return `${i18n.t(`actions_archive:${eventName}.description`, { ...eventData })}`;
     case TrackedEventName.UPDATE_VOLUNTEER_PROFILE:
       return (
         <Trans
@@ -105,6 +108,22 @@ export const mapEventDataToActionDescription = (
 
     //Activity Log
     case TrackedEventName.REGISTER_ACTIVITY_LOG:
+      return (
+        <Trans
+          i18nKey={`actions_archive:${eventName}.description`}
+          components={{
+            inlineLink: (
+              <LinkText
+                url={`/volunteers/${eventData.volunteerId}`}
+                content={eventData.volunteerName}
+              />
+            ),
+          }}
+        />
+      );
+    // #593: hours edited by the NGO or the volunteer, pending hours deleted by the volunteer
+    case TrackedEventName.UPDATE_ACTIVITY_LOG:
+    case TrackedEventName.CANCEL_ACTIVITY_LOG:
       return (
         <Trans
           i18nKey={`actions_archive:${eventName}.description`}
@@ -162,8 +181,9 @@ export const mapEventDataToActionDescription = (
             ),
           }}
           values={{
-            oldStatus: i18n.t(`volunteer:status.${eventData.oldStatus}`),
-            newStatus: i18n.t(`volunteer:status.${eventData.newStatus}`),
+            // #593: an activity type's own statuses (active / archived)
+            oldStatus: i18n.t(`activity_types:status.${eventData.oldStatus}`).toLowerCase(),
+            newStatus: i18n.t(`activity_types:status.${eventData.newStatus}`).toLowerCase(),
           }}
         />
       );
@@ -203,6 +223,7 @@ export const mapEventDataToActionDescription = (
     // Announcements
     case TrackedEventName.CREATE_ANNOUNCEMENT:
     case TrackedEventName.PUBLISH_ANNOUNCEMENT:
+    case TrackedEventName.UPDATE_ANNOUNCEMENT:
       return (
         <Trans
           i18nKey={`actions_archive:${eventName}.description`}
@@ -216,6 +237,43 @@ export const mapEventDataToActionDescription = (
           }}
         />
       );
+    // #593
+    case TrackedEventName.CHANGE_ANNOUNCEMENT_STATUS:
+      return (
+        <Trans
+          i18nKey={`actions_archive:${eventName}.description`}
+          components={{
+            inlineLink: (
+              <LinkText
+                url={`/announcements/${eventData.announcementId}`}
+                content={eventData.announcementTitle}
+              />
+            ),
+          }}
+          values={{
+            oldStatus: i18n.t(`announcement:status.${eventData.oldStatus}`).toLowerCase(),
+            newStatus: i18n.t(`announcement:status.${eventData.newStatus}`).toLowerCase(),
+          }}
+        />
+      );
+    // Access codes (#593)
+    case TrackedEventName.CREATE_ACCESS_CODE:
+    case TrackedEventName.UPDATE_ACCESS_CODE:
+      return (
+        <Trans
+          i18nKey={`actions_archive:${eventName}.description`}
+          components={{
+            inlineLink: (
+              <LinkText
+                url={`/volunteers/access-codes/${eventData.accessCodeId}/edit`}
+                content={eventData.accessCode}
+              />
+            ),
+          }}
+        />
+      );
+    case TrackedEventName.DELETE_ACCESS_CODE:
+      return `${i18n.t(`actions_archive:${eventName}.description`, { ...eventData })}`;
     case TrackedEventName.CREATE_CONTRACT:
       return (
         <Trans
@@ -267,6 +325,18 @@ export const mapEventDataToActionDescription = (
                 content={eventData.contractNumber}
               />
             ),
+          }}
+        />
+      );
+    case TrackedEventName.DISABLE_ADMIN:
+    case TrackedEventName.ENABLE_ADMIN:
+    case TrackedEventName.NGOHUB_ADMIN_JOINED:
+    case TrackedEventName.NGOHUB_ADMIN_REVOKED:
+      return (
+        <Trans
+          i18nKey={`actions_archive:${eventName}.description`}
+          components={{
+            inlineLink: <LinkText url="/organization/team" content={eventData.adminName} />,
           }}
         />
       );

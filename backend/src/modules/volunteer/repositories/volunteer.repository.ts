@@ -22,6 +22,8 @@ import {
   VolunteerModelTransformer,
 } from '../model/volunteer.model';
 import { ContractStatus } from 'src/modules/documents/enums/contract-status.enum';
+import { ClientContractStatus } from 'src/modules/documents/enums/client-contract-status.enum';
+import { contractStatusCondition } from 'src/modules/documents/repositories/contract.repository';
 import { ActivityLogStatus } from 'src/modules/activity-log/enums/activity-log-status.enum';
 import { ContractEntity } from 'src/modules/documents/entities/contract.entity';
 import { ActivityLogEntity } from 'src/modules/activity-log/entities/activity-log.entity';
@@ -58,6 +60,7 @@ export class VolunteerRepositoryService
       orderDirection,
       organizationId,
       status,
+      activityTypeId,
       search,
       branch,
       department,
@@ -67,6 +70,7 @@ export class VolunteerRepositoryService
       age,
       activeSinceStart,
       activeSinceEnd,
+      withProfile,
     } = findOptions;
 
     let query = this.volunteerRepository
@@ -110,20 +114,46 @@ export class VolunteerRepositoryService
         'archivedBy',
       )
       .select()
-      .where(
-        'volunteer.organizationId = :organizationId AND status = :status',
-        { organizationId, status },
-      )
+      .where('volunteer.organizationId = :organizationId', { organizationId })
       .orderBy(
         this.buildOrderByQuery(orderBy || 'createdOn', 'volunteer'),
         orderDirection || OrderDirection.ASC,
       );
 
-    // map search query
+    if (status) {
+      query.andWhere('volunteer.status = :status', { status });
+    }
+
+    if (withProfile) {
+      query.andWhere('volunteer.volunteer_profile_id IS NOT NULL');
+    }
+
+    // logged hours on the activity type, pending or approved (#476)
+    if (activityTypeId) {
+      query.andWhere(
+        `EXISTS (SELECT 1 FROM activity_log log WHERE log.volunteer_id = volunteer.id
+          AND log.activity_type_id = :activityTypeId AND log.status IN (:...loggedStatuses))`,
+        {
+          activityTypeId,
+          loggedStatuses: [
+            ActivityLogStatus.PENDING,
+            ActivityLogStatus.APPROVED,
+          ],
+        },
+      );
+    }
+
+    // name, email, phone and city; case and diacritics insensitive (#474)
     if (search) {
       query.andWhere(
-        this.buildBracketSearchQuery(
-          ['user.name', 'volunteerProfile.email', 'user.phone'],
+        this.buildAccentInsensitiveSearchQuery(
+          [
+            'user.name',
+            'user.email',
+            'volunteerProfile.email',
+            'user.phone',
+            'location.name',
+          ],
           search,
         ),
       );
@@ -172,12 +202,38 @@ export class VolunteerRepositoryService
       );
     }
 
-    return this.paginateQuery(
+    const page = await this.paginateQuery(
       query,
       findOptions.limit,
       findOptions.page,
       VolunteerModelTransformer.fromEntity,
     );
+    return { ...page, items: await this.withApprovedHours(page.items) };
+  }
+
+  // Total approved hours of each volunteer in their organization (#475), one grouped query for the page.
+  private async withApprovedHours(
+    volunteers: IVolunteerModel[],
+  ): Promise<IVolunteerModel[]> {
+    if (volunteers.length === 0) return volunteers;
+    const rows: { volunteerId: string; total: string }[] =
+      await this.volunteerRepository.manager
+        .createQueryBuilder(ActivityLogEntity, 'log')
+        .select('log.volunteerId', 'volunteerId')
+        .addSelect('COALESCE(SUM(log.hours), 0)', 'total')
+        .where('log.volunteerId IN (:...ids)', {
+          ids: volunteers.map((volunteer) => volunteer.id),
+        })
+        .andWhere('log.status = :approved', {
+          approved: ActivityLogStatus.APPROVED,
+        })
+        .groupBy('log.volunteerId')
+        .getRawMany();
+    const totals = new Map(rows.map((row) => [row.volunteerId, +row.total]));
+    return volunteers.map((volunteer) => ({
+      ...volunteer,
+      totalHours: totals.get(volunteer.id) ?? 0,
+    }));
   }
 
   async findAllActiveByDepartmentIds(
@@ -262,16 +318,17 @@ export class VolunteerRepositoryService
       .addSelect('volunteerProfile.id', 'volunteerProfileId')
       .addSelect((subQuery) => {
         return subQuery
-          .select('COUNT(contract.id)', 'contractCount')
+          .select('COUNT(contract.id)', 'signedContractCount')
           .from(ContractEntity, 'contract')
           .where('contract.volunteerId = :volunteerId', { volunteerId })
-          .andWhere('contract.status IN (:...statuses)', {
-            statuses: [
-              ContractStatus.PENDING_ADMIN,
-              ContractStatus.PENDING_VOLUNTEER,
-            ],
-          });
-      }, 'contractCount')
+          .andWhere(
+            contractStatusCondition(ClientContractStatus.SIGNED, 'contract'),
+            {
+              statusNow: new Date(),
+              activeStatus: ContractStatus.ACTIVE,
+            },
+          );
+      }, 'signedContractCount')
       .addSelect((subQuery) => {
         return subQuery
           .select('COUNT(activityLog.id)', 'activityLogCount')
@@ -301,43 +358,6 @@ export class VolunteerRepositoryService
           : {}),
       },
     });
-  }
-
-  async softDeleteManyAndProfiles(
-    userId: string,
-  ): Promise<{ deletedProfiles: string[]; deletedVolunteers: string[] }> {
-    const volunteerRecords = await this.volunteerRepository.find({
-      where: { userId },
-      relations: { volunteerProfile: true },
-    });
-
-    let deletedProfiles;
-    // Anonimize emails before soft delete
-    const volunteerRecordsToDelete = volunteerRecords.filter(
-      (v) => v.volunteerProfile?.id,
-    );
-
-    if (volunteerRecordsToDelete.length) {
-      await this.volunteerProfileRepository.update(
-        volunteerRecordsToDelete.map((v) => v.volunteerProfile.id),
-        {
-          email: `account-deleted@${new Date().getTime()}.ro`,
-        },
-      );
-
-      // Soft Delete all associated profiles
-      deletedProfiles = await this.volunteerProfileRepository.softRemove(
-        volunteerRecordsToDelete,
-      );
-    }
-
-    const deletedVolunteerRecords =
-      await this.volunteerRepository.softRemove(volunteerRecords);
-
-    return {
-      deletedProfiles: deletedProfiles?.map((dp) => dp.id) || [],
-      deletedVolunteers: deletedVolunteerRecords?.map((dvr) => dvr.id) || [],
-    };
   }
 
   private addAgeRangeConditionToQuery(

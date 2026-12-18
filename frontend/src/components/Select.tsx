@@ -22,6 +22,8 @@ export interface SelectProps<T> {
   helper?: ReactNode;
   minWidth?: boolean;
   allowDeselect?: boolean;
+  // names the field when it has no visible label (filters)
+  ariaLabel?: string;
 }
 
 const Select = <T extends React.Key>({
@@ -33,6 +35,7 @@ const Select = <T extends React.Key>({
   helper,
   minWidth,
   allowDeselect = false,
+  ariaLabel,
 }: SelectProps<T>) => {
   const handleChange = (item: SelectItem<T>) => {
     if (allowDeselect && selected && item?.key === selected.key) {
@@ -49,21 +52,25 @@ const Select = <T extends React.Key>({
           {label && <Listbox.Label>{label}</Listbox.Label>}
           <div className="relative">
             <Listbox.Button
+              aria-label={ariaLabel}
               className={`h-[42px] ${
                 minWidth ? 'min-w-[90px] md:min-w-[100px]' : ''
-              } max-w-[37rem] bg-white relative w-full border border-cool-gray-200 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-base text-sm disabled:bg-cool-gray-100`}
+              } max-w-[37rem] bg-white relative w-full border border-cool-gray-300 rounded-lg pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-navy focus:border-navy disabled:bg-cool-gray-100`}
             >
-              <span className="block truncate lg:text-base text-sm">
+              {/* 16px on phones (no zoom on focus in iOS), 14px from sm, like every other field */}
+              <span className="block truncate text-base sm:text-sm">
                 {selected ? (
-                  <span className="text-cool-gray-800 font-normal sm:text-sm lg:text-base text-xs">
+                  <span className="text-cool-gray-900 font-normal text-base sm:text-sm">
                     {selected.value}
                   </span>
                 ) : (
-                  <span className="text-cool-gray-500 font-roboto">{placeholder}</span>
+                  <span className="text-cool-gray-500 font-roboto text-base sm:text-sm">
+                    {placeholder}
+                  </span>
                 )}
               </span>
               <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <ChevronUpDownIcon className="h-5 w-5 text-cool-gray-400" aria-hidden="true" />
+                <ChevronUpDownIcon className="h-5 w-5 text-cool-gray-500" aria-hidden="true" />
               </span>
             </Listbox.Button>
 
@@ -74,7 +81,7 @@ const Select = <T extends React.Key>({
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <Listbox.Options className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 sm:text-sm lg:text-base text-xs ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none">
+              <Listbox.Options className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-lg py-1 text-base sm:text-sm shadow-menu ring-1 ring-cool-gray-200 overflow-auto focus:outline-none">
                 {(options.length === 0 || !options) && (
                   <Listbox.Option
                     className={
@@ -83,7 +90,7 @@ const Select = <T extends React.Key>({
                     value
                     disabled
                   >
-                    <span className="block truncate lg:text-base text-sm">No options</span>
+                    <span className="block truncate text-base sm:text-sm">–</span>
                   </Listbox.Option>
                 )}
                 {options.map((item) => (
@@ -91,9 +98,8 @@ const Select = <T extends React.Key>({
                     key={item.key}
                     className={({ active }) =>
                       classNames(
-                        active ? ' bg-indigo-50' : '',
-                        'cursor-default select-none relative py-3 pl-3 pr-9 text-cool-gray-900',
-                        selected?.key === item.key ? 'bg-indigo-50' : '',
+                        active || selected?.key === item.key ? 'bg-navy-50' : '',
+                        'cursor-default select-none relative py-2.5 pl-3 pr-9 text-cool-gray-900',
                       )
                     }
                     value={item}
@@ -101,7 +107,7 @@ const Select = <T extends React.Key>({
                     <span
                       className={classNames(
                         selected?.key === item.key ? 'font-semibold' : 'font-normal',
-                        'block truncate lg:text-base text-sm',
+                        'block truncate text-base sm:text-sm',
                       )}
                     >
                       {item.value}
@@ -109,11 +115,11 @@ const Select = <T extends React.Key>({
 
                     {/* if the item cannot be deselected, display a check icon, otherwise display an x icon to indicate the posibility of deselection */}
                     {selected?.key === item.key && !allowDeselect ? (
-                      <span className="text-indigo-500 absolute inset-y-0 right-0 flex items-center pr-2">
+                      <span className="text-navy absolute inset-y-0 right-0 flex items-center pr-2">
                         <CheckIcon className="h-5 w-5" aria-hidden="true" />
                       </span>
                     ) : selected?.key === item.key && allowDeselect ? (
-                      <span className="text-indigo-500 absolute inset-y-0 right-0 flex items-center pr-2">
+                      <span className="text-navy absolute inset-y-0 right-0 flex items-center pr-2">
                         <XMarkIcon className="h-5 w-5" aria-hidden="true" />
                       </span>
                     ) : null}

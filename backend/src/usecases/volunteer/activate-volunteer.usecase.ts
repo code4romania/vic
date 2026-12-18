@@ -11,6 +11,7 @@ import { VolunteerFacade } from 'src/modules/volunteer/services/volunteer.facade
 import { GetOneVolunteerUsecase } from './get-one-volunteer.usecase';
 import { IRegularUserModel } from 'src/modules/user/models/regular-user.model';
 import { SwitchOrganizationUsecase } from '../organization/switch-organization.usecase';
+import { assertVolunteerNotBlocked } from 'src/modules/volunteer/volunteer-status.rules';
 
 @Injectable()
 export class ActivateVolunteerUsecase
@@ -30,7 +31,14 @@ export class ActivateVolunteerUsecase
   ): Promise<IVolunteerModel> {
     const volunteer = await this.getOneVolunteerUsecase.execute(volunteerId);
 
-    if (volunteer.status !== VolunteerStatus.ARCHIVED) {
+    assertVolunteerNotBlocked(volunteer);
+    // Inactive comes back to Active; a Candidate becomes Active once they have a VIC account (#590):
+    // one without an account has nothing to log in with yet.
+    const fromInactive = volunteer.status === VolunteerStatus.INACTIVE;
+    const fromCandidate =
+      volunteer.status === VolunteerStatus.CANDIDATE &&
+      volunteer.user?.hasAccount === true;
+    if (!fromInactive && !fromCandidate) {
       this.exceptionService.badRequestException(
         VolunteerExceptionMessages.VOLUNTEER_004,
       );

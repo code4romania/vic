@@ -1,14 +1,18 @@
 import {
+  Controller,
   Get,
+  GoneException,
   Param,
   Patch,
   Query,
-  UploadedFiles,
+  Res,
+  StreamableFile,
   UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
-import { Controller } from '@nestjs/common';
-import { ApiBearerAuth, ApiConsumes, ApiParam } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { Response } from 'express';
+import { sendStoredFile } from 'src/common/helpers/file-response';
+import { GetContractFileUsecase } from 'src/usecases/documents/get-contract-file.usecase';
 import {
   ApiPaginatedResponse,
   PaginatedPresenter,
@@ -22,11 +26,8 @@ import { IRegularUserModel } from 'src/modules/user/models/regular-user.model';
 import { UuidValidationPipe } from 'src/infrastructure/pipes/uuid.pipe';
 import { GetOneContractUsecase } from 'src/usecases/documents/get-one-contract.usecase';
 import { MobileContractPresenter } from './presenters/mobile-contract.presenter';
-import { FileFieldsInterceptor } from '@nestjs/platform-express';
-import { SignContractByVolunteer } from 'src/usecases/documents/sign-contract-by-volunteer.usecase';
+import { emptyPagination } from 'src/infrastructure/base/repository-with-pagination.class';
 import { GetVolunteerContractHistoryUsecase } from 'src/usecases/documents/get-volunteer-contract-history.usecase';
-import { GetVolunteerPendingContractsUsecase } from 'src/usecases/documents/get-volunteer-pending-contracts.usecase';
-import { CancelContractUsecase } from 'src/usecases/documents/cancel-contract.usecase';
 
 @UseGuards(MobileJwtAuthGuard, ContractVolunteerGuard)
 @ApiBearerAuth()
@@ -34,20 +35,26 @@ import { CancelContractUsecase } from 'src/usecases/documents/cancel-contract.us
 export class MobileContractController {
   constructor(
     private readonly getVolunteerContractHistoryUsecase: GetVolunteerContractHistoryUsecase,
-    private readonly getVolunteerPendingContractsUsecase: GetVolunteerPendingContractsUsecase,
     private readonly getOneContractUsecase: GetOneContractUsecase,
-    private readonly signContractUsecase: SignContractByVolunteer,
-    private readonly cancelContractUsecase: CancelContractUsecase,
+    private readonly getContractFileUsecase: GetContractFileUsecase,
   ) {}
 
   @Get('history')
   @ApiPaginatedResponse(MobileContractListItemPresenter)
   async getManyApproved(
     @Query() filters: GetVolunteerContractsDto,
-    @ExtractUser() { id }: IRegularUserModel,
+    @ExtractUser() { id, activeOrganization }: IRegularUserModel,
   ): Promise<PaginatedPresenter<MobileContractListItemPresenter>> {
+    // ?volunteerId was checked by ContractVolunteerGuard to be one of the user's; without it, the
+    // user's volunteer in the active organization. None at all: an empty page (it used to be 500).
+    const volunteerId = filters.volunteerId || activeOrganization?.volunteerId;
+    if (!volunteerId) {
+      return new PaginatedPresenter(emptyPagination(filters.limit));
+    }
+
     const contracts = await this.getVolunteerContractHistoryUsecase.execute({
       ...filters,
+      volunteerId,
       userId: id,
     });
 
@@ -59,68 +66,61 @@ export class MobileContractController {
     });
   }
 
+  // LEGACY (old store app 1.0.x, until LEGACY_MOBILE_UNTIL): in-app signing is gone in 2.0 (#486), so
+  // there is never a contract waiting for the volunteer. Declared before ':contractId' so it is not taken
+  // for an id. Remove with the legacy strategy (issue 25).
   @Get('pending')
   @ApiPaginatedResponse(MobileContractListItemPresenter)
-  async getManyPending(
+  async getManyPendingLegacy(
     @Query() filters: GetVolunteerContractsDto,
-    @ExtractUser() { id }: IRegularUserModel,
   ): Promise<PaginatedPresenter<MobileContractListItemPresenter>> {
-    const contracts = await this.getVolunteerPendingContractsUsecase.execute({
-      ...filters,
-      userId: id,
-    });
+    return new PaginatedPresenter(emptyPagination(filters.limit));
+  }
 
-    return new PaginatedPresenter({
-      ...contracts,
-      items: contracts.items.map(
-        (contract) => new MobileContractListItemPresenter(contract),
-      ),
-    });
+  // LEGACY: the old app's sign / reject buttons. Contracts are uploaded already signed by the NGO (#486).
+  @ApiParam({ name: 'contractId', type: 'string' })
+  @Patch(':contractId/sign')
+  signLegacy(): never {
+    throw new GoneException(
+      'Contracts are signed outside the app since VIC 2.0',
+    );
+  }
+
+  @ApiParam({ name: 'contractId', type: 'string' })
+  @Patch(':contractId/cancel')
+  cancelLegacy(): never {
+    throw new GoneException(
+      'Contracts are signed outside the app since VIC 2.0',
+    );
   }
 
   @ApiParam({ name: 'contractId', type: 'string' })
   @Get(':contractId')
   async getOne(
     @Param('contractId', UuidValidationPipe) contractId: string,
-    @ExtractUser() { activeOrganization }: IRegularUserModel,
   ): Promise<MobileContractPresenter> {
+    // ContractVolunteerGuard checked the contract is one of the user's own
     const contract = await this.getOneContractUsecase.execute({
       id: contractId,
-      organizationId: activeOrganization.id,
     });
 
     return new MobileContractPresenter(contract);
   }
 
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileFieldsInterceptor([{ name: 'contract', maxCount: 1 }]))
+  // #724: the file itself, for the in-app viewer (inline) and Download / Share (?download=true).
+  // ContractVolunteerGuard checked the contract is one of the user's own.
   @ApiParam({ name: 'contractId', type: 'string' })
-  @Patch(':contractId/sign')
-  async sign(
+  @ApiQuery({ name: 'download', required: false, type: Boolean })
+  @Get(':contractId/file')
+  async getFile(
     @Param('contractId', UuidValidationPipe) contractId: string,
-    @ExtractUser() { activeOrganization }: IRegularUserModel,
-    @UploadedFiles() { contract }: { contract: Express.Multer.File[] },
-  ): Promise<MobileContractPresenter> {
-    const updateedContract = await this.signContractUsecase.execute(
-      contractId,
-      activeOrganization.id,
-      contract,
+    @Query('download') download: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.getContractFileUsecase.execute(
+      { id: contractId },
+      { requireOrganization: false },
     );
-
-    return new MobileContractPresenter(updateedContract);
-  }
-
-  @ApiParam({ name: 'contractId', type: 'string' })
-  @Patch(':contractId/cancel')
-  async cancel(
-    @Param('contractId', UuidValidationPipe) contractId: string,
-    @ExtractUser() { activeOrganization }: IRegularUserModel,
-  ): Promise<MobileContractPresenter> {
-    const updateedContract = await this.cancelContractUsecase.execute(
-      contractId,
-      activeOrganization.id,
-    );
-
-    return new MobileContractPresenter(updateedContract);
+    return sendStoredFile(res, file, download === 'true');
   }
 }

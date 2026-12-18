@@ -4,20 +4,30 @@ import { EventStatus } from '../enums/event-status.enum';
 import {
   CreateEventRSVPOptions,
   FindEventRSVPOptions,
+  FindManyEventRegistrationsOptions,
   FindManyEventRSVPOptions,
+  IEventRegistrationListItem,
   IEventRSVPModel,
+  IEventRSVPTransaction,
   UpdateEventRSVPOptions,
 } from '../models/event-rsvp.model';
 import {
   CreateEventOptions,
   FindManyEventOptions,
   FindMyEventsOptions,
+  CountMyEventsOptions,
+  IMyEventsCountsModel,
   FindOneEventOptions,
   FindOngoingAndFinishedEventOptions,
   IEventModel,
   IEventsListItemModel,
   IEventsMobileListItemModel,
   UpdateEventOptions,
+  EventCountersOptions,
+  IEventCountersModel,
+  FindEventCandidatesOptions,
+  IEventCandidateModel,
+  IEventRegistrationExportRow,
 } from '../models/event.model';
 import { EventRSVPRepository } from '../repositories/event-rsvp.repository';
 import { EventRepository } from '../repositories/event.repository';
@@ -43,6 +53,28 @@ export class EventFacade {
     return this.eventRepository.getMany(findOptions);
   }
 
+  findCandidates(
+    options: FindEventCandidatesOptions,
+  ): Promise<IEventCandidateModel[]> {
+    return this.eventRepository.findCandidates(options);
+  }
+
+  findRegistrationsForExport(
+    eventId: string,
+  ): Promise<IEventRegistrationExportRow[]> {
+    return this.eventRepository.findRegistrationsForExport(eventId);
+  }
+
+  countGoing(eventId: string): Promise<number> {
+    return this.eventRepository.countGoing(eventId);
+  }
+
+  async countByState(
+    options: EventCountersOptions,
+  ): Promise<IEventCountersModel> {
+    return this.eventRepository.countByState(options);
+  }
+
   async update(id: string, updates: UpdateEventOptions): Promise<IEventModel> {
     return this.eventRepository.update(id, updates);
   }
@@ -57,6 +89,14 @@ export class EventFacade {
 
   async archive(id: string): Promise<IEventModel> {
     return this.eventRepository.updateStatus(id, EventStatus.ARCHIVED);
+  }
+
+  // B7: capacity check and write in one transaction, under a lock on the event row
+  withEventLock<T>(
+    eventId: string,
+    work: (tx: IEventRSVPTransaction) => Promise<T>,
+  ): Promise<T> {
+    return this.rsvpRepository.withEventLock(eventId, work);
   }
 
   async createRSVP(rsvp: CreateEventRSVPOptions): Promise<IEventRSVPModel> {
@@ -82,6 +122,13 @@ export class EventFacade {
     return this.rsvpRepository.deleteAllRSVPsForUser(userId);
   }
 
+  // #501
+  async findManyRegistrations(
+    findOptions: FindManyEventRegistrationsOptions,
+  ): Promise<Pagination<IEventRegistrationListItem>> {
+    return this.rsvpRepository.findManyRegistrations(findOptions);
+  }
+
   async findManyRSVP(
     findOptions: FindManyEventRSVPOptions,
   ): Promise<Pagination<IEventRSVPModel>> {
@@ -104,6 +151,12 @@ export class EventFacade {
     findOptions: Omit<FindMyEventsOptions, 'eventFilter'>,
   ): Promise<Pagination<IEventsMobileListItemModel>> {
     return this.eventRepository.findGoingEvents(findOptions);
+  }
+
+  async countMyEvents(
+    findOptions: CountMyEventsOptions,
+  ): Promise<IMyEventsCountsModel> {
+    return this.eventRepository.countMyEvents(findOptions);
   }
 
   async findOngoingAndFinishedEvents(

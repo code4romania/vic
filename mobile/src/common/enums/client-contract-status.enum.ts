@@ -1,8 +1,6 @@
+// VIC 2.0, #488: signed and not past its end date, or past its end date. Contracts are uploaded
+// already signed (#486): none is "În așteptare" (Maria, 27 Nov 2026).
 export enum ClientContractStatus {
-  PENDING_VOLUNTEER = 'PENDING_VOLUNTEER',
-  PENDING_ADMIN = 'PENDING_ADMIN',
-  NOT_STARTED = 'NOT_STARTED',
-  CLOSED = 'CLOSED',
-  ACTIVE = 'ACTIVE',
-  REJECTED = 'REJECTED',
+  SIGNED = 'SIGNED',
+  EXPIRED = 'EXPIRED',
 }

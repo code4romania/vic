@@ -1,19 +1,25 @@
 {
   "cli": {
-    "version": ">= 3.13.3"
+    "version": ">= 3.13.3",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
+      "environment": "development",
       "env": {
         "EXPO_PUBLIC_ENVIRONMENT": "development",
         "EXPO_PUBLIC_API_URL": "https://api-vic-staging.ngohub.ro",
         "EXPO_PUBLIC_PRIVACY_POLICY_LINK": "https://www.ngohub.ro/ro/politica-de-confidentialitate",
         "EXPO_PUBLIC_TERMS_AND_CONDITIONS_LINK": "https://www.ngohub.ro/ro/termeni-si-conditii",
         "EXPO_PUBLIC_INFORMATION_LINK": "https://www.ngohub.ro/ro/vic",
-        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org"
+        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org",
+        "EXPO_PUBLIC_APP_STORE_URL": "https://apps.apple.com/ro/app/vic/id6474194051",
+        "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com"
       }
     },
     "development-simulator": {
@@ -22,44 +28,97 @@
       "ios": {
         "simulator": true
       },
+      "environment": "development",
       "env": {
         "EXPO_PUBLIC_ENVIRONMENT": "development-simulator",
         "EXPO_PUBLIC_API_URL": "https://api-vic-staging.ngohub.ro",
         "EXPO_PUBLIC_PRIVACY_POLICY_LINK": "https://www.ngohub.ro/ro/politica-de-confidentialitate",
         "EXPO_PUBLIC_TERMS_AND_CONDITIONS_LINK": "https://www.ngohub.ro/ro/termeni-si-conditii",
         "EXPO_PUBLIC_INFORMATION_LINK": "https://www.ngohub.ro/ro/vic",
-        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org"
+        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org",
+        "EXPO_PUBLIC_APP_STORE_URL": "https://apps.apple.com/ro/app/vic/id6474194051",
+        "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com"
       }
     },
     "preview": {
-      // "distribution": "internal",
+      "distribution": "internal",
       "channel": "staging",
+      "environment": "preview",
       "env": {
         "EXPO_PUBLIC_ENVIRONMENT": "staging",
         "EXPO_PUBLIC_API_URL": "https://api-vic-staging.ngohub.ro",
-        "EXPO_PUBLIC_AWS_REGION": "eu-west-1",
-        "EXPO_PUBLIC_USER_POOL_ID": "eu-west-1_HRB7J3vjJ",
-        "EXPO_PUBLIC_USER_POOL_CLIENT_ID": "4sihusclii449k2otmeetl4dgq",
-        "EXPO_PUBLIC_AWS_DOMAIN": "vic-staging.auth.eu-west-1.amazoncognito.com",
         "EXPO_PUBLIC_PRIVACY_POLICY_LINK": "https://www.ngohub.ro/ro/politica-de-confidentialitate",
         "EXPO_PUBLIC_TERMS_AND_CONDITIONS_LINK": "https://www.ngohub.ro/ro/termeni-si-conditii",
         "EXPO_PUBLIC_INFORMATION_LINK": "https://www.ngohub.ro/ro/vic",
-        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org"
+        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org",
+        "EXPO_PUBLIC_APP_STORE_URL": "https://apps.apple.com/ro/app/vic/id6474194051",
+        "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5470b5511b9e256a632191410fee9a23@o375441.ingest.us.sentry.io/4512617037692928",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
+    },
+    "staging": {
+      "channel": "staging",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_ENVIRONMENT": "staging",
+        "EXPO_PUBLIC_API_URL": "https://api-vic-staging.ngohub.ro",
+        "EXPO_PUBLIC_PRIVACY_POLICY_LINK": "https://www.ngohub.ro/ro/politica-de-confidentialitate",
+        "EXPO_PUBLIC_TERMS_AND_CONDITIONS_LINK": "https://www.ngohub.ro/ro/termeni-si-conditii",
+        "EXPO_PUBLIC_INFORMATION_LINK": "https://www.ngohub.ro/ro/vic",
+        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org",
+        "EXPO_PUBLIC_APP_STORE_URL": "https://apps.apple.com/ro/app/vic/id6474194051",
+        "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com"
+      },
+      "autoIncrement": true
     },
     "production": {
       "channel": "production",
+      "autoIncrement": true,
+      "environment": "production",
       "env": {
         "EXPO_PUBLIC_ENVIRONMENT": "production",
         "EXPO_PUBLIC_API_URL": "https://api-vic.ngohub.ro",
         "EXPO_PUBLIC_PRIVACY_POLICY_LINK": "https://www.ngohub.ro/ro/politica-de-confidentialitate",
         "EXPO_PUBLIC_TERMS_AND_CONDITIONS_LINK": "https://www.ngohub.ro/ro/termeni-si-conditii",
         "EXPO_PUBLIC_INFORMATION_LINK": "https://www.ngohub.ro/ro/vic",
-        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org"
+        "EXPO_PUBLIC_CONTACT_EMAIL": "civic@commitglobal.org",
+        "EXPO_PUBLIC_APP_STORE_URL": "https://apps.apple.com/ro/app/vic/id6474194051",
+        "EXPO_PUBLIC_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=org.commitglobal.vic",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "584495752855-8s4vks6ufmamnnplvs10arsuhqggobom.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "584495752855-ebpn9ei6dhpogrp6geg6fkvtfobk054j.apps.googleusercontent.com",
+        "EXPO_PUBLIC_MIGRATION_NOTICE_UNTIL": "2027-01-18",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5470b5511b9e256a632191410fee9a23@o375441.ingest.us.sentry.io/4512617037692928",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },
   "submit": {
-    "production": {}
+    "staging": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed",
+        "serviceAccountKeyPath": "../.secrets/play-service-account.json"
+      },
+      "ios": {
+        "ascAppId": "6474194051"
+      }
+    },
+    "production": {
+      "android": {
+        "track": "production",
+        "releaseStatus": "draft",
+        "serviceAccountKeyPath": "../.secrets/play-service-account.json"
+      },
+      "ios": {
+        "ascAppId": "6474194051"
+      }
+    }
   }
 }

@@ -21,13 +21,12 @@ export const ActivityTypeFormSchema = yup
   .object({
     name: yup
       .string()
-      .required(`${i18n.t('activity_types:form.name.required')}`)
-      .min(2, `${i18n.t('activity_types:form.name.min', { value: '2' })}`)
-      .max(
-        50,
-        `${i18n.t('activity_types:form.name.max', {
+      .required(() => i18n.t('activity_types:form.name.required'))
+      .min(2, () => i18n.t('activity_types:form.name.min', { value: '2' }))
+      .max(50, () =>
+        i18n.t('activity_types:form.name.max', {
           value: '50',
-        })}`,
+        }),
       ),
     department: yup.object().shape({ key: yup.string(), value: yup.string() }).optional(),
     branch: yup.object().shape({ key: yup.string(), value: yup.string() }).optional(),
@@ -77,14 +76,22 @@ const AddActivityType = () => {
 
   return (
     <PageLayout>
-      <PageHeader onBackButtonPress={navigateBack}>
-        {i18n.t('general:add', { item: '' })}
+      <PageHeader
+        onBackButtonPress={navigateBack}
+        subtitle={i18n.t('activity_types:page.add_subtitle')}
+      >
+        {i18n.t('activity_types:page.add_title')}
       </PageHeader>
       {isCreatingActivityType && <LoadingContent />}
       {!isCreatingActivityType && (
         <Card>
           <CardHeader>
-            <h2>{`${i18n.t('general:category')} ${i18n.t('general:activity').toLowerCase()}`}</h2>
+            <div>
+              <h2>{i18n.t('activity_types:page.form_title')}</h2>
+              <p className="text-sm text-cool-gray-500">
+                {i18n.t('activity_types:page.form_subtitle')}
+              </p>
+            </div>
             <Button
               label={i18n.t('general:save_changes')}
               className="btn-primary"
