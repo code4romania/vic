@@ -212,6 +212,9 @@
     "migration_notice": "Already had a VIC account? Enter the same email: we'll send you a code and you'll be in your account, no password needed. If you used Google or Apple, use the same button as before."
   },
   "settings": {
+    "version": "Version {{version}}",
+    "update": "update {{id}}",
+    "update_embedded": "built in",
     "title": "Account settings",
     "my_organizations": "My organizations",
     "join_organization": "Join an organization",

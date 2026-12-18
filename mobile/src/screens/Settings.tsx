@@ -3,6 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import * as Linking from 'expo-linking';
+import * as Updates from 'expo-updates';
 import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native-unistyles';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../hooks/useAuth';
+import { APP_VERSION } from '../services/api';
 import { useUserProfile } from '../store/profile/profile.selector';
 import { useActivateOrganization } from '../services/organization/organization.service';
 import { InternalErrors } from '../common/errors/internal-errors.class';
@@ -323,6 +325,20 @@ const Settings = ({ navigation }: any) => {
             />
           </Group>
         </Animated.View>
+        {/* Which code runs: the store version, then the over-the-air update on top of it (its id
+            starts like the update's on expo.dev), or "built in" when it is the store build's own. */}
+        <AppText
+          variant="caption"
+          color={palette.ink2}
+          style={styles.version}
+          testID="profile-version"
+        >
+          {`${t('version', { version: APP_VERSION })} · ${
+            Updates.updateId && !Updates.isEmbeddedLaunch
+              ? t('update', { id: Updates.updateId.slice(0, 8) })
+              : t('update_embedded')
+          }`}
+        </AppText>
       </Animated.ScrollView>
       <CompactTitleBar title={firstName || `${t('profile')}`} scrollY={scrollY} />
 
@@ -388,6 +404,7 @@ const styles = StyleSheet.create((theme) => ({
   // handbook .sect: 22 above, 10 below
   section: { marginTop: theme.space.section, marginBottom: theme.space.s, marginHorizontal: 2 },
   dangerGroup: { marginTop: theme.space.s },
+  version: { marginTop: theme.space.s, textAlign: 'center' },
   joinHex: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   joinHexSvg: { position: 'absolute', top: 0, left: 0 },
 }));

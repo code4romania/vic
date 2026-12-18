@@ -212,6 +212,9 @@
         "migration_notice": "Aveai deja cont în VIC? Introdu același email: îți trimitem un cod și intri în contul tău, fără parolă. Dacă intrai cu Google sau Apple, folosește același buton ca înainte."
     },
     "settings": {
+        "version": "Versiunea {{version}}",
+        "update": "actualizarea {{id}}",
+        "update_embedded": "inclus",
         "title": "Setări cont",
         "my_organizations": "Organizațiile mele",
         "join_organization": "Alătură-te unei organizații",
