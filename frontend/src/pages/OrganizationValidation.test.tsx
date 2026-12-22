@@ -33,7 +33,7 @@ const ANAF = {
   address: 'MUN. BUCUREŞTI, SECTOR 1, STR. NOUĂ, NR.1',
   county: 'MUNICIPIUL BUCUREŞTI',
   registrationStatus: 'INREGISTRAT din data 01.07.2023',
-  legalForm: 'PERSOANA JURIDICA FARA SCOP PATRIMONIAL',
+  legalForm: 'ASOCIATIE',
   deregisteredOn: null,
   inactive: false,
   active: true,

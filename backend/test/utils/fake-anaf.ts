@@ -24,7 +24,7 @@ export class FakeAnafClient {
                 address: 'MUN. BUCUREŞTI, SECTOR 1, STR. EXEMPLU, NR.1',
                 county: 'MUNICIPIUL BUCUREŞTI',
                 registrationStatus: 'INREGISTRAT din data 01.07.2023',
-                legalForm: 'PERSOANA JURIDICA FARA SCOP PATRIMONIAL',
+                legalForm: 'ASOCIATIE',
                 deregisteredOn: null,
                 inactive: false,
               }

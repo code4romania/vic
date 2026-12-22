@@ -26,6 +26,18 @@ interface AnafFound {
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
+// For an NGO ANAF says forma_juridica "ALTE FORME JURIDICE" and forma_organizare "ASOCIATIE" or
+// "FUNDATIE": the latter is the useful one. For a company forma_juridica names it ("SOCIETATE
+// COMERCIALĂ CU RĂSPUNDERE LIMITATĂ") and forma_organizare is only "PERSOANA JURIDICA".
+const GENERIC_FORMS = /^(ALTE FORME JURIDICE|PERSOANA JURIDICA)$/i;
+const legalForm = (general: AnafFound['date_generale']): string | undefined => {
+  const forms = [text(general.forma_organizare), text(general.forma_juridica)];
+  return (
+    forms.find((form) => form && !GENERIC_FORMS.test(form)) ??
+    forms.find(Boolean)
+  );
+};
+
 // Today in Romania, yyyy-mm-dd: the date ANAF answers for.
 const romanianDate = (now: Date): string =>
   new Intl.DateTimeFormat('en-CA', {
@@ -113,8 +125,7 @@ export class AnafClient {
         address: text(general.adresa),
         county: text(item.adresa_sediu_social?.sdenumire_Judet),
         registrationStatus: text(general.stare_inregistrare),
-        legalForm:
-          text(general.forma_juridica) ?? text(general.forma_organizare),
+        legalForm: legalForm(general),
         deregisteredOn: text(item.stare_inactiv?.dataRadiere) ?? null,
         inactive: item.stare_inactiv?.statusInactivi === true,
       });

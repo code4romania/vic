@@ -14,8 +14,9 @@ const FOUND = {
     denumire: 'ASOCIAȚIA CASA BUNĂ - FILIALA SÂNPETRU',
     adresa: 'JUD. BRAŞOV, COM. SÂNPETRU, STR. PRINCIPALĂ, NR.1',
     stare_inregistrare: 'INREGISTRAT din data 01.07.2023',
-    forma_juridica: '',
-    forma_organizare: 'PERSOANA JURIDICA FARA SCOP PATRIMONIAL',
+    // What ANAF really sends for an association (22 December 2026)
+    forma_juridica: 'ALTE FORME JURIDICE',
+    forma_organizare: 'ASOCIATIE',
   },
   stare_inactiv: { dataRadiere: '', statusInactivi: false },
   adresa_sediu_social: { sdenumire_Judet: 'BRAŞOV' },
@@ -55,7 +56,7 @@ describe('AnafClient', () => {
       address: 'JUD. BRAŞOV, COM. SÂNPETRU, STR. PRINCIPALĂ, NR.1',
       county: 'BRAŞOV',
       registrationStatus: 'INREGISTRAT din data 01.07.2023',
-      legalForm: 'PERSOANA JURIDICA FARA SCOP PATRIMONIAL',
+      legalForm: 'ASOCIATIE',
       deregisteredOn: null,
       inactive: false,
     });
@@ -81,6 +82,27 @@ describe('AnafClient', () => {
       deregisteredOn: '2024-03-01',
       inactive: true,
     });
+  });
+
+  it('names a company by its forma_juridica', async () => {
+    respondWith(() =>
+      answer({
+        found: [
+          {
+            ...FOUND,
+            date_generale: {
+              ...FOUND.date_generale,
+              forma_juridica: 'SOCIETATE COMERCIALĂ CU RĂSPUNDERE LIMITATĂ',
+              forma_organizare: 'PERSOANA JURIDICA',
+            },
+          },
+        ],
+      }),
+    );
+    const result = await client.lookup(['48425480']);
+    expect(result.get('48425480').legalForm).toBe(
+      'SOCIETATE COMERCIALĂ CU RĂSPUNDERE LIMITATĂ',
+    );
   });
 
   it('returns null, never throws, when ANAF fails', async () => {
