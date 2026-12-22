@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { differenceInCalendarDays } from 'date-fns';
 import {
+  ArrowTopRightOnSquareIcon,
   CheckCircleIcon,
   ClockIcon,
+  ExclamationTriangleIcon,
   NoSymbolIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
@@ -14,7 +16,7 @@ import Card from '../layouts/CardLayout';
 import CardHeader from '../components/CardHeader';
 import CardBody from '../components/CardBody';
 import StatisticsCard from '../components/StatisticsCard';
-import StatusBadge from '../components/StatusBadge';
+import StatusBadge, { BadgeTone } from '../components/StatusBadge';
 import InitialsAvatar from '../components/InitialsAvatar';
 import EmptyContent from '../components/EmptyContent';
 import LoadingContent from '../components/LoadingContent';
@@ -24,7 +26,7 @@ import Button from '../components/Button';
 import Forbidden from './Forbidden';
 import { useAuth } from '../hooks/useAuth';
 import { useErrorToast, useSuccessToast } from '../hooks/useToast';
-import { IPendingOrganization } from '../common/interfaces/organization.interface';
+import { IAnafCheck, IPendingOrganization } from '../common/interfaces/organization.interface';
 import {
   usePendingValidationQuery,
   useSuspendOrganizationMutation,
@@ -44,6 +46,111 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
     <dd className="text-sm text-cool-gray-900 break-words">{children}</dd>
   </div>
 );
+
+// The Ministry of Justice's NGO register. It has no public API (Cloudflare and a captcha), so the super
+// admin searches it by hand; the button copies the CUI to paste there.
+export const RNONG_URL = 'https://rnong.just.ro/registru-ong';
+
+const MATCH_TONE: Record<NonNullable<IAnafCheck['nameMatch']>, BadgeTone> = {
+  match: 'green',
+  partial: 'amber',
+  mismatch: 'red',
+};
+
+const anafStatus = (anaf: IAnafCheck): { key: string; tone: BadgeTone } =>
+  anaf.active
+    ? { key: 'active', tone: 'green' }
+    : anaf.deregisteredOn || /radiat|radiere/i.test(anaf.registrationStatus ?? '')
+      ? { key: 'deregistered', tone: 'red' }
+      : { key: 'inactive', tone: 'red' };
+
+// What ANAF says about the CUI, next to what the NGO typed.
+const AnafPanel = ({ organization }: { organization: IPendingOrganization }) => {
+  const { t } = useTranslation('validation');
+  const { anaf } = organization;
+
+  if (!anaf || !anaf.found) {
+    return (
+      <div className="flex items-start gap-2 rounded-lg border border-cool-gray-200 p-4 text-sm">
+        <ExclamationTriangleIcon
+          className={`w-5 h-5 shrink-0 ${anaf ? 'text-figure-red' : 'text-figure-amber'}`}
+          aria-hidden="true"
+        />
+        <span>{t(anaf ? 'anaf.not_found' : 'anaf.pending')}</span>
+      </div>
+    );
+  }
+
+  const status = anafStatus(anaf);
+  const Row = ({
+    label,
+    entered,
+    official,
+    badge,
+  }: {
+    label: string;
+    entered?: string | null;
+    official: string | null;
+    badge?: ReactNode;
+  }) => (
+    <tr className="border-t border-cool-gray-200 align-top">
+      <th scope="row" className="py-2 pr-4 text-left font-robotoMedium text-cool-gray-500 w-32">
+        {label}
+      </th>
+      <td className="py-2 pr-4 break-words">{entered ?? ''}</td>
+      <td className="py-2 break-words">
+        <span className="text-cool-gray-900">{official || '–'}</span>
+        {badge && <div className="mt-1">{badge}</div>}
+      </td>
+    </tr>
+  );
+
+  return (
+    <section
+      aria-label={t('anaf.title')}
+      className="rounded-lg border border-cool-gray-200 p-4 flex flex-col gap-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-titilliumBold text-base">{t('anaf.title')}</h4>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge tone={status.tone}>{t(`anaf.status.${status.key}`)}</StatusBadge>
+          {anaf.nameMatch && (
+            <StatusBadge tone={MATCH_TONE[anaf.nameMatch]}>
+              {t(`anaf.match.${anaf.nameMatch}`)}
+            </StatusBadge>
+          )}
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-xs uppercase tracking-wide text-cool-gray-500">
+              <th scope="col" className="pb-2 pr-4 text-left font-robotoMedium">
+                <span className="sr-only">{t('anaf.title')}</span>
+              </th>
+              <th scope="col" className="pb-2 pr-4 text-left font-robotoMedium">
+                {t('anaf.entered')}
+              </th>
+              <th scope="col" className="pb-2 text-left font-robotoMedium">
+                {t('anaf.official')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <Row label={t('anaf.name')} entered={organization.name} official={anaf.name} />
+            <Row label={t('anaf.address')} entered={organization.address} official={anaf.address} />
+            <Row label={t('anaf.county')} official={anaf.county} />
+            <Row label={t('anaf.legal_form')} official={anaf.legalForm} />
+            <Row label={t('anaf.registration')} official={anaf.registrationStatus} />
+          </tbody>
+        </table>
+      </div>
+      <span className="text-xs text-cool-gray-500">
+        {t('anaf.checked_at', { date: formatDate(anaf.checkedAt) })}
+      </span>
+    </section>
+  );
+};
 
 // /admin/validation: NGOs that confirmed their email and wait for a super admin (decision 1).
 const OrganizationValidation = () => {
@@ -182,6 +289,21 @@ const OrganizationValidation = () => {
                   {organization.taxId}
                 </span>
                 <span className="text-xs text-cool-gray-500">{t('cui_check')}</span>
+                <a
+                  href={RNONG_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => {
+                    navigator.clipboard
+                      ?.writeText(organization.taxId)
+                      .then(() => useSuccessToast(t('rnong_copied')))
+                      .catch(() => undefined);
+                  }}
+                  className="btn-outline-secondary inline-flex items-center justify-center gap-2 mt-1"
+                >
+                  {t('rnong')}
+                  <ArrowTopRightOnSquareIcon className="w-4 h-4" aria-hidden="true" />
+                </a>
               </div>
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:col-span-2">
@@ -241,6 +363,10 @@ const OrganizationValidation = () => {
                   </Field>
                 </div>
               </dl>
+
+              <div className="lg:col-span-3">
+                <AnafPanel organization={organization} />
+              </div>
             </div>
           </CardBody>
           <div className="flex flex-wrap items-center justify-end gap-3 sm:px-6 px-4 py-4">

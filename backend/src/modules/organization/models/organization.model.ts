@@ -1,6 +1,7 @@
 import { IBasePaginationFilterModel } from 'src/infrastructure/base/base-pagination-filter.model';
 import { OrganizationEntity } from '../entities/organization.entity';
 import { OrganizationStatus } from '../enums/organization-status.enum';
+import { AnafCheck } from '../anaf';
 
 export interface IOrganizationModel {
   id: string;
@@ -19,6 +20,7 @@ export interface IOrganizationModel {
   selfDeclaredAt: Date;
   suspendedAt: Date;
   ngohubOrganizationId: number;
+  anafCheck?: AnafCheck | null;
   createdOn?: Date;
 }
 
@@ -58,6 +60,7 @@ export type UpdateOrganizationOptions = Partial<
     | 'website'
     | 'suspendedAt'
     | 'ngohubOrganizationId'
+    | 'anafCheck'
   >
 >;
 
@@ -97,6 +100,7 @@ export class OrganizationTransformer {
       selfDeclaredAt: organizationEntity.selfDeclaredAt,
       suspendedAt: organizationEntity.suspendedAt,
       ngohubOrganizationId: organizationEntity.ngohubOrganizationId,
+      anafCheck: organizationEntity.anafCheck ?? null,
       createdOn: organizationEntity.createdOn,
     };
   }

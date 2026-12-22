@@ -23,6 +23,7 @@ import { OrganizationFacadeService } from 'src/modules/organization/services/org
 import { UserFacadeService } from 'src/modules/user/services/user-facade.service';
 import { DataSource } from 'typeorm';
 import { isUniqueViolation } from 'src/infrastructure/filters/exception.filter';
+import { OrganizationAnafCheckService } from './organization-anaf-check.service';
 
 export interface RegisterOrganizationOptions {
   name: string;
@@ -59,6 +60,7 @@ export class RegisterOrganizationUseCase
     private readonly authMailer: AuthMailerService,
     private readonly s3Service: S3Service,
     private readonly dataSource: DataSource,
+    private readonly anafCheck: OrganizationAnafCheckService,
   ) {}
 
   async execute(
@@ -76,7 +78,7 @@ export class RegisterOrganizationUseCase
     await this.assertUnique(options);
 
     // 3. One transaction: organization, its first admin, the admin's login, the files, the confirmation link
-    const { admin, secret } = await this.dataSource
+    const { admin, secret, organization } = await this.dataSource
       .transaction(async (manager) => {
         const organization = await this.organizationFacade.createOrganization(
           {
@@ -154,6 +156,10 @@ export class RegisterOrganizationUseCase
       ),
       language,
     );
+
+    // 5. In the background, the CUI at ANAF for the super admin's review: the NGO does not wait for it,
+    // and when ANAF fails the validation page asks again.
+    void this.anafCheck.check([organization]);
 
     return { maskedEmail: this.oneTimeTokenService.maskEmail(admin.email) };
   }

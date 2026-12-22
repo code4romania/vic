@@ -2306,7 +2306,7 @@
     "list_title_other": "{{count}} de organizații de validat",
     "list_title_zero": "Nicio organizație de validat",
     "cui_hint": "Validarea se face pe baza CUI-ului.",
-    "cui_check": "Verifică CUI-ul în registrul public al ONG-urilor înainte de validare.",
+    "cui_check": "Datele de la ANAF sunt verificate automat. Categoria (asociație sau fundație) se verifică în RNONG.",
     "empty": {
       "title": "Nicio organizație nu așteaptă validarea",
       "description": "Organizațiile noi apar aici după ce își confirmă adresa de email."
@@ -2327,6 +2327,31 @@
     "declarations": {
       "registered_ngo": "Organizația este un ONG înregistrat în România, iar datele sunt corecte",
       "representative": "Persoana care a creat contul are dreptul să reprezinte organizația"
+    },
+    "rnong": "Verifică în RNONG",
+    "rnong_copied": "CUI-ul a fost copiat. Lipește-l în căutarea din registru.",
+    "anaf": {
+      "title": "Date ANAF",
+      "entered": "Completat de ONG",
+      "official": "Conform ANAF",
+      "name": "Denumire",
+      "address": "Adresă",
+      "county": "Județ",
+      "legal_form": "Formă juridică",
+      "registration": "Stare",
+      "checked_at": "Verificat la {{date}}",
+      "pending": "Încă nu avem răspuns de la ANAF. Reîncarcă pagina peste câteva minute.",
+      "not_found": "ANAF nu are niciun contribuabil cu acest CUI. Verifică CUI-ul cu organizația.",
+      "match": {
+        "match": "Numele se potrivesc",
+        "partial": "Nume parțial identic",
+        "mismatch": "Numele diferă"
+      },
+      "status": {
+        "active": "CUI activ",
+        "deregistered": "Radiat",
+        "inactive": "Inactiv fiscal"
+      }
     }
   },
   "forbidden": {
