@@ -22,8 +22,25 @@ const PENDING = [
     logo: null,
     registeredOn: '2026-11-05T10:00:00.000Z',
     firstAdmin: { id: 'u-9', name: 'Tudor Noua', email: 'tudor@noua.test', phone: '+40711' },
+    anaf: null,
   },
 ];
+
+const ANAF = {
+  checkedAt: '2026-12-22T10:00:00.000Z',
+  found: true,
+  name: 'ASOCIAȚIA NOUĂ',
+  address: 'MUN. BUCUREŞTI, SECTOR 1, STR. NOUĂ, NR.1',
+  county: 'MUNICIPIUL BUCUREŞTI',
+  registrationStatus: 'INREGISTRAT din data 01.07.2023',
+  legalForm: 'PERSOANA JURIDICA FARA SCOP PATRIMONIAL',
+  deregisteredOn: null,
+  inactive: false,
+  active: true,
+  nameMatch: 'match',
+};
+
+const withAnaf = (anaf: unknown) => [{ ...PENDING[0], anaf }];
 
 const meta = (totalItems: number) => ({
   itemCount: totalItems,
@@ -133,5 +150,59 @@ describe('OrganizationValidation', () => {
       ),
     );
     expect(called).toBe('org-9');
+  });
+
+  it('shows the ANAF data next to what the NGO typed, with the name match and the CUI status', async () => {
+    server.use(
+      http.get(api('/admin/organizations/pending-validation'), () =>
+        HttpResponse.json(withAnaf(ANAF)),
+      ),
+    );
+    renderPage(<OrganizationValidation />, { auth: { isSuperAdmin: true } });
+
+    const panel = await screen.findByRole('region', { name: t('validation:anaf.title') });
+    expect(within(panel).getByText('ASOCIAȚIA NOUĂ')).toBeInTheDocument();
+    expect(within(panel).getByText('Asociatia Noua')).toBeInTheDocument();
+    expect(within(panel).getByText('MUNICIPIUL BUCUREŞTI')).toBeInTheDocument();
+    expect(within(panel).getByText(t('validation:anaf.match.match'))).toBeInTheDocument();
+    expect(within(panel).getByText(t('validation:anaf.status.active'))).toBeInTheDocument();
+  });
+
+  it('flags a name that differs and a deregistered CUI', async () => {
+    server.use(
+      http.get(api('/admin/organizations/pending-validation'), () =>
+        HttpResponse.json(
+          withAnaf({ ...ANAF, active: false, deregisteredOn: '2024-03-01', nameMatch: 'mismatch' }),
+        ),
+      ),
+    );
+    renderPage(<OrganizationValidation />, { auth: { isSuperAdmin: true } });
+
+    const panel = await screen.findByRole('region', { name: t('validation:anaf.title') });
+    expect(within(panel).getByText(t('validation:anaf.match.mismatch'))).toBeInTheDocument();
+    expect(within(panel).getByText(t('validation:anaf.status.deregistered'))).toBeInTheDocument();
+  });
+
+  it.each([
+    [null, 'validation:anaf.pending'],
+    [{ checkedAt: '2026-12-22T10:00:00.000Z', found: false }, 'validation:anaf.not_found'],
+  ])('says when ANAF has not answered or has no such CUI', async (anaf, message) => {
+    server.use(
+      http.get(api('/admin/organizations/pending-validation'), () =>
+        HttpResponse.json(withAnaf(anaf)),
+      ),
+    );
+    renderPage(<OrganizationValidation />, { auth: { isSuperAdmin: true } });
+    expect(await screen.findByText(t(message))).toBeInTheDocument();
+  });
+
+  it('links to RNONG in a new tab, for the manual check', async () => {
+    server.use(
+      http.get(api('/admin/organizations/pending-validation'), () => HttpResponse.json(PENDING)),
+    );
+    renderPage(<OrganizationValidation />, { auth: { isSuperAdmin: true } });
+    const link = await screen.findByRole('link', { name: t('validation:rnong') });
+    expect(link).toHaveAttribute('href', 'https://rnong.just.ro/registru-ong');
+    expect(link).toHaveAttribute('target', '_blank');
   });
 });

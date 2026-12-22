@@ -12,6 +12,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { OrganizationStatus } from '../enums/organization-status.enum';
+import { AnafCheck } from '../anaf';
 
 @Entity({ name: 'organization' })
 @Index('organization_tax_id_unique', ['taxId'], {
@@ -94,6 +95,11 @@ export class OrganizationEntity extends BaseEntity {
     nullable: true,
   })
   ngohubDigestSentAt: Date;
+
+  // What ANAF said about the CUI when the NGO registered (or when the validation page was opened, if
+  // ANAF did not answer then). NULL: not checked yet.
+  @Column({ type: 'jsonb', name: 'anaf_check', nullable: true })
+  anafCheck: AnafCheck | null;
 
   @OneToMany(() => VolunteerEntity, (volunteer) => volunteer.organization)
   volunteers: VolunteerEntity[];

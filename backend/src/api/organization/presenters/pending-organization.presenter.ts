@@ -1,6 +1,49 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
+import {
+  AnafCheck,
+  AnafNameMatch,
+  isAnafActive,
+  matchOrganizationName,
+} from 'src/modules/organization/anaf';
 import { PendingOrganization } from 'src/usecases/organization/list-pending-validation.usecase';
+
+// What ANAF says about the CUI, and how it compares with what the NGO typed.
+export class PendingOrganizationAnafPresenter {
+  constructor(check: AnafCheck, enteredName: string) {
+    this.checkedAt = check.checkedAt;
+    this.found = check.found;
+    this.name = check.name ?? null;
+    this.address = check.address ?? null;
+    this.county = check.county ?? null;
+    this.registrationStatus = check.registrationStatus ?? null;
+    this.legalForm = check.legalForm ?? null;
+    this.deregisteredOn = check.deregisteredOn ?? null;
+    this.inactive = !!check.inactive;
+    this.active = isAnafActive(check);
+    this.nameMatch = check.name
+      ? matchOrganizationName(enteredName, check.name)
+      : null;
+  }
+
+  @Expose() @ApiProperty() checkedAt: string;
+  @Expose()
+  @ApiProperty({ description: 'false: no taxpayer with this CUI' })
+  found: boolean;
+  @Expose() @ApiProperty({ nullable: true }) name: string;
+  @Expose() @ApiProperty({ nullable: true }) address: string;
+  @Expose() @ApiProperty({ nullable: true }) county: string;
+  @Expose() @ApiProperty({ nullable: true }) registrationStatus: string;
+  @Expose() @ApiProperty({ nullable: true }) legalForm: string;
+  @Expose() @ApiProperty({ nullable: true }) deregisteredOn: string;
+  @Expose() @ApiProperty() inactive: boolean;
+  @Expose()
+  @ApiProperty({ description: 'Registered, not deregistered, not inactive' })
+  active: boolean;
+  @Expose()
+  @ApiProperty({ enum: ['match', 'partial', 'mismatch'], nullable: true })
+  nameMatch: AnafNameMatch;
+}
 
 export class PendingOrganizationAdminPresenter {
   constructor(admin: {
@@ -37,6 +80,12 @@ export class PendingOrganizationPresenter {
     this.firstAdmin = organization.firstAdmin
       ? new PendingOrganizationAdminPresenter(organization.firstAdmin)
       : null;
+    this.anaf = organization.anafCheck
+      ? new PendingOrganizationAnafPresenter(
+          organization.anafCheck,
+          organization.name,
+        )
+      : null;
   }
 
   @Expose() @ApiProperty() id: string;
@@ -54,4 +103,12 @@ export class PendingOrganizationPresenter {
   @Expose()
   @ApiProperty({ type: PendingOrganizationAdminPresenter })
   firstAdmin: PendingOrganizationAdminPresenter;
+
+  @Expose()
+  @ApiProperty({
+    type: PendingOrganizationAnafPresenter,
+    nullable: true,
+    description: 'null: ANAF has not answered yet',
+  })
+  anaf: PendingOrganizationAnafPresenter;
 }
