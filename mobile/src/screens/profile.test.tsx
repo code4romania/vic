@@ -5,12 +5,17 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import i18n from '../common/config/i18n';
+import { APP_VERSION } from '../services/api';
 import Settings from './Settings';
 import Volunteer from './Volunteer';
 import useStore from '../store/store';
 import { TEST_LANGUAGE, containing, t } from '../test/i18n';
 
 jest.mock('@gorhom/bottom-sheet', () => require('@gorhom/bottom-sheet/mock'));
+jest.mock('expo-updates', () => ({
+  updateId: 'abcdef12-0000-4000-8000-000000000000',
+  isEmbeddedLaunch: false,
+}));
 const mockSetUserLanguage = jest.fn(async (language: string, _explicit: boolean) => ({ language }));
 jest.mock('../services/user/user.api', () => ({
   setUserLanguage: (language: string, explicit: boolean) => mockSetUserLanguage(language, explicit),
@@ -122,6 +127,14 @@ describe('Profil', () => {
     expect(header.getByRole('header', { name: 'Ana' })).toBeTruthy();
     // the yellow hexagon shows the first initial
     expect(header.getByText('A', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('says at the bottom which version runs and which update is on top of it', async () => {
+    await renderApp();
+    const line = await screen.findByTestId('profile-version');
+    expect(line.props.children).toBe(
+      `${t('settings:version', { version: APP_VERSION })} · ${t('settings:update', { id: 'abcdef12' })}`,
+    );
   });
 
   it('keeps delete and log out apart from the other settings', async () => {

@@ -19,11 +19,14 @@ import { FakeSocialVerifier } from './fake-social';
 import { GoogleTokenVerifier } from 'src/modules/auth/services/social/google.verifier';
 import { AppleTokenVerifier } from 'src/modules/auth/services/social/apple.verifier';
 import Redis from 'ioredis';
+import { AnafClient } from 'src/infrastructure/providers/anaf/anaf.client';
+import { FakeAnafClient } from './fake-anaf';
 
 export interface TestApp {
   app: INestApplication;
   dataSource: DataSource;
   mailbox: FakeMailService;
+  anaf: FakeAnafClient;
   // A real session for the identity, so the access token carries sid like a logged-in client's.
   mintAccessToken(
     identity: Pick<IAuthIdentityModel, 'id'>,
@@ -50,6 +53,7 @@ export async function createTestApp(
   await migrations.destroy();
 
   const mailbox = new FakeMailService();
+  const anaf = new FakeAnafClient();
   let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MailService)
     .useValue(mailbox)
@@ -57,7 +61,9 @@ export async function createTestApp(
     .overrideProvider(GoogleTokenVerifier)
     .useValue(new FakeSocialVerifier())
     .overrideProvider(AppleTokenVerifier)
-    .useValue(new FakeSocialVerifier());
+    .useValue(new FakeSocialVerifier())
+    .overrideProvider(AnafClient)
+    .useValue(anaf);
   if (options.authConfig) {
     const keys = Object.fromEntries(
       ['JWT_PRIVATE_KEY', 'JWT_PUBLIC_KEY', 'JWT_KEY_ID', 'AUTH_TOKEN_KEY'].map(
@@ -83,6 +89,7 @@ export async function createTestApp(
     app,
     dataSource: app.get(DataSource),
     mailbox,
+    anaf,
     mintAccessToken: async (identity, realm) =>
       (await sessions.createSession(identity, realm)).accessToken,
     flushRedis: async (): Promise<void> => {

@@ -7,6 +7,7 @@ import i18n from '../common/config/i18n';
 import CreateUser from './CreateUser';
 
 jest.mock('@gorhom/bottom-sheet', () => require('@gorhom/bottom-sheet/mock'));
+jest.mock('../hooks/useAuth', () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 jest.mock('../services/user/user.service', () => ({
   useCreateUserProfileMutation: () => ({ mutate: jest.fn(), isLoading: false }),
 }));

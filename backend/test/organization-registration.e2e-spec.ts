@@ -339,8 +339,21 @@ describe('Organization registration and validation (e2e)', () => {
       id: organization.id,
       taxId: '12345674',
       firstAdmin: expect.objectContaining({ email: ADMIN_EMAIL }),
+      // What ANAF says about the CUI, next to what the NGO typed ("Asociatia Noua")
+      anaf: expect.objectContaining({
+        found: true,
+        name: 'ASOCIAȚIA NOUĂ',
+        county: 'MUNICIPIUL BUCUREŞTI',
+        active: true,
+        nameMatch: 'match',
+      }),
     });
     expect(pending.body[0]).not.toHaveProperty('statuteUrl');
+    const [{ anaf_check }] = await testApp.dataSource.query(
+      `SELECT anaf_check FROM organization WHERE id = $1`,
+      [organization.id],
+    );
+    expect(anaf_check).toMatchObject({ found: true, name: 'ASOCIAȚIA NOUĂ' });
 
     testApp.mailbox.clear();
     await http
@@ -357,6 +370,32 @@ describe('Organization registration and validation (e2e)', () => {
       .set('Authorization', `Bearer ${superAdminToken}`)
       .expect(200);
     expect(again.body).toHaveLength(0);
+  });
+
+  it('ANAF down: the registration still goes through, and the review page asks ANAF again', async () => {
+    testApp.anaf.down = true;
+    try {
+      await registeredAndConfirmed();
+      const organization = await organizationRow();
+      const first = await http
+        .get('/admin/organizations/pending-validation')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .expect(200);
+      expect(first.body[0]).toMatchObject({ id: organization.id, anaf: null });
+
+      testApp.anaf.down = false;
+      const again = await http
+        .get('/admin/organizations/pending-validation')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .expect(200);
+      expect(again.body[0].anaf).toMatchObject({
+        found: true,
+        active: true,
+        nameMatch: 'match',
+      });
+    } finally {
+      testApp.anaf.down = false;
+    }
   });
 
   it('suspend blocks the admins without touching their status; unsuspend restores exactly who could log in', async () => {

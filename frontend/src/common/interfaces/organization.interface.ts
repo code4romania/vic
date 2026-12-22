@@ -58,4 +58,22 @@ export interface IPendingOrganization {
   logo: string | null;
   registeredOn: string;
   firstAdmin: { id: string; name: string; email: string; phone: string } | null;
+  // What ANAF's public register says about the CUI; null while ANAF has not answered
+  anaf: IAnafCheck | null;
+}
+
+export interface IAnafCheck {
+  checkedAt: string;
+  // false: ANAF has no taxpayer with this CUI
+  found: boolean;
+  name: string | null;
+  address: string | null;
+  county: string | null;
+  registrationStatus: string | null;
+  legalForm: string | null;
+  deregisteredOn: string | null;
+  inactive: boolean;
+  // registered, not deregistered, not inactive
+  active: boolean;
+  nameMatch: 'match' | 'partial' | 'mismatch' | null;
 }

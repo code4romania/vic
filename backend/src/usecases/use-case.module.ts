@@ -28,6 +28,8 @@ import { RevokeNgoHubAdminUseCase } from './auth/revoke-ngohub-admin.usecase';
 import { GetNgoHubLinkUseCase } from './auth/get-ngohub-link.usecase';
 import { RegisterNgoHubOrganizationUseCase } from './organization/register-ngohub-organization.usecase';
 import { NgoHubLogoFetcher } from './organization/ngohub-logo.fetcher';
+import { AnafClient } from 'src/infrastructure/providers/anaf/anaf.client';
+import { OrganizationAnafCheckService } from './organization/organization-anaf-check.service';
 import { LinkNgoHubOrganizationsUseCase } from './organization/link-ngohub-organizations.usecase';
 import { ApplyNgoHubLinksUseCase } from './organization/ngohub-link-sheet';
 import { RequestLoginUseCase } from './auth/request-login.usecase';
@@ -242,6 +244,8 @@ import { FinishOldAccountDeletionsUseCase } from './user/finish-old-account-dele
     RevokeNgoHubAdminUseCase,
     GetNgoHubLinkUseCase,
     NgoHubLogoFetcher,
+    AnafClient,
+    OrganizationAnafCheckService,
     RegisterNgoHubOrganizationUseCase,
     LinkNgoHubOrganizationsUseCase,
     ApplyNgoHubLinksUseCase,

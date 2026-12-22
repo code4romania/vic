@@ -62,7 +62,7 @@ const expoConfig: ExpoConfig = {
   scheme: 'vic',
   // Store builds take buildNumber / versionCode from EAS (appVersionSource: remote, autoIncrement
   // in eas.json); the numbers below are only the starting point and the local/dev value.
-  version: '2.0.0',
+  version: '2.0.1',
   orientation: 'portrait',
   icon: './src/assets/images/icon.png',
   userInterfaceStyle: 'light',

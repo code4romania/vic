@@ -116,6 +116,12 @@
       }
     },
     "create_user": {
+      "existing_account": {
+        "title": "Already have a VIC account?",
+        "description": "If you signed in with a different email than your account's, log out and sign in with your account email.",
+        "action": "Log out",
+        "error": "You already have a VIC account with this phone. Log out and sign in with your account email."
+      },
       "heading": "Tell us who you are",
       "paragraph": "Organizations need this information for the contract and certificates.",
       "form": {
@@ -206,6 +212,9 @@
     "migration_notice": "Already had a VIC account? Enter the same email: we'll send you a code and you'll be in your account, no password needed. If you used Google or Apple, use the same button as before."
   },
   "settings": {
+    "version": "Version {{version}}",
+    "update": "update {{id}}",
+    "update_embedded": "built in",
     "title": "Account settings",
     "my_organizations": "My organizations",
     "join_organization": "Join an organization",
