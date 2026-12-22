@@ -274,6 +274,8 @@
         "subtitle": "Alătură-te celor care fac lucruri care contează pentru tine.",
         "count": "{{n}} organizații",
         "count_one": "1 organizație",
+        "count_few": "",
+        "count_other": "",
         "count_de": "{{n}} de organizații",
         "member": "Membru",
         "empty": {
@@ -289,9 +291,6 @@
         "address": "Adresa sediu",
         "website": "Website sau pagină socială",
         "events": "Evenimente deschise",
-        "volunteers_0": "{{count}} voluntar",
-        "volunteers_1": "{{count}} voluntari",
-        "volunteers_2": "{{count}} de voluntari",
         "join": "Alătură-te organizației",
         "leave": "Părăsește organizația",
         "rejoin": "Cere să revii în organizație",
@@ -515,9 +514,13 @@
             "clear": "Șterge tot",
             "show": "Arată evenimentele",
             "show_one": "Arată 1 eveniment",
+            "show_few": "",
+            "show_other": "",
             "show_count": "Arată {{n}} evenimente",
             "filters_count": "Filtre, {{n}} active",
-            "filters_count_one": "Filtre, 1 activ"
+            "filters_count_one": "Filtre, 1 activ",
+            "filters_count_few": "",
+            "filters_count_other": ""
         },
         "tabs": {
             "going": "Particip",
@@ -526,6 +529,8 @@
         },
         "duration": "{{hours}} ore",
         "duration_one": "1 oră",
+        "duration_few": "",
+        "duration_other": "",
         "retry": "Încearcă din nou",
         "errors": {
             "generic": "Nu am putut încărca evenimentele."
@@ -561,9 +566,13 @@
         "attending": "{{numberOfVolunteer}} persoane participă!",
         "attending_of": "{{numberOfVolunteer}} de persoane participă!",
         "attending_one": "O persoană participă!",
+        "attending_few": "",
+        "attending_other": "",
         "participants_label": "{{n}} persoane participă",
         "participants_label_of": "{{n}} de persoane participă",
         "participants_label_one": "O persoană participă",
+        "participants_label_few": "",
+        "participants_label_other": "",
         "type": {
             "public": "Eveniment public",
             "all_organization": "Toată organizația"
@@ -707,6 +716,8 @@
                 "max": "Poți înregistra cel mult {{value}} de ore pe zi",
                 "integer": "Numărul de ore trebuie să fie întreg",
                 "spoken_one": "o oră",
+                "spoken_few": "",
+                "spoken_other": "",
                 "spoken": "{{hours}} ore",
                 "spoken_de": "{{hours}} de ore",
                 "one_less": "O oră mai puțin",
@@ -735,11 +746,7 @@
         },
         "confirmation_modal": {
             "paragraph": " Ești sigur că vrei să ștergi această înregistrare?",
-            "heading": "Ștergi înregistrarea?",
-            "description_0": "Ora de la {{title}} nu mai ajunge la organizație.",
-            "description_1": "Cele {{hours}} ore de la {{title}} nu mai ajung la organizație.",
-            "description_2": "Cele {{hours}} ore de la {{title}} nu mai ajung la organizație.",
-            "description_de_2": "Cele {{hours}} de ore de la {{title}} nu mai ajung la organizație."
+            "heading": "Ștergi înregistrarea?"
         },
         "toast": {
             "success": "Înregistrarea a fost ștearsă cu succes."
@@ -752,10 +759,7 @@
         },
         "submit": "Trimite spre aprobare",
         "success": {
-            "title": "Trimis spre aprobare",
-            "description_0": "O oră la {{name}}. Primești notificare când coordonatorul o aprobă.",
-            "description_1": "{{count}} ore la {{name}}. Primești notificare când coordonatorul le aprobă.",
-            "description_2": "{{count}} de ore la {{name}}. Primești notificare când coordonatorul le aprobă."
+            "title": "Trimis spre aprobare"
         }
     },
     "tabs": {
@@ -782,25 +786,33 @@
                 "title": "{{number}} evenimente",
                 "description": "luna aceasta",
                 "short": "evenimente luna aceasta",
-                "short_one": "eveniment luna aceasta"
+                "short_one": "eveniment luna aceasta",
+                "short_few": "",
+                "short_other": ""
             },
             "hours": {
                 "title": "{{number}} actualizări",
                 "description": "în ore voluntariat",
                 "short": "actualizări la ore",
-                "short_one": "actualizare la ore"
+                "short_one": "actualizare la ore",
+                "short_few": "",
+                "short_other": ""
             },
             "documents": {
                 "title": "{{number}} actualizări",
                 "description": "în documente",
                 "short": "actualizări la documente",
-                "short_one": "actualizare la documente"
+                "short_one": "actualizare la documente",
+                "short_few": "",
+                "short_other": ""
             },
             "organizations": {
                 "title": "{{number}} actualizări",
                 "description": "în organizații",
                 "short": "actualizări la organizații",
-                "short_one": "actualizare la organizații"
+                "short_one": "actualizare la organizații",
+                "short_few": "",
+                "short_other": ""
             }
         },
         "anouncements": {
@@ -815,6 +827,8 @@
         "news": "Noutăți",
         "news_unread": "Noutăți, {{n}} necitite",
         "news_unread_one": "Noutăți, 1 necitită",
+        "news_unread_few": "",
+        "news_unread_other": "",
         "join_ngo_short": "Caută organizații",
         "see_all": "Toate",
         "next": {
@@ -903,11 +917,15 @@
         "expiring_soon": "Expiră în curând",
         "period_open": "Din {{start}} · fără dată de final",
         "active_for_one": "activ de o zi",
+        "active_for_few": "",
+        "active_for_other": "",
         "active_for": "activ de {{count}} zile",
         "active_for_de": "activ de {{count}} de zile",
         "issued_on": "emisă la {{date}}",
         "title_large": "Contractele tale",
         "days_left_one": "1 zi rămasă",
+        "days_left_few": "",
+        "days_left_other": "",
         "days_left": "{{count}} zile rămase",
         "days_left_de": "{{count}} de zile rămase",
         "featured_action": "Vezi contractul",
