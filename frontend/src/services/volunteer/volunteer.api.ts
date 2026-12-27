@@ -88,11 +88,13 @@ export const updateVolunteer = async (
   id: string,
   data: VolunteerFormTypes,
 ): Promise<IVolunteer> => {
+  const { branch, role, department, ...rest } = data;
+  // A cleared select is undefined. PATCH needs null to remove an existing assignment.
   return API.patch(`volunteer/${id}`, {
-    ...data,
-    branchId: data.branch?.key,
-    roleId: data.role?.key,
-    departmentId: data.department?.key,
+    ...rest,
+    ...('branch' in data ? { branchId: branch?.key ?? null } : {}),
+    ...('role' in data ? { roleId: role?.key ?? null } : {}),
+    ...('department' in data ? { departmentId: department?.key ?? null } : {}),
   }).then((res) => res.data);
 };
 

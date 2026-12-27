@@ -18,9 +18,9 @@ import { useUserProfile } from '../store/profile/profile.selector';
 export type VolunteerFormTypes = {
   email: string;
   phone: string;
-  branchId: string;
-  departmentId: string;
-  roleId: string;
+  branchId?: string | null;
+  departmentId?: string | null;
+  roleId?: string | null;
   activeSince: Date;
 };
 

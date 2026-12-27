@@ -33,7 +33,7 @@ const OrganizationStructureSelect = ({
     }
   };
 
-  return <FormSelect {...props} options={structures} />;
+  return <FormSelect {...props} options={structures} allowDeselect />;
 };
 
 export default OrganizationStructureSelect;

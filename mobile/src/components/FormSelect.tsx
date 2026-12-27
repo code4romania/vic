@@ -40,6 +40,8 @@ export interface FormSelectProps {
   required?: boolean;
   /** „opțional” beside the label */
   optional?: boolean;
+  /** Tapping the current option again clears the field. */
+  allowDeselect?: boolean;
   disabled?: boolean;
   /** kept for older callers; the VIC 2.0 field has no leading icon */
   accessoryLeft?: unknown;
@@ -106,6 +108,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
   error,
   required,
   optional,
+  allowDeselect,
   disabled,
   inlineMax = INLINE_MAX,
 }: FormSelectProps) => {
@@ -114,6 +117,8 @@ const FormSelect: React.FC<FormSelectProps> = ({
   const sheet = useRef<BottomSheetModal>(null);
   const long = options.length > LONG_LIST;
   const [query, setQuery] = useState('');
+  const nextValue = (key: ISelectItem['key'], current: unknown) =>
+    allowDeselect && key === current ? null : key;
   const filtered = useMemo(() => {
     const needle = normalize(query);
     return needle
@@ -132,7 +137,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
           optional={optional}
           options={options}
           value={value}
-          onChange={onChange}
+          onChange={(key) => onChange(nextValue(key, value))}
           placeholder={placeholder}
           error={error?.message}
           disabled={disabled}
@@ -186,7 +191,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
                             // Blur the search before closing/unmounting it, so focus cannot fall
                             // back to an input in the underlying form.
                             Keyboard.dismiss();
-                            onChange(option.key);
+                            onChange(nextValue(option.key, value));
                             sheet.current?.dismiss();
                           }}
                           testID={`select-${name}-option-${option.key}`}
@@ -203,7 +208,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
                         active={option.key === value}
                         onPress={() => {
                           Keyboard.dismiss();
-                          onChange(option.key);
+                          onChange(nextValue(option.key, value));
                           sheet.current?.dismiss();
                         }}
                         testID={`select-${name}-option-${option.key}`}

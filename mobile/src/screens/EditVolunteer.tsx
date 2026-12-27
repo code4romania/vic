@@ -50,12 +50,7 @@ const EditVolunteer = ({ navigation }: any) => {
   const onSubmit = (profile: VolunteerFormTypes) => {
     updateVolunteerProfile(
       {
-        profile: {
-          ...profile,
-          roleId: profile.roleId || undefined,
-          departmentId: profile.departmentId || undefined,
-          branchId: profile.branchId || undefined,
-        },
+        profile,
         volunteerId: volunteer?.id as string,
       },
       {
