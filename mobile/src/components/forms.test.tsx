@@ -122,6 +122,47 @@ describe('VIC 2.0 form fields', () => {
     dismiss.mockRestore();
   });
 
+  it('keeps the current selection when deselection is not enabled', async () => {
+    await render(withSafeArea(<Form />));
+    await fireEvent.press(screen.getByTestId('select-county'));
+    await fireEvent.press(screen.getByTestId('select-county-option-2'));
+    expect(mockValues.county).toBe(2);
+  });
+
+  it.each([3, 8, 13])(
+    'clears and reselects an optional division with %s options',
+    async (count) => {
+      const Picker = () => {
+        const { control, watch } = useForm({ defaultValues: { branchId: 'b1' } });
+        mockValues = watch();
+        return (
+          <FormSelect
+            control={control as any}
+            name="branchId"
+            label="Filială"
+            placeholder="Alege"
+            error={undefined}
+            allowDeselect
+            options={Array.from({ length: count }, (_, index) => ({
+              key: `b${index + 1}`,
+              label: `Filiala ${index + 1}`,
+            }))}
+          />
+        );
+      };
+      await render(withSafeArea(<Picker />));
+
+      await fireEvent.press(screen.getByTestId('select-branchId'));
+      await fireEvent.press(screen.getByTestId('select-branchId-option-b1'));
+      expect(mockValues.branchId).toBeNull();
+      expect(within(screen.getByTestId('select-branchId')).getByText('Alege')).toBeTruthy();
+
+      await fireEvent.press(screen.getByTestId('select-branchId'));
+      await fireEvent.press(screen.getByTestId('select-branchId-option-b2'));
+      expect(mockValues.branchId).toBe('b2');
+    },
+  );
+
   it.each([
     [7, 0],
     [8, 24],

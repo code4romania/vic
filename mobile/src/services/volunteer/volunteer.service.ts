@@ -21,9 +21,9 @@ export interface ICreateVolunteerProfilePayload {
   email: string;
   phone: string;
   activeSince?: Date;
-  branchId?: string;
-  departmentId?: string;
-  roleId?: string;
+  branchId?: string | null;
+  departmentId?: string | null;
+  roleId?: string | null;
 }
 
 export const useJoinByAccessCodeMutation = () => {
